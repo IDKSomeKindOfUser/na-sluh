@@ -192,6 +192,27 @@ dialog::backdrop{background:rgba(10,12,18,.58)}
 .res-i a.btn{text-decoration:none}
 @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:no-preference){.now.first .btn{animation:ring 1.8s ease-out infinite}dialog[open]{animation:cardIn .3s var(--ease)}}
+/* Стрелки ленты «похожее»: только на компьютере */
+.rail-w{position:relative}
+.rail-btn{display:none}
+@media (min-width:641px) and (hover:hover){
+  .rail{scrollbar-width:none;scroll-snap-type:x mandatory;scroll-padding-inline:2px}
+  .rail::-webkit-scrollbar{display:none}
+  .rail-btn{all:unset;cursor:pointer;position:absolute;z-index:2;top:50%;margin-top:-23px;width:46px;height:46px;border-radius:50%;box-sizing:border-box;
+    display:grid;place-items:center;background:var(--panel);color:var(--fg);border:1px solid var(--line);
+    box-shadow:0 8px 22px -8px rgba(0,0,0,.45);-webkit-tap-highlight-color:transparent}
+  .rail-btn.prev{left:-12px}
+  .rail-btn.next{right:-12px}
+  .rail-btn:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+  .rail-btn:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .rail-btn.off{opacity:0;pointer-events:none;transform:scale(.7)}
+}
+@media (min-width:641px) and (hover:hover) and (prefers-reduced-motion:no-preference){
+  .rail-btn{transition:opacity .3s var(--ease),transform .4s var(--spring),background-color .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease)}
+  .rail-btn.prev:hover{transform:translateX(-3px) scale(1.06)}
+  .rail-btn.next:hover{transform:translateX(3px) scale(1.06)}
+  .rail-btn:active:not(.off){transform:scale(.9);transition-duration:.08s}
+}
 /* Переключатель темы */
 header{position:relative}
 header h1{padding-right:52px}
@@ -294,7 +315,11 @@ header h1{padding-right:52px}
 <section id="railbox" aria-labelledby="rail-h" hidden>
   <h2 id="rail-h">Тебе зашло → похожее</h2>
   <p class="why" id="rail-why"></p>
-  <div class="rail" id="rail"></div>
+  <div class="rail-w">
+    <button class="rail-btn prev off" id="rail-prev" type="button" aria-label="Предыдущая карточка"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="rail" id="rail"></div>
+    <button class="rail-btn next off" id="rail-next" type="button" aria-label="Следующая карточка"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </div>
 </section>
 
 <div class="modes" id="modes" role="group" aria-label="Чем занят"></div>
@@ -581,8 +606,9 @@ function renderRail(){
   const B=base(),ids=new Set(B.map(b=>b.id));
   const list=I.filter(x=>!ids.has(x.id)&&!skip(x)).map(x=>[sim(x,B),x]).filter(z=>z[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6).map(z=>z[1]);
   $("railbox").hidden=!list.length;
-  const r=$("rail");r.replaceChildren();
+  const r=$("rail"),sl=r.scrollLeft;r.replaceChildren();
   list.forEach((x,i)=>{const c=card(x);c.style.setProperty("--i",i);r.appendChild(c)});
+  r.scrollLeft=sl;requestAnimationFrame(()=>typeof railNav==="function"&&railNav());
   const real=I.some(x=>st[x.id]==="done");
   $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"По тому, что ты дослушал раньше: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
 }
@@ -754,6 +780,18 @@ $("theme").onclick=()=>{
   syncTheme();const b=$("theme");b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");
 };
 mq.addEventListener("change",syncTheme);syncTheme();
+// Стрелки ленты: шаг в одну карточку, концы ленты гасят свою стрелку
+function railNav(){
+  const r=$("rail"),max=r.scrollWidth-r.clientWidth;
+  $("rail-prev").classList.toggle("off",max<=2||r.scrollLeft<=2);
+  $("rail-next").classList.toggle("off",max<=2||r.scrollLeft>=max-2);
+}
+function railGo(dir){
+  const r=$("rail"),c=r.firstElementChild;if(!c)return;
+  r.scrollBy({left:dir*(c.offsetWidth+12),behavior:reduce()?"auto":"smooth"});
+}
+$("rail-prev").onclick=()=>railGo(-1);$("rail-next").onclick=()=>railGo(1);
+$("rail").addEventListener("scroll",railNav,{passive:true});addEventListener("resize",railNav);
 $("now-btn").onclick=wzOpen;$("fab").onclick=wzOpen;$("wz-x").onclick=()=>wz.close();
 wz.addEventListener("click",e=>{if(e.target===wz)wz.close()});
 try{if(localStorage.getItem(LASTQ))$("now").classList.remove("first")}catch(e){}
