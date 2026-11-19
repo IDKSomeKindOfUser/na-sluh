@@ -151,6 +151,19 @@ footer{font-size:12.5px;color:var(--muted)}
   #out{animation:cardIn .3s var(--ease)}
 }
 .btn.ok{background:var(--ok)}
+/* Телефон: режимы и фильтры листаются по горизонтали, каждая группа в одну строку */
+@media (max-width:640px){
+  .modes,.filters>.row{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
+    -webkit-mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 28px),transparent)}
+  .modes::-webkit-scrollbar,.filters>.row::-webkit-scrollbar{display:none}
+  .modes{gap:8px;padding-block:4px;scroll-snap-type:x proximity;scroll-padding-inline:0}
+  .mode{flex:0 0 auto;width:156px;padding:10px 12px;scroll-snap-align:start}
+  .filters{gap:6px}
+  .filters>.row{padding-block:3px;padding-right:28px}
+  .filters>.row .chip{flex:none;white-space:nowrap}
+  .filters>.row .lbl{flex:none;min-width:0;width:64px;position:sticky;left:0;z-index:1;align-self:stretch;display:flex;align-items:center;
+    background:linear-gradient(to right,var(--bg) 82%,transparent)}
+}
 </style>
 </head>
 <body>
