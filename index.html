@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;700&display=swap" crossorigin>
 <style>
 /* Layout: шапка с режимами дел, ниже фильтры и плотная сетка карточек-«дорожек» */
 :root{
@@ -22,7 +22,7 @@
   --ok:#2c8a55; --ok-soft:#e1f3e8; --bad:#a3404a; --bad-soft:#f6e3e5;
   --f-display:"Unbounded","Arial Black",system-ui,sans-serif;
   --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --f-mono:ui-monospace,Consolas,monospace;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
   --bg:#12151c; --panel:#1a1e28; --fg:#e7e9f0; --muted:#9aa1b3; --line:#2b3140;
@@ -49,8 +49,7 @@
   --t-games:#a78bfa; --t-film:#ff7a8a; --t-ai:#4fd1e8; --t-sci:#7bd88f; --t-hist:#e8b45a; --t-biz:#6ea8ff; --t-fic:#e58ae0;
   --k-pod:#f0a35e; --k-yt:#ff6b6b; --k-book:#4fd6bf; --k-drama:#f08ad0;
   --on-accent:#12151c; --glow:20%; --tint:16%}
-/* Акцент всей страницы берётся из выбранного режима; @property даёт плавный перелив цвета */
-@property --accent{syntax:"<color>";inherits:true;initial-value:#7d9cff}
+/* Акцент всей страницы берётся из выбранного режима */
 :root{--accent:var(--m-all);--accent-soft:color-mix(in oklab,var(--accent) var(--tint),var(--panel))}
 :root[data-mode="train"]{--accent:var(--m-train)}
 :root[data-mode="cook"]{--accent:var(--m-cook)}
@@ -97,6 +96,8 @@ h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4.5vw,42px)
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;
   background-image:linear-gradient(var(--t),var(--t));background-repeat:no-repeat;background-size:3px 100%}
+.grid .card{content-visibility:auto;contain-intrinsic-size:auto none auto 260px}
+.card:not(.picked) .tag.pk{display:none}
 .card.s-done{border-color:var(--ok)}
 .card.s-no{opacity:.55}
 .top{display:flex;gap:8px;align-items:baseline;justify-content:space-between}
@@ -142,7 +143,6 @@ footer{font-size:12.5px;color:var(--muted)}
   html{scroll-behavior:smooth}
   .mode,.chip,.btn,.st button{transition:transform .4s var(--spring),background-color .25s var(--ease),color .25s var(--ease),border-color .25s var(--ease),box-shadow .3s var(--ease)}
   .mode:hover,.btn:hover{transform:translateY(-2px)}
-  :root{transition:--accent .6s var(--ease)}
   .mode:hover{box-shadow:0 8px 20px -10px var(--m)}
   .btn:hover{box-shadow:0 6px 16px -8px var(--accent)}
   .chip:hover,.st button:hover{transform:translateY(-1px);border-color:var(--muted)}
@@ -227,7 +227,7 @@ header h1{padding-right:52px}
   .theme:hover{transform:rotate(18deg) scale(1.08);border-color:var(--muted)}
   .theme:active{transform:scale(.9)}
   .theme.spin svg{animation:spin .6s var(--spring)}
-  html.theming,html.theming *{transition:background-color .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)!important}
+  html.theming body,html.theming .card,html.theming .chip{transition:background-color .35s var(--ease),color .35s var(--ease)!important}
 }
 @keyframes spin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 /* Мастер: прогресс, галочки выбора, счётчики материалов, строка ответов */
@@ -539,8 +539,7 @@ MODES.forEach(m=>{
 });
 
 function card(x){
-  const s=st[x.id]||"";
-  const el=document.createElement("article");el.className="card"+(s?" s-"+s:"")+(picked.has(x.id)?" picked":"");el.dataset.c=x.c;el.dataset.k=x.k;el._x=x;
+  const el=document.createElement("article");el.dataset.c=x.c;el.dataset.k=x.k;el._x=x;
   el.innerHTML=`<div class="top"><span class="kind"></span><span class="len"></span></div>
   <h3><a target="_blank" rel="noopener"></a></h3><div class="by"></div><p class="note"></p>
   <div class="tags"></div><div class="st" role="group" aria-label="Статус"></div>`;
@@ -551,7 +550,7 @@ function card(x){
   el.querySelector(".note").textContent=x.n;
   const tg=el.querySelector(".tags");
   const add=(t,c)=>{const sp=document.createElement("span");sp.className="tag"+(c?" "+c:"");sp.textContent=t;tg.appendChild(sp)};
-  if(picked.has(x.id))add("★ из подбора","new");
+  add("★ из подбора","new pk"); // виден только у .picked
   if(x.isNew)add("новое","new");
   add(CATS[x.c],"topic");
   x.a.forEach(m=>add(MODES.find(z=>z.id===m).n));
@@ -565,17 +564,21 @@ function card(x){
   const sb=el.querySelector(".st");
   el._sync=()=>{const ns=st[x.id]||"";el.className="card"+(ns?" s-"+ns:"")+(picked.has(x.id)?" picked":"");sb.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.dataset.s===ns)))};
   Object.entries(STS).forEach(([k,v])=>{
-    const b=document.createElement("button");b.type="button";b.textContent=v;b.dataset.s=k;b.setAttribute("aria-pressed",String(s===k));
-    b.onclick=()=>{
-      const prev=st[x.id]||"";
-      st[x.id]===k?delete st[x.id]:st[x.id]=k;save();
-      b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
-      statusChanged(x,prev,el);
-    };
+    const b=document.createElement("button");b.type="button";b.textContent=v;b.dataset.s=k;
     sb.appendChild(b);
   });
+  el._sync();
   return el;
 }
+// Кнопки статуса: один обработчик на сетку и ленту вместо четырёх на каждую карточку
+function onStatus(e){
+  const b=e.target.closest(".st button");if(!b)return;
+  const el=b.closest(".card"),x=el._x,k=b.dataset.s,prev=st[x.id]||"";
+  st[x.id]===k?delete st[x.id]:st[x.id]=k;save();
+  b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
+  statusChanged(x,prev,el);
+}
+$("grid").addEventListener("click",onStatus);$("rail").addEventListener("click",onStatus);
 
 // После смены статуса: обновляем все копии карточки на месте (сетка, лента, мастер),
 // а сетку и ленту перерисовываем, только если карточка должна появиться или уйти
@@ -602,14 +605,19 @@ function matches(x){
   return true;
 }
 let shown=0;
+const cards=new Map(); // карточки сетки строятся один раз и потом только переставляются
 function count(){$("count").textContent=`Показано ${shown} из ${I.length} · отмечено ${I.filter(x=>st[x.id]).length}`+(picked.size?` · из подбора: ${picked.size}, они сверху`:"")}
 function render(animate=true){
   const list=I.filter(matches);
   if(picked.size)list.sort((a,b)=>picked.has(b.id)-picked.has(a.id)); // сортировка стабильная: остальные остаются в прежнем порядке
   const g=$("grid");g.replaceChildren();
   if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="Под эти фильтры ничего нет. Сними пару чипов или нажми «Сбросить фильтры».";g.appendChild(p)}
-  list.forEach((x,i)=>{const c=card(x);if(animate){c.classList.add("in");c.style.animationDelay=Math.min(i,14)*28+"ms"}g.appendChild(c)});
-  shown=list.length;count();renderRail();
+  list.forEach((x,i)=>{
+    let c=cards.get(x.id);if(c)c._sync();else cards.set(x.id,c=card(x));
+    c.style.animationDelay="";if(animate){c.classList.add("in");c.style.animationDelay=Math.min(i,14)*28+"ms"}
+    g.appendChild(c);
+  });
+  shown=list.length;count();
 }
 
 // Рябь и короткая вибрация на телефоне при нажатии любой кнопки
@@ -649,7 +657,7 @@ function renderRail(){
   $("railbox").hidden=!list.length;
   const r=$("rail"),sl=r.scrollLeft;r.replaceChildren();
   list.forEach((x,i)=>{const c=card(x);c.style.setProperty("--i",i);r.appendChild(c)});
-  r.scrollLeft=sl;requestAnimationFrame(()=>typeof railNav==="function"&&railNav());
+  r.scrollLeft=sl;requestAnimationFrame(railNav);
   const real=I.some(x=>st[x.id]==="done");
   $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"По тому, что ты дослушал раньше: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
 }
@@ -841,7 +849,7 @@ try{if(localStorage.getItem(LASTQ))$("now").classList.remove("first")}catch(e){}
 try{new IntersectionObserver(([e])=>$("fab").classList.toggle("show",!e.isIntersecting)).observe($("now"))}catch(e){}
 // PWA: офлайн-кэш; на других адресах (например в Artifact) регистрация тихо не сработает
 try{if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
-render();
+render();renderRail();
 </script>
 </body>
 </html>
