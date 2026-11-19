@@ -6,6 +6,10 @@
 <meta name="description" content="Подборка русскоязычных подкастов, аудиокниг и YouTube на слух для тренировки, готовки, уборки и работы.">
 <title>Что послушать за делами</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#2e5bd6">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Manrope:wght@400;500;700&family=JetBrains+Mono:wght@400;600&display=swap">
@@ -150,7 +154,43 @@ footer{font-size:12.5px;color:var(--muted)}
   .card h3 a{transition:border-color .2s var(--ease)}
   #out{animation:cardIn .3s var(--ease)}
 }
-.btn.ok{background:var(--ok)}
+.btn.ok{background:var(--ok);color:var(--on-accent);border-color:var(--ok)}
+/* «Что включить сейчас»: плашка, мастер вопросов, лента «похожее», ярлык «новое» */
+.now{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px 16px;border-radius:14px;
+  background:var(--accent-soft);border:1px solid color-mix(in oklab,var(--accent) 45%,var(--line))}
+.now-t{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1 1 260px}
+.now-t b{font-family:var(--f-display);font-weight:500;font-size:15px}
+.now-t span{color:var(--muted);font-size:13.5px}
+.btn.big{font-size:15px;padding:12px 20px;border-radius:10px;text-align:center}
+.fab{display:none;position:fixed;z-index:5;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));padding:13px 18px;border-radius:999px;
+  box-shadow:0 10px 24px -8px rgba(0,0,0,.45)}
+.why{margin:-2px 0 0;font-size:13px;color:var(--muted)}
+#railbox{display:flex;flex-direction:column;gap:8px}
+#railbox[hidden]{display:none}
+.rail{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;padding-block:4px 10px;scrollbar-width:thin}
+.rail .card{flex:0 0 min(300px,82vw);scroll-snap-align:start}
+.tag.new{background:var(--accent);color:var(--on-accent);font-weight:700}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--fg);padding:0;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;font-family:var(--f-body)}
+dialog::backdrop{background:rgba(10,12,18,.58)}
+.wz-in{padding:18px 18px 16px;display:flex;flex-direction:column;gap:12px}
+.wz-top{display:flex;justify-content:space-between;align-items:center}
+.x{all:unset;cursor:pointer;font-size:16px;color:var(--muted);padding:4px 8px;border-radius:6px}
+.x:focus-visible,.opt:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#wz-q{margin:0;font-size:20px}
+#wz-body{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.opt{all:unset;cursor:pointer;box-sizing:border-box;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:1px}
+.opt b{font-weight:600;font-size:14.5px}
+.opt span{font-size:12.5px;color:var(--muted)}
+.opt[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft)}
+.wz-nav{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;position:sticky;bottom:0;margin-bottom:-16px;padding-block:10px 16px;background:var(--panel)}
+.wz-nav:empty{display:none}
+#wz-body.res{display:flex;flex-direction:column}
+.res-i{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.res-i .rt{font-weight:700;font-size:16px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line);align-self:flex-start}
+.res-i .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.res-i a.btn{text-decoration:none}
+@keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
+@media (prefers-reduced-motion:no-preference){.now.first .btn{animation:ring 1.8s ease-out infinite}dialog[open]{animation:cardIn .3s var(--ease)}}
 /* Телефон: режимы и фильтры листаются по горизонтали, каждая группа в одну строку */
 @media (max-width:640px){
   .modes,.filters>.row{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;
@@ -163,6 +203,11 @@ footer{font-size:12.5px;color:var(--muted)}
   .filters>.row .chip{flex:none;white-space:nowrap}
   .filters>.row .lbl{flex:none;min-width:0;width:64px;position:sticky;left:0;z-index:1;align-self:stretch;display:flex;align-items:center;
     background:linear-gradient(to right,var(--bg) 82%,transparent)}
+  .btn.big{width:100%}
+  .fab.show{display:block}
+  dialog{margin:auto 0 0;width:100%;max-width:100%;border-radius:16px 16px 0 0;max-height:92dvh}
+  #wz-body{grid-template-columns:1fr 1fr}
+  #wz-body.res{display:flex}
 }
 </style>
 </head>
@@ -173,6 +218,17 @@ footer{font-size:12.5px;color:var(--muted)}
   <h1>Что послушать за делами</h1>
   <p class="lede">Подборка на русском под тренировку, готовку, уборку и долгую работу за компьютером. Темы: <b>игры и их лор, кино, AI, наука, история, бизнес</b> и художка в духе «Ведьмака» и Лавкрафта. Отмечай, что зашло. Потом нажми «Скопировать отзыв» и пришли мне, я подстрою подборку.</p>
 </header>
+
+<section class="now first" id="now" aria-label="Подбор на сейчас">
+  <div class="now-t"><b>Не знаешь, что включить?</b><span>Четыре вопроса, и я выберу три варианта под твоё дело и время.</span></div>
+  <button class="btn big" id="now-btn" type="button">Что включить сейчас</button>
+</section>
+
+<section id="railbox" aria-labelledby="rail-h" hidden>
+  <h2 id="rail-h">Тебе зашло → похожее</h2>
+  <p class="why" id="rail-why"></p>
+  <div class="rail" id="rail"></div>
+</section>
 
 <div class="modes" id="modes" role="group" aria-label="Чем занят"></div>
 
@@ -201,6 +257,17 @@ footer{font-size:12.5px;color:var(--muted)}
   <div class="tip"><b>YouTube в фоне</b>Без Premium звук гаснет при блокировке экрана. Помогает Яндекс Браузер с фоновым воспроизведением или подкаст-версия канала.</div>
 </div>
 
+<dialog id="wz" aria-labelledby="wz-q">
+  <div class="wz-in">
+    <div class="wz-top"><span class="count" id="wz-step"></span><button class="x" id="wz-x" type="button" aria-label="Закрыть">✕</button></div>
+    <h2 id="wz-q"></h2>
+    <p class="why" id="wz-hint"></p>
+    <div id="wz-body"></div>
+    <div class="wz-nav" id="wz-nav"></div>
+  </div>
+</dialog>
+<button class="btn fab" id="fab" type="button">Что включить сейчас</button>
+
 <footer>Ярлык «поиск» значит, что ссылка ведёт на поиск по YouTube, Яндекс Музыке или Яндекс Книгам, а не на конкретную страницу: я не проверял точный адрес канала. Зелёные ярлыки после «бесплатно:» ведут на бесплатную озвучку на aknigi24, knigavuhe или akniga. Чтецы там обычно любители, иногда это нейросеть. У одной книги часто несколько озвучек, на странице книги можно выбрать другую. Статусы хранятся только в этом браузере.</footer>
 </div>
 
@@ -226,16 +293,16 @@ const I=[
 // ИГРЫ
 {c:"games",k:"yt",l:"h",t:"«Истории серий» и «Инфакт»",by:"StopGame",n:"Подробная история франшиз от первой части до последней. Картинка почти не нужна.",u:yt("StopGame история серии"),s:1,a:["clean","work","train"]},
 {c:"games",k:"yt",l:"s",t:"«Трудности перевода»",by:"StopGame",n:"Разбор русских локализаций: что потеряли, что придумали. Короткие выпуски, хорошо под готовку.",u:yt("StopGame Трудности перевода"),s:1,a:["cook","clean"]},
-{c:"games",k:"yt",l:"h",t:"«Полная история» серий",by:"Valaybalalay",n:"Вся история Warcraft, Diablo и других серий от начала до конца, по часу-полтора. Похоже на KornEugene.",u:"https://www.youtube.com/@Valaybalalay/videos",a:["clean","work","sleep"]},
-{c:"games",k:"yt",l:"l",t:"Полные истории вселенных",by:"Вальцираст",n:"Сюжет целых вселенных одним роликом: S.T.A.L.K.E.R., Mafia. Ролики по 1,5–2 часа, удобно кусками.",u:"https://www.youtube.com/@Valcirast/videos",a:["clean","work"]},
-{c:"games",k:"yt",l:"h",t:"Тотальные разборы сюжета",by:"ANDERS CHILL",n:"Спокойные подробные разборы сюжетных игр: Heavy Rain, Fahrenheit, Silent Hill. Около часа.",u:"https://www.youtube.com/@ANDERSCHILL/videos",a:["clean","sleep","work"]},
-{c:"games",k:"yt",l:"h",t:"(Не)банальный пересказ",by:"Артифайс",n:"Пересказы сюжета с мнением автора, от Prince of Persia до новинок. Около часа.",u:"https://www.youtube.com/@A.Artifice/videos",a:["clean","sleep"]},
-{c:"games",k:"yt",l:"h",t:"«Так было в…»",by:"PavelMZS",n:"Сюжеты свежих игр, которые сам можешь и не пройти: Pragmata, Cronos, Silent Hill: Townfall. Минут по 45.",u:"https://www.youtube.com/@PavelMZS/videos",a:["clean","cook","work"]},
-{c:"games",k:"yt",l:"h",t:"Весь сюжет игры",by:"MaxDeggirz",n:"Пересказы сюжетов по часу: Prototype, The Evil Within, Call of Duty. Выходят часто.",u:"https://www.youtube.com/@maxdeggirz/videos",a:["clean","train"]},
-{c:"games",k:"yt",l:"l",t:"Прошёл все игры серии",by:"Юрий Душнила",n:"Автор проходит всю франшизу и рассказывает, что в ней было: Dark Souls, GTA, Zelda. Ролики по 3–4 часа, слушай кусками.",u:"https://www.youtube.com/@URA-DUSHNILA/videos",a:["work","clean"]},
-{c:"games",k:"yt",l:"h",t:"Пересказы сюжетов серий",by:"KornEugene",n:"Спокойные пересказы целых серий подряд. Для уборки и вечера.",u:yt("KornEugene пересказ сюжета"),s:1,a:["clean","sleep","work"]},
-{c:"games",k:"yt",l:"h",t:"Пересказы сюжетов популярных игр",by:"Metalyst",n:"Лор и сюжет крупных игр одним роликом. Хорошо, если сам не проходил.",u:yt("Metalyst сюжет игры"),s:1,a:["clean","sleep"]},
-{c:"games",k:"yt",l:"s",t:"Краткий Лоровед",by:"Краткий Лоровед",n:"Короткие лор-выпуски по вселенным. Одна тема на одну готовку.",u:yt("Краткий Лоровед"),s:1,a:["cook"]},
+{c:"games",k:"yt",l:"h",t:"«Полная история» серий",by:"Valaybalalay",r:1,d:"2026-11-19",n:"Вся история Warcraft, Diablo и других серий от начала до конца, по часу-полтора. Похоже на KornEugene.",u:"https://www.youtube.com/@Valaybalalay/videos",a:["clean","work","sleep"]},
+{c:"games",k:"yt",l:"l",t:"Полные истории вселенных",by:"Вальцираст",r:1,d:"2026-11-19",n:"Сюжет целых вселенных одним роликом: S.T.A.L.K.E.R., Mafia. Ролики по 1,5–2 часа, удобно кусками.",u:"https://www.youtube.com/@Valcirast/videos",a:["clean","work"]},
+{c:"games",k:"yt",l:"h",t:"Тотальные разборы сюжета",by:"ANDERS CHILL",r:1,d:"2026-11-19",n:"Спокойные подробные разборы сюжетных игр: Heavy Rain, Fahrenheit, Silent Hill. Около часа.",u:"https://www.youtube.com/@ANDERSCHILL/videos",a:["clean","sleep","work"]},
+{c:"games",k:"yt",l:"h",t:"(Не)банальный пересказ",by:"Артифайс",r:1,d:"2026-11-19",n:"Пересказы сюжета с мнением автора, от Prince of Persia до новинок. Около часа.",u:"https://www.youtube.com/@A.Artifice/videos",a:["clean","sleep"]},
+{c:"games",k:"yt",l:"h",t:"«Так было в…»",by:"PavelMZS",r:1,d:"2026-11-19",n:"Сюжеты свежих игр, которые сам можешь и не пройти: Pragmata, Cronos, Silent Hill: Townfall. Минут по 45.",u:"https://www.youtube.com/@PavelMZS/videos",a:["clean","cook","work"]},
+{c:"games",k:"yt",l:"h",t:"Весь сюжет игры",by:"MaxDeggirz",r:1,d:"2026-11-19",n:"Пересказы сюжетов по часу: Prototype, The Evil Within, Call of Duty. Выходят часто.",u:"https://www.youtube.com/@maxdeggirz/videos",a:["clean","train"]},
+{c:"games",k:"yt",l:"l",t:"Прошёл все игры серии",by:"Юрий Душнила",r:1,d:"2026-11-19",n:"Автор проходит всю франшизу и рассказывает, что в ней было: Dark Souls, GTA, Zelda. Ролики по 3–4 часа, слушай кусками.",u:"https://www.youtube.com/@URA-DUSHNILA/videos",a:["work","clean"]},
+{c:"games",k:"yt",l:"h",t:"Пересказы сюжетов серий",by:"KornEugene",r:1,n:"Спокойные пересказы целых серий подряд. Для уборки и вечера.",u:yt("KornEugene пересказ сюжета"),s:1,a:["clean","sleep","work"]},
+{c:"games",k:"yt",l:"h",t:"Пересказы сюжетов популярных игр",by:"Metalyst",r:1,n:"Лор и сюжет крупных игр одним роликом. Хорошо, если сам не проходил.",u:yt("Metalyst сюжет игры"),s:1,a:["clean","sleep"]},
+{c:"games",k:"yt",l:"s",t:"Краткий Лоровед",by:"Краткий Лоровед",r:1,n:"Короткие лор-выпуски по вселенным. Одна тема на одну готовку.",u:yt("Краткий Лоровед"),s:1,a:["cook"]},
 {c:"games",k:"yt",l:"h",t:"Японские игры без тайн",by:"Igrologiya",n:"Объясняет, как устроены японские серии и их странности. Если нравятся FromSoftware и JRPG.",u:yt("Igrologiya"),s:1,a:["work","clean"]},
 {c:"games",k:"yt",l:"s",t:"Айсберги по играм",by:"разные авторы",n:"Твой любимый формат «от известного к жуткому». По запросу найдётся много авторов, выбирай по голосу.",u:yt("айсберг игры разбор"),s:1,a:["cook","sleep"]},
 {c:"games",k:"yt",l:"h",t:"История музыки в играх",by:"разные авторы",n:"Про композиторов, чиптюн и саундтреки. Хорошо работает именно на слух.",u:yt("история музыки в видеоиграх композитор саундтрек"),s:1,a:["work","cook"]},
@@ -305,6 +372,11 @@ const I=[
 {c:"fic",k:"book",l:"l",t:"Задача трёх тел",by:"Лю Цысинь",n:"Твёрдая научная фантастика с игрой внутри сюжета.",u:lr("Задача трех тел"),s:1,p:1,kv:"zadacha-trjokh-tel",a:["work"]}
 ];
 I.forEach(x=>x.id=x.t);
+// «Новое»: позиция с датой добавления d новее последнего визита. Первый визит сверяем с датой этой версии.
+const BASE_SEEN="2026-11-19";
+let seen=BASE_SEEN;try{seen=localStorage.getItem("nasluh-seen")||BASE_SEEN}catch(e){}
+I.forEach(x=>x.isNew=!!x.d&&x.d>seen);
+try{localStorage.setItem("nasluh-seen",I.reduce((m,x)=>x.d&&x.d>m?x.d:m,seen))}catch(e){}
 
 const STS={want:"Хочу",on:"Слушаю",done:"Дослушал",no:"Не зашло"};
 let st={};try{st=JSON.parse(localStorage.getItem("nasluh-st")||"{}")}catch(e){}
@@ -337,7 +409,7 @@ MODES.forEach(m=>{
 
 function card(x){
   const s=st[x.id]||"";
-  const el=document.createElement("article");el.className="card"+(s?" s-"+s:"");el.dataset.c=x.c;el.dataset.k=x.k;
+  const el=document.createElement("article");el.className="card"+(s?" s-"+s:"");el.dataset.c=x.c;el.dataset.k=x.k;el._x=x;
   el.innerHTML=`<div class="top"><span class="kind"></span><span class="len"></span></div>
   <h3><a target="_blank" rel="noopener"></a></h3><div class="by"></div><p class="note"></p>
   <div class="tags"></div><div class="st" role="group" aria-label="Статус"></div>`;
@@ -348,6 +420,7 @@ function card(x){
   el.querySelector(".note").textContent=x.n;
   const tg=el.querySelector(".tags");
   const add=(t,c)=>{const sp=document.createElement("span");sp.className="tag"+(c?" "+c:"");sp.textContent=t;tg.appendChild(sp)};
+  if(x.isNew)add("новое","new");
   add(CATS[x.c],"topic");
   x.a.forEach(m=>add(MODES.find(z=>z.id===m).n));
   if(x.p)add("платно или подписка","paid");
@@ -358,16 +431,20 @@ function card(x){
   const free=[[x.f,"aknigi24"],[x.kv&&"https://knigavuhe.org/book/"+x.kv+"/","knigavuhe"],[x.ag&&"https://akniga.org/"+x.ag,"akniga"]].filter(z=>z[0]);
   if(free.length){add("бесплатно:","freel");free.forEach(([u,n])=>{const fa=document.createElement("a");fa.className="tag free";fa.href=u;fa.target="_blank";fa.rel="noopener";fa.textContent=n;tg.appendChild(fa)})}
   const sb=el.querySelector(".st");
+  el._sync=()=>{const ns=st[x.id]||"";el.className="card"+(ns?" s-"+ns:"");sb.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.dataset.s===ns)))};
   Object.entries(STS).forEach(([k,v])=>{
     const b=document.createElement("button");b.type="button";b.textContent=v;b.dataset.s=k;b.setAttribute("aria-pressed",String(s===k));
     b.onclick=()=>{
+      const prev=st[x.id]||"";
       st[x.id]===k?delete st[x.id]:st[x.id]=k;save();
       const ns=st[x.id]||"";
-      // Обновляем карточку на месте, чтобы сетка не перерисовывалась целиком
-      el.className="card"+(ns?" s-"+ns:"");
-      sb.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.dataset.s===ns)));
+      // Обновляем все копии карточки на месте (сетка, лента, мастер), чтобы ничего не перерисовывалось целиком
+      document.querySelectorAll(".card").forEach(c=>c._x===x&&c._sync());
       b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
-      if(!matches(x)){el.classList.add("out");setTimeout(()=>render(false),reduce()?0:240)}
+      const inGrid=!!el.closest("#grid"),gone=inGrid&&!matches(x),railGone=!!el.closest("#rail")&&(ns==="no"||ns==="done");
+      const rb=[prev,ns].some(v=>v==="no"||v==="done"); // от этих статусов зависит лента «похожее»
+      if(gone||railGone)el.classList.add("out");
+      if(gone||rb)setTimeout(()=>gone?render(false):renderRail(),(gone||railGone)&&!reduce()?240:0);
       else count();
     };
     sb.appendChild(b);
@@ -393,7 +470,7 @@ function render(animate=true){
   const g=$("grid");g.replaceChildren();
   if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="Под эти фильтры ничего нет. Сними пару чипов или нажми «Сбросить фильтры».";g.appendChild(p)}
   list.forEach((x,i)=>{const c=card(x);if(animate){c.classList.add("in");c.style.animationDelay=Math.min(i,14)*28+"ms"}g.appendChild(c)});
-  shown=list.length;count();
+  shown=list.length;count();renderRail();
 }
 
 // Рябь и короткая вибрация на телефоне при нажатии любой кнопки
@@ -422,6 +499,127 @@ $("copy").onclick=()=>{
   const done=()=>{cb.textContent="✓ Скопировано";cb.classList.add("ok","pop");setTimeout(()=>{cb.textContent="Скопировать отзыв";cb.classList.remove("ok","pop")},1800)};
   try{navigator.clipboard.writeText(text).then(done,()=>{out.hidden=false;out.select()})}catch(e){out.hidden=false;out.select()}
 };
+// --- Лента «Тебе зашло → похожее»: основа это «Дослушал», пока пусто, берём вкусы из профиля
+const SEED=["Пересказы сюжетов серий","Пересказы сюжетов популярных игр"];
+const base=()=>{const d=I.filter(x=>st[x.id]==="done");return d.length?d:I.filter(x=>SEED.includes(x.id))};
+const sim=(x,B)=>(x.r&&B.some(b=>b.r)?3:0)+(B.some(b=>b.c===x.c)?2:0)+(B.some(b=>b.k===x.k)?1:0);
+const skip=x=>{const s=st[x.id];return s==="no"||s==="done"};
+function renderRail(){
+  const B=base(),ids=new Set(B.map(b=>b.id));
+  const list=I.filter(x=>!ids.has(x.id)&&!skip(x)).map(x=>[sim(x,B),x]).filter(z=>z[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6).map(z=>z[1]);
+  $("railbox").hidden=!list.length;
+  const r=$("rail");r.replaceChildren();
+  list.forEach(x=>r.appendChild(card(x)));
+  const real=I.some(x=>st[x.id]==="done");
+  $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"По тому, что ты дослушал раньше: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
+}
+
+// --- Мастер «Что включить сейчас»: 4 вопроса, потом 3 лучших варианта
+const WSTEPS=[
+  {k:"mode",q:"Чем занят?",h:"",o:MODES.slice(1).map(m=>[m.id,m.n,m.d])},
+  {k:"len",q:"Сколько есть времени?",h:"",o:[["s","До 30 минут","одна готовка или комната"],["h","Около часа","тренировка, большая уборка"],["l","Долго","слушаю кусками, главами"],["any","Не важно",""]]},
+  {k:"cats",q:"Что интересно сейчас?",h:"Можно несколько. Ничего не выбрано: подойдёт любая тема.",multi:1,o:Object.entries(CATS).map(([k,v])=>[k,v,""])},
+  {k:"kinds",q:"В каком формате?",h:"Можно несколько. Ничего не выбрано: подойдёт любой.",multi:1,o:Object.entries(KINDS).map(([k,v])=>[k,v,""])}
+];
+const LASTQ="nasluh-q",wz=$("wz");
+let A,wi,ranked,rp;
+function navBtn(t,c,fn){const b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=t;b.onclick=fn;return b}
+function wzFocus(){const q=$("wz-q");q.tabIndex=-1;q.focus({preventScroll:true})}
+function wzOpen(){
+  A={mode:null,len:null,cats:new Set(),kinds:new Set()};wi=0;
+  try{localStorage.setItem(LASTQ,"1")}catch(e){}
+  $("now").classList.remove("first");
+  if(!wz.open)wz.showModal();
+  wzStep();
+}
+const wzNext=()=>{if(wi<WSTEPS.length-1){wi++;wzStep()}else wzResults()};
+function wzStep(){
+  const S=WSTEPS[wi],body=$("wz-body"),nav=$("wz-nav");
+  body.className="";body.replaceChildren();nav.replaceChildren();
+  $("wz-step").textContent="Шаг "+(wi+1)+" из "+WSTEPS.length;
+  $("wz-q").textContent=S.q;$("wz-hint").textContent=S.h;$("wz-hint").hidden=!S.h;
+  S.o.forEach(([v,n,d])=>{
+    const b=document.createElement("button");b.type="button";b.className="opt";
+    const nb=document.createElement("b");nb.textContent=n;b.appendChild(nb);
+    if(d){const sp=document.createElement("span");sp.textContent=d;b.appendChild(sp)}
+    b.setAttribute("aria-pressed",String(S.multi?A[S.k].has(v):A[S.k]===v));
+    b.onclick=()=>{
+      if(S.multi){A[S.k].has(v)?A[S.k].delete(v):A[S.k].add(v);b.setAttribute("aria-pressed",String(A[S.k].has(v)))}
+      else{A[S.k]=v;wzNext()}
+    };
+    body.appendChild(b);
+  });
+  if(wi>0)nav.appendChild(navBtn("Назад","ghost",()=>{wi--;wzStep()}));
+  if(S.multi)nav.appendChild(navBtn(wi===WSTEPS.length-1?"Показать":"Дальше","",wzNext));
+  wzFocus();
+}
+function score(x,B){
+  let s=sim(x,B)*.5+Math.random()*.8; // похожее на дослушанное плюс чуть случайности, чтобы повторный запуск не давал то же самое
+  if(A.len&&A.len!=="any")s+=x.l===A.len?4:x.l==="l"?1:(A.len==="h"&&x.l==="s")?2:0;
+  if(A.cats.has(x.c))s+=4;
+  if(A.kinds.has(x.k))s+=3;
+  if(st[x.id]==="on")s+=2;
+  return s;
+}
+function wzResults(){
+  const B=base();
+  ranked=I.filter(x=>x.a.includes(A.mode)&&!skip(x)&&!B.includes(x)).map(x=>[score(x,B),x]).sort((a,b)=>b[0]-a[0]).map(z=>z[1]);
+  rp=0;wzShow();
+}
+function resItem(x,B){
+  const d=document.createElement("div");d.className="res-i";
+  d.style.setProperty("--t","var(--t-"+x.c+")");d.style.setProperty("--k","var(--k-"+x.k+")");
+  d.innerHTML='<div class="top"><span class="kind"></span><span class="len"></span></div><a class="rt" target="_blank" rel="noopener"></a><div class="by"></div><p class="note"></p><div class="tags"></div><div class="acts"></div>';
+  d.querySelector(".kind").textContent=KINDS[x.k];d.querySelector(".len").textContent=LENS[x.l];
+  const a=d.querySelector(".rt");a.href=x.u;a.textContent=x.t;
+  d.querySelector(".by").textContent=x.by;d.querySelector(".note").textContent=x.n;
+  const tg=d.querySelector(".tags");
+  const add=(t,c)=>{const sp=document.createElement("span");sp.className="tag"+(c?" "+c:"");sp.textContent=t;tg.appendChild(sp)};
+  add(CATS[x.c],"topic");add(MODES.find(m=>m.id===A.mode).n);
+  if(A.len&&A.len!=="any"&&x.l===A.len)add(LENS[x.l]);
+  if(A.kinds.has(x.k))add(KINDS[x.k]);
+  if(x.r&&B.some(b=>b.r))add("как дослушанные пересказы");
+  if(st[x.id]==="on")add("ты уже слушаешь");
+  if(x.p)add("платно или подписка","paid");
+  const acts=d.querySelector(".acts");
+  const go=document.createElement("a");go.className="btn";go.href=x.u;go.target="_blank";go.rel="noopener";go.textContent="Слушать";acts.appendChild(go);
+  const on=navBtn("","ghost",()=>{
+    st[x.id]==="on"?delete st[x.id]:st[x.id]="on";save();
+    document.querySelectorAll(".card").forEach(c=>c._x===x&&c._sync());
+    paint();count();
+  });
+  const paint=()=>{const v=st[x.id]==="on";on.textContent=v?"✓ Слушаю":"Отметить «Слушаю»";on.classList.toggle("ok",v)};
+  paint();acts.appendChild(on);
+  return d;
+}
+function wzShow(){
+  const B=base(),body=$("wz-body"),nav=$("wz-nav"),page=ranked.slice(rp,rp+3);
+  body.replaceChildren();nav.replaceChildren();body.className="res";
+  $("wz-step").textContent="Готово";$("wz-q").textContent=page.length?"Включи это":"Ничего не нашлось";
+  $("wz-hint").hidden=false;
+  $("wz-hint").textContent=ranked.length>3?"Варианты "+(rp+1)+"–"+(rp+page.length)+" из "+ranked.length+" подходящих":"Подходящих под этот режим: "+ranked.length;
+  page.forEach(x=>body.appendChild(resItem(x,B)));
+  if(ranked.length>3)nav.appendChild(navBtn("Другие варианты","ghost",()=>{rp=rp+3>=ranked.length?0:rp+3;wzShow()}));
+  nav.appendChild(navBtn("Показать в списке","ghost",wzApply));
+  nav.appendChild(navBtn("Заново","",wzOpen));
+  wzFocus();
+}
+// Переносим ответы мастера в обычные фильтры страницы
+function wzApply(){
+  F.mode=A.mode;document.documentElement.dataset.mode=A.mode;
+  F.cat.clear();A.cats.forEach(v=>F.cat.add(v));F.kind.clear();A.kinds.forEach(v=>F.kind.add(v));
+  F.len.clear();if(A.len&&A.len!=="any")F.len.add(A.len);
+  [["f-cat",F.cat],["f-kind",F.kind],["f-len",F.len]].forEach(([id,s])=>$(id).querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",String(s.has(c.dataset.k)))));
+  [...$("modes").children].forEach((c,i)=>c.setAttribute("aria-pressed",String(MODES[i].id===A.mode)));
+  wz.close();render();$("modes").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"start"});
+}
+$("now-btn").onclick=wzOpen;$("fab").onclick=wzOpen;$("wz-x").onclick=()=>wz.close();
+wz.addEventListener("click",e=>{if(e.target===wz)wz.close()});
+try{if(localStorage.getItem(LASTQ))$("now").classList.remove("first")}catch(e){}
+// Плавающая кнопка на телефоне, когда плашка ушла за экран
+try{new IntersectionObserver(([e])=>$("fab").classList.toggle("show",!e.isIntersecting)).observe($("now"))}catch(e){}
+// PWA: офлайн-кэш; на других адресах (например в Artifact) регистрация тихо не сработает
+try{if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 render();
 </script>
 </body>
