@@ -494,16 +494,21 @@ const I=[
 {c:"fic",k:"book",l:"s",t:"Рассказы Лю Цысиня",by:"Лю Цысинь",n:"Короткие рассказы автора «Задачи трёх тел»: «Сельский учитель», «Забота о Боге», «Посланник». По часу, удобно перед сном.",u:"https://knigavuhe.org/book/selskijj-uchitel/",f:ak("Лю Цысинь"),kv:"selskijj-uchitel",ag:"cysin-lyu-selskiy-uchitel",a:["sleep","work"]},
 {c:"fic",k:"book",l:"l",t:"Задача трёх тел",by:"Лю Цысинь",n:"Твёрдая научная фантастика с игрой внутри сюжета.",u:"https://books.yandex.ru/audiobooks/Obqr2IbQ",p:1,kv:"zadacha-trjokh-tel",a:["work"]}
 ];
-I.forEach(x=>x.id=x.t);
-// «Новое»: карточки, которых не было при прошлом визите (список ID в nasluh-known).
-// Пока списка нет, новыми считаем позиции с датой d не раньше BASE_NEW.
-const BASE_NEW="2026-11-19";
-let known=null;try{known=JSON.parse(localStorage.getItem("nasluh-known"))}catch(e){}
-I.forEach(x=>x.isNew=Array.isArray(known)?!known.includes(x.id):!!x.d&&x.d>=BASE_NEW);
-try{localStorage.setItem("nasluh-known",JSON.stringify(I.map(x=>x.id)))}catch(e){}
+I.forEach(x=>x.id=x.id||x.t); // id нужен, чтобы статусы не терялись при правке названия
+// «Новое»: карточка считается новой 3 дня с первого показа (id → время в nasluh-first).
+// Переход со старого nasluh-known: его карточки уже видены (время 0). Без обоих списков новыми считаем позиции с d >= BASE_NEW.
+const BASE_NEW="2026-11-19",NEW_MS=2592e5,NOW=Date.now();
+let first=null;try{first=JSON.parse(localStorage.getItem("nasluh-first"))}catch(e){}
+if(!first||typeof first!=="object"){
+  first={};let known=null;try{known=JSON.parse(localStorage.getItem("nasluh-known"))}catch(e){}
+  if(Array.isArray(known))known.forEach(id=>first[id]=0);
+  else I.forEach(x=>{if(!(x.d&&x.d>=BASE_NEW))first[x.id]=0});
+}
+I.forEach(x=>{if(!(x.id in first))first[x.id]=NOW;x.isNew=NOW-first[x.id]<NEW_MS});
+try{localStorage.setItem("nasluh-first",JSON.stringify(first));localStorage.removeItem("nasluh-known")}catch(e){}
 
 const STS={want:"Хочу",on:"Слушаю",done:"Дослушал",no:"Не зашло"};
-let st={};try{st=JSON.parse(localStorage.getItem("nasluh-st")||"{}")}catch(e){}
+let st={};try{st=JSON.parse(localStorage.getItem("nasluh-st"))||{}}catch(e){}
 const save=()=>{try{localStorage.setItem("nasluh-st",JSON.stringify(st))}catch(e){}};
 const F={mode:"all",cat:new Set(),kind:new Set(),len:new Set(),status:"active"};
 const picked=new Set(); // id позиций из мастера: подсвечены и стоят в списке первыми, пока фильтры не тронули
@@ -564,21 +569,27 @@ function card(x){
     b.onclick=()=>{
       const prev=st[x.id]||"";
       st[x.id]===k?delete st[x.id]:st[x.id]=k;save();
-      const ns=st[x.id]||"";
-      // Обновляем все копии карточки на месте (сетка, лента, мастер), чтобы ничего не перерисовывалось целиком
-      document.querySelectorAll(".card").forEach(c=>c._x===x&&c._sync());
       b.classList.remove("pop");void b.offsetWidth;b.classList.add("pop");
-      const inGrid=!!el.closest("#grid"),gone=inGrid&&!matches(x),railGone=!!el.closest("#rail")&&(ns==="no"||ns==="done");
-      const rb=[prev,ns].some(v=>v==="no"||v==="done"); // от этих статусов зависит лента «похожее»
-      if(gone||railGone)el.classList.add("out");
-      if(gone||rb)setTimeout(()=>gone?render(false):renderRail(),(gone||railGone)&&!reduce()?240:0);
-      else count();
+      statusChanged(x,prev,el);
     };
     sb.appendChild(b);
   });
   return el;
 }
 
+// После смены статуса: обновляем все копии карточки на месте (сетка, лента, мастер),
+// а сетку и ленту перерисовываем, только если карточка должна появиться или уйти
+function statusChanged(x,prev,el){
+  const ns=st[x.id]||"";
+  document.querySelectorAll(".card").forEach(c=>c._x===x&&c._sync());
+  const gc=[...$("grid").children].find(c=>c._x===x),gone=!!gc&&!matches(x),grid=gone||(!gc&&matches(x));
+  const railGone=!!el&&!!el.closest("#rail")&&(ns==="no"||ns==="done");
+  const rb=[prev,ns].some(v=>v==="no"||v==="done"); // от этих статусов зависит лента «похожее»
+  if(gone)gc.classList.add("out");
+  if(railGone)el.classList.add("out");
+  if(grid||rb)setTimeout(()=>{if(grid)render(false);if(rb)renderRail()},(gone||railGone)&&!reduce()?240:0);
+  count();
+}
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
 function matches(x){
   const s=st[x.id]||"";
@@ -591,7 +602,7 @@ function matches(x){
   return true;
 }
 let shown=0;
-function count(){$("count").textContent=`Показано ${shown} из ${I.length} · отмечено ${Object.keys(st).length}`+(picked.size?` · из подбора: ${picked.size}, они сверху`:"")}
+function count(){$("count").textContent=`Показано ${shown} из ${I.length} · отмечено ${I.filter(x=>st[x.id]).length}`+(picked.size?` · из подбора: ${picked.size}, они сверху`:"")}
 function render(animate=true){
   const list=I.filter(matches);
   if(picked.size)list.sort((a,b)=>picked.has(b.id)-picked.has(a.id)); // сортировка стабильная: остальные остаются в прежнем порядке
@@ -678,10 +689,10 @@ function ans(j){
   const t=[...v].map(z=>(S.k==="cats"?CATS:KINDS)[z]);
   return t.length?t.join(", "):(S.k==="cats"?"любая тема":"любой формат");
 }
-function navBtn(t,c,fn){const b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=t;b.onclick=fn;return b}
+function navBtn(t,c,fn){const b=document.createElement("button");b.type="button";b.className="btn "+c;b.textContent=t;b.onclick=()=>{if(!lock)fn()};return b}
 function wzFocus(){const q=$("wz-q");q.tabIndex=-1;q.focus({preventScroll:true})}
-// Плавный уход текущего шага, потом действие
-const leave=fn=>{if(reduce()){fn();return}$("wz-body").classList.add("out");setTimeout(fn,170)};
+// Плавный уход текущего шага, потом действие. lock не даёт нажать что-то ещё, пока шаг уходит
+const leave=fn=>{lock=true;if(reduce()){fn();return}$("wz-body").classList.add("out");setTimeout(fn,170)};
 function replay(){["wz-q","wz-hint","wz-sum"].forEach(id=>{const e=$(id);e.classList.remove("in");void e.offsetWidth;e.classList.add("in")})}
 function prog(n){
   const p=$("wz-prog");
@@ -693,7 +704,7 @@ function sum(upto){
   const s=$("wz-sum");s.replaceChildren();
   for(let j=0;j<upto;j++){
     const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=ans(j);b.title="Изменить";
-    b.onclick=()=>leave(()=>{wi=j;wzStep(-1)});
+    b.onclick=()=>{if(!lock)leave(()=>{wi=j;wzStep(-1)})};
     s.appendChild(b);
   }
   s.hidden=!upto;
@@ -764,9 +775,10 @@ function resItem(x,B,i,best){
   const acts=d.querySelector(".acts");
   const go=document.createElement("a");go.className="btn";go.href=x.u;go.target="_blank";go.rel="noopener";go.textContent="Слушать";acts.appendChild(go);
   const on=navBtn("","ghost",()=>{
+    const prev=st[x.id]||"";
     st[x.id]==="on"?delete st[x.id]:st[x.id]="on";save();
-    document.querySelectorAll(".card").forEach(c=>c._x===x&&c._sync());
-    paint();on.classList.remove("pop");void on.offsetWidth;on.classList.add("pop");count();
+    paint();on.classList.remove("pop");void on.offsetWidth;on.classList.add("pop");
+    statusChanged(x,prev);
   });
   const paint=()=>{const v=st[x.id]==="on";on.textContent=v?"✓ Слушаю":"Отметить «Слушаю»";on.classList.toggle("ok",v)};
   paint();acts.appendChild(on);
@@ -774,12 +786,12 @@ function resItem(x,B,i,best){
 }
 function wzShow(dir){
   const B=base(),body=$("wz-body"),nav=$("wz-nav"),page=ranked.slice(rp,rp+3);
-  wz.style.setProperty("--dir",dir);
+  lock=false;wz.style.setProperty("--dir",dir);
   body.replaceChildren();nav.replaceChildren();body.className="res";
   prog(WSTEPS.length);sum(WSTEPS.length);
   $("wz-step").textContent="Готово";$("wz-q").textContent=page.length?"Включи это":"Ничего не нашлось";
   $("wz-hint").hidden=false;
-  $("wz-hint").textContent=ranked.length>3?"Варианты "+(rp+1)+"–"+(rp+page.length)+" из "+ranked.length+" подходящих":"Подходящих под твои ответы: "+ranked.length;
+  $("wz-hint").textContent=ranked.length>3?"Варианты "+(rp+1)+"–"+(rp+page.length)+" из "+ranked.length+" подходящих, кроме дослушанного":"Подходящих под твои ответы, кроме дослушанного: "+ranked.length;
   page.forEach((x,i)=>body.appendChild(resItem(x,B,i,rp===0&&i===0)));
   if(ranked.length>3)nav.appendChild(navBtn("Другие варианты","ghost",()=>{rp=rp+3>=ranked.length?0:rp+3;wzShow(1)}));
   nav.appendChild(navBtn("Показать в списке","ghost",wzApply));
