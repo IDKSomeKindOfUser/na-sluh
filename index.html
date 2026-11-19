@@ -7,6 +7,7 @@
 <title>Что послушать за делами</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#2e5bd6">
+<script>try{var t=localStorage.getItem("nasluh-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -191,6 +192,23 @@ dialog::backdrop{background:rgba(10,12,18,.58)}
 .res-i a.btn{text-decoration:none}
 @keyframes ring{0%{box-shadow:0 0 0 0 color-mix(in oklab,var(--accent) 55%,transparent)}100%{box-shadow:0 0 0 12px transparent}}
 @media (prefers-reduced-motion:no-preference){.now.first .btn{animation:ring 1.8s ease-out infinite}dialog[open]{animation:cardIn .3s var(--ease)}}
+/* Переключатель темы */
+header{position:relative}
+header h1{padding-right:52px}
+.theme{all:unset;cursor:pointer;position:absolute;top:0;right:0;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--panel);border:1px solid var(--line);color:var(--fg);box-sizing:border-box}
+.theme:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.theme .i-sun{display:none}
+:root[data-eff="dark"] .theme .i-sun{display:inline}
+:root[data-eff="dark"] .theme .i-moon{display:none}
+.theme svg{pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .theme{transition:transform .5s var(--spring),border-color .25s var(--ease)}
+  .theme:hover{transform:rotate(18deg) scale(1.08);border-color:var(--muted)}
+  .theme:active{transform:scale(.9)}
+  .theme.spin svg{animation:spin .6s var(--spring)}
+  html.theming,html.theming *{transition:background-color .35s var(--ease),color .35s var(--ease),border-color .35s var(--ease)!important}
+}
+@keyframes spin{from{transform:rotate(-120deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
 /* Мастер: прогресс, галочки выбора, счётчики материалов, строка ответов */
 .prog{display:flex;gap:5px}
 .prog i{flex:1;height:4px;border-radius:4px;background:var(--line);position:relative;overflow:hidden}
@@ -263,6 +281,7 @@ dialog::backdrop{background:rgba(10,12,18,.58)}
 
 <div class="wrap">
 <header>
+  <button class="theme" id="theme" type="button" aria-label="Сменить тему"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="i-moon" d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/><g class="i-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg></button>
   <h1>Что послушать за делами</h1>
   <p class="lede">Подборка на русском под тренировку, готовку, уборку и долгую работу за компьютером. Темы: <b>игры и их лор, кино, AI, наука, история, бизнес</b> и художка в духе «Ведьмака» и Лавкрафта. Отмечай, что зашло. Потом нажми «Скопировать отзыв» и пришли мне, я подстрою подборку.</p>
 </header>
@@ -724,6 +743,17 @@ function wzApply(){
   wz.close();render();
   $("count").closest(".bar").scrollIntoView({behavior:reduce()?"auto":"smooth",block:"start"});
 }
+// Тема: по умолчанию как в системе, кнопка переключает и запоминает выбор. data-eff хранит текущую тему для значка.
+const mq=matchMedia("(prefers-color-scheme: dark)");
+const eff=()=>document.documentElement.dataset.theme||(mq.matches?"dark":"light");
+const syncTheme=()=>{const e=eff();document.documentElement.dataset.eff=e;$("theme").title=e==="dark"?"Светлая тема":"Тёмная тема"};
+$("theme").onclick=()=>{
+  const n=eff()==="dark"?"light":"dark",h=document.documentElement;
+  if(!reduce()){h.classList.add("theming");setTimeout(()=>h.classList.remove("theming"),450)}
+  h.dataset.theme=n;try{localStorage.setItem("nasluh-theme",n)}catch(e){}
+  syncTheme();const b=$("theme");b.classList.remove("spin");void b.offsetWidth;b.classList.add("spin");
+};
+mq.addEventListener("change",syncTheme);syncTheme();
 $("now-btn").onclick=wzOpen;$("fab").onclick=wzOpen;$("wz-x").onclick=()=>wz.close();
 wz.addEventListener("click",e=>{if(e.target===wz)wz.close()});
 try{if(localStorage.getItem(LASTQ))$("now").classList.remove("first")}catch(e){}
