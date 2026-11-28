@@ -140,8 +140,11 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .bar .btn{padding:10px 14px;font-size:14px;border-radius:12px}
 .bar .btn.ghost{padding:9px 13px}
 .count{font-size:13px;color:var(--muted)}
-#f-more{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:14px;background:var(--panel)}
-#f-more[hidden]{display:none}
+/* Панель «Фильтры» раскрывается по высоте: строка сетки 0fr → 1fr. Минус-отступ гасит gap, пока панель закрыта */
+.fm{display:grid;grid-template-rows:0fr;margin-top:-12px;visibility:hidden}
+.fm.open{grid-template-rows:1fr;visibility:visible}
+.fm-in{min-height:0;overflow:hidden;margin-inline:-20px;padding-inline:20px}
+#f-more{display:flex;flex-direction:column;gap:10px;padding:14px;margin-top:12px;border-radius:14px;background:var(--panel)}
 #f-more .btn{align-self:flex-start;padding:9px 13px;font-size:14px;border-radius:12px}
 #out{width:100%;min-height:120px;font-family:var(--f-mono);font-size:12px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:10px}
 .grid{display:flex;flex-direction:column;gap:30px;padding-top:22px}
@@ -161,6 +164,10 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .shr .sf .tt{color:var(--fg);font-weight:600}
 .shr .sf .ln{font-size:12px;color:var(--muted);margin-top:-3px}
 .shr .sf.s-done .th,.shr .sf.s-no .th{filter:grayscale(1)}
+/* Кнопки ‹ › у полки: по центру обложки (128px × 3/4 = 96px) */
+.grp .rail-w .rail-btn{top:48px}
+.grp .rail-btn.prev{left:-8px}
+.grp .rail-btn.next{right:-8px}
 /* Список внутри полосы темы: без своих подложек, разделены линией */
 .grp[data-c] .cards{gap:0}
 .grp[data-c] .card{background:none;border-radius:0;padding:14px 0;border-top:1px solid color-mix(in oklab,var(--t) 45%,transparent)}
@@ -312,8 +319,23 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
   .res-i{animation:resIn .55s var(--ease) backwards;animation-delay:calc(var(--i,0)*100ms)}
   .tag.new{animation:checkPop .6s var(--spring) .25s backwards}
   .fab.show{animation:fabIn .5s var(--spring)}
-  .rail .card{animation:cardIn .45s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
+  .rail .card.in{animation:cardIn .45s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
   .rail .card.out{animation:cardOut .24s var(--ease) forwards}
+  /* Панель фильтров: высота и проявление; visibility выключается только после сворачивания */
+  .fm{transition:grid-template-rows .45s var(--ease),visibility 0s .45s}
+  .fm.open{transition:grid-template-rows .45s var(--ease),visibility 0s}
+  #f-more{transition:opacity .3s var(--ease),transform .45s var(--ease)}
+  .fm:not(.open) #f-more{opacity:0;transform:translateY(-8px)}
+  .fm.open .row,.fm.open #reset{animation:optIn .4s var(--ease) backwards}
+  .fm.open #f-len{animation-delay:50ms}
+  .fm.open #f-st{animation-delay:100ms}
+  .fm.open #reset{animation-delay:150ms}
+  /* Полка появляется веером, «Все N» и «Свернуть» нажимаются как кнопки */
+  .shr.in .sf{animation:optIn .4s var(--ease) backwards;animation-delay:calc(var(--i,0)*40ms)}
+  .more{transition:transform .4s var(--spring),opacity .25s var(--ease)}
+  .more:hover{opacity:.8}
+  .more:active{transform:scale(.93);transition-duration:.08s}
+  #railbox:not([hidden]){animation:fadeIn .4s var(--ease)}
 }
 /* Компьютер: кадр слева, подпись и кнопки справа */
 @media (min-width:860px){
@@ -386,12 +408,12 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
       <button class="btn" id="copy" type="button">Скопировать отзыв</button>
     </div>
   </div>
-  <div id="f-more" hidden>
+  <div class="fm" id="f-wrap" inert><div class="fm-in"><div id="f-more">
     <div class="row" id="f-kind"><span class="lbl">Формат</span></div>
     <div class="row" id="f-len"><span class="lbl">Длина</span></div>
     <div class="row" id="f-st"><span class="lbl">Статус</span></div>
     <button class="btn ghost" id="reset" type="button">Сбросить фильтры</button>
-  </div>
+  </div></div></div>
   <textarea id="out" hidden readonly aria-label="Текст отзыва"></textarea>
 </section>
 
@@ -576,7 +598,7 @@ function chips(boxId,map,set){
   const box=$(boxId);
   Object.entries(map).forEach(([k,v])=>{
     const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.setAttribute("aria-pressed","false");b.dataset.k=k;if(map===CATS)b.dataset.c=k;
-    b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));render()};
+    b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));renderSoft()};
     box.appendChild(b);
   });
 }
@@ -585,13 +607,13 @@ const STF={active:"Скрыть «не зашло»",all:"Все",want:"Хочу
 Object.entries(STF).forEach(([k,v])=>{
   const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.dataset.k=k;
   b.setAttribute("aria-pressed",String(F.status===k));
-  b.onclick=()=>{F.status=k;[...$("f-st").querySelectorAll(".chip")].forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===k)));render()};
+  b.onclick=()=>{F.status=k;[...$("f-st").querySelectorAll(".chip")].forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k===k)));renderSoft()};
   $("f-st").appendChild(b);
 });
 MODES.forEach(m=>{
   const b=document.createElement("button");b.type="button";b.className="mode";b.dataset.m=m.id;b.setAttribute("aria-pressed",String(m.id==="all"));
   b.innerHTML='<span class="n"></span><span class="d"></span>';b.querySelector(".n").textContent=m.n;b.querySelector(".d").textContent=m.d;
-  b.onclick=()=>{F.mode=m.id;document.documentElement.dataset.mode=m.id;[...$("modes").children].forEach((c,i)=>c.setAttribute("aria-pressed",String(MODES[i].id===m.id)));render()};
+  b.onclick=()=>{F.mode=m.id;document.documentElement.dataset.mode=m.id;[...$("modes").children].forEach((c,i)=>c.setAttribute("aria-pressed",String(MODES[i].id===m.id)));renderSoft()};
   $("modes").appendChild(b);
 });
 
@@ -658,10 +680,45 @@ function statusChanged(x,prev,el){
   const rb=[prev,ns].some(v=>v==="no"||v==="done"); // от этих статусов зависит лента «похожее»
   if(gone)gc.classList.add("out");
   if(railGone)el.classList.add("out");
-  if(grid||rb)setTimeout(()=>{if(grid)render(false);if(rb)renderRail()},(gone||railGone)&&!reduce()?240:0);
+  if(grid||rb)setTimeout(()=>{
+    if(grid)flip($("grid"),()=>render(false));
+    if(rb)morph(()=>$("railbox"),()=>flip($("rail"),renderRail));
+  },(gone||railGone)&&!reduce()?240:0);
   count();
 }
 const reduce=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
+const EASE="cubic-bezier(.22,1,.36,1)"; // то же, что --ease
+// FLIP: карточки, которые остались после перерисовки, доезжают от старого места до нового, а не перескакивают
+function flip(box,fn){
+  const r0=new Map();
+  if(!reduce())box.querySelectorAll(".card").forEach(c=>{const r=c.getBoundingClientRect();if(r.bottom>-300&&r.top<innerHeight+300)r0.set(c,r)});
+  fn();
+  r0.forEach((a,c)=>{
+    if(!c.isConnected)return;
+    const b=c.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    if(Math.abs(dx)+Math.abs(dy)>1)c.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:450,easing:EASE});
+  });
+}
+// Плавная смена высоты блока: замеряем до и после правки и анимируем разницу, содержимое ниже едет вместе с краем
+function morph(get,fn){
+  const el0=get(),h0=el0?el0.offsetHeight:0;
+  fn();
+  const el=get();if(!el||reduce())return;
+  const h1=el.offsetHeight;
+  if(Math.abs(h1-h0)>2)el.animate([{height:h0+"px",overflowY:"clip"},{height:h1+"px",overflowY:"clip"}],{duration:450,easing:EASE});
+}
+// Кнопки ‹ › у горизонтальной ленты: прячем ту, в сторону которой листать некуда
+function navSync(r){
+  const w=r.parentElement,max=r.scrollWidth-r.clientWidth;
+  w.querySelector(".rail-btn.prev").classList.toggle("off",max<=2||r.scrollLeft<=2);
+  w.querySelector(".rail-btn.next").classList.toggle("off",max<=2||r.scrollLeft>=max-2);
+}
+const ARR={prev:"M15 5l-7 7 7 7",next:"M9 5l7 7-7 7"};
+function arrowBtn(d,label){
+  const b=document.createElement("button");b.type="button";b.className="rail-btn off "+d;b.setAttribute("aria-label",label);
+  b.innerHTML=`<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ARR[d]}"/></svg>`;
+  return b;
+}
 function matches(x){
   const s=st[x.id]||"";
   if(F.mode!=="all"&&!x.a.includes(F.mode))return false;
@@ -697,18 +754,26 @@ function render(animate=true){
       const top=document.createElement("div");top.className="gt";
       const m=document.createElement("button");m.type="button";m.className="more";m.setAttribute("aria-expanded",String(!shelf));
       m.textContent=shelf?"Все "+items.length:"Свернуть";
-      m.onclick=()=>{opened.has(k)?opened.delete(k):opened.add(k);render(false);if(!opened.has(k))g.querySelector(`.grp[data-c="${k}"]`).scrollIntoView({block:"nearest"})};
+      m.onclick=()=>{const open=!opened.has(k);toggleShelf(k,open);
+        const s=g.querySelector(`.grp[data-c="${k}"]`);s.querySelector(".more").focus({preventScroll:true});if(!open)s.scrollIntoView({block:"nearest"})};
       top.append(h,m);sec.appendChild(top);
     }else sec.appendChild(h);
     if(shelf){
-      const r=document.createElement("div");r.className="shr";
-      items.forEach(x=>{
+      const w=document.createElement("div");w.className="rail-w";
+      const r=document.createElement("div");r.className="shr"+(animate?" in":"");
+      items.forEach((x,j)=>{
         const b=sf(x),s=st[x.id];if(s)b.classList.add("s-"+s);
+        b.style.setProperty("--i",Math.min(j,8));
         const ln=document.createElement("span");ln.className="ln";ln.textContent=LENS[x.l];b.appendChild(ln);
-        b.onclick=()=>{opened.add(k);render(false);const c=cards.get(x.id);c.scrollIntoView({block:"center"});c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");c.querySelector("h4 a").focus({preventScroll:true})};
+        b.onclick=()=>{toggleShelf(k,true);const c=cards.get(x.id);c.scrollIntoView({block:"center"});c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");c.querySelector("h4 a").focus({preventScroll:true})};
         r.appendChild(b);
       });
-      sec.appendChild(r);g.appendChild(sec);return;
+      const pv=arrowBtn("prev","Назад по полке"),nx=arrowBtn("next","Дальше по полке");
+      pv.tabIndex=nx.tabIndex=-1; // с клавиатуры полку листает Tab по обложкам
+      pv.onclick=()=>r.scrollBy({left:-r.clientWidth*.8,behavior:reduce()?"auto":"smooth"});
+      nx.onclick=()=>r.scrollBy({left:r.clientWidth*.8,behavior:reduce()?"auto":"smooth"});
+      r.addEventListener("scroll",()=>navSync(r),{passive:true});
+      w.append(pv,r,nx);sec.appendChild(w);g.appendChild(sec);return;
     }
     const box=document.createElement("div");box.className="cards";
     items.forEach(x=>{
@@ -718,12 +783,26 @@ function render(animate=true){
     });
     sec.appendChild(box);g.appendChild(sec);
   });
+  requestAnimationFrame(()=>g.querySelectorAll(".shr").forEach(navSync));
   shown=list.length;count();
   // На кнопке «Фильтры» число включённых скрытых фильтров
   const nf=F.kind.size+F.len.size+(["active","all"].includes(F.status)?0:1);
   $("f-tog").textContent="Фильтры"+(nf?" · "+nf:"");
 }
-$("f-tog").onclick=()=>{const m=$("f-more");m.hidden=!m.hidden;$("f-tog").setAttribute("aria-expanded",String(!m.hidden))};
+// Смена фильтров: каталог меняет высоту плавно, а не рывком
+const renderSoft=()=>morph(()=>$("grid"),()=>render());
+// Раскрыть тему списком или свернуть в полку: высота группы меняется плавно, новое содержимое входит веером
+function toggleShelf(k,open){
+  open?opened.add(k):opened.delete(k);
+  const sec=()=>$("grid").querySelector(`.grp[data-c="${k}"]`);
+  morph(sec,()=>render(false));
+  if(open)sec().querySelectorAll(".card").forEach((c,i)=>{if(i<12){c.classList.add("in");c.style.animationDelay=i*35+"ms"}});
+  else sec().querySelector(".shr").classList.add("in");
+}
+$("f-tog").onclick=()=>{
+  const w=$("f-wrap"),open=!w.classList.contains("open");
+  w.classList.toggle("open",open);w.inert=!open;$("f-tog").setAttribute("aria-expanded",String(open));
+};
 
 // --- Кадр дня и лента: позиции под текущий режим, «Слушаю» первыми, потом с обложкой, потом порядок дня
 const daySeed=Math.floor(NOW/864e5);
@@ -790,7 +869,7 @@ document.addEventListener("pointerdown",e=>{
 
 $("reset").onclick=()=>{F.cat.clear();F.kind.clear();F.len.clear();F.mode="all";F.status="active";document.documentElement.dataset.mode="all";
   document.querySelectorAll(".filters .chip").forEach(c=>c.setAttribute("aria-pressed",String(c.dataset.k==="active")));
-  [...$("modes").children].forEach((c,i)=>c.setAttribute("aria-pressed",String(i===0)));render()};
+  [...$("modes").children].forEach((c,i)=>c.setAttribute("aria-pressed",String(i===0)));renderSoft()};
 
 $("copy").onclick=()=>{
   const lines=Object.entries(STS).map(([k,v])=>{
@@ -812,8 +891,12 @@ function renderRail(){
   const B=base(),ids=new Set(B.map(b=>b.id));
   const list=I.filter(x=>!ids.has(x.id)&&!skip(x)).map(x=>[sim(x,B),x]).filter(z=>z[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6).map(z=>z[1]);
   $("railbox").hidden=!list.length;
-  const r=$("rail"),sl=r.scrollLeft;r.replaceChildren();
-  list.forEach((x,i)=>{const c=card(x);c.style.setProperty("--i",i);r.appendChild(c)});
+  // Карточки, что остались в ленте, переиспользуем: заново въезжают только новые
+  const r=$("rail"),sl=r.scrollLeft,old=new Map([...r.children].map(c=>[c._x.id,c]));
+  r.replaceChildren(...list.map((x,i)=>{
+    const o=old.get(x.id);if(o&&!o.classList.contains("out")){o._sync();return o}
+    const c=card(x);c.classList.add("in");c.style.setProperty("--i",i);return c;
+  }));
   r.scrollLeft=sl;requestAnimationFrame(railNav);
   const real=I.some(x=>st[x.id]==="done");
   $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"Пока нет отметок «Дослушал», поэтому берём то, что тебе нравится: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
