@@ -269,6 +269,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
 @keyframes checkPop{0%{transform:scale(.2)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
 @keyframes resIn{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
 @keyframes fabIn{from{opacity:0;transform:translateY(34px) scale(.8)}to{opacity:1;transform:none}}
+@keyframes fabOut{to{opacity:0;transform:translateY(34px) scale(.8)}}
 @keyframes frOut{to{opacity:0;filter:blur(8px) brightness(.6)}}
 @keyframes frIn{from{opacity:0;filter:brightness(1.4)}}
 @keyframes stripOut{to{opacity:0;transform:translateX(-64px)}}
@@ -319,6 +320,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
   .res-i{animation:resIn .55s var(--ease) backwards;animation-delay:calc(var(--i,0)*100ms)}
   .tag.new{animation:checkPop .6s var(--spring) .25s backwards}
   .fab.show{animation:fabIn .5s var(--spring)}
+  .fab.show.out{animation:fabOut .3s var(--ease) forwards;pointer-events:none}
   .rail .card.in{animation:cardIn .45s var(--ease) backwards;animation-delay:calc(var(--i,0)*60ms)}
   .rail .card.out{animation:cardOut .24s var(--ease) forwards}
   /* Панель фильтров: высота и проявление; visibility выключается только после сворачивания */
@@ -811,7 +813,8 @@ const daySeed=Math.floor(NOW/864e5);
 const hash=s=>{let h=daySeed>>>0;for(const ch of s)h=Math.imul(h^ch.codePointAt(0),2654435761)>>>0;return h};
 let reel=[],hi=0,reelMode=null;
 function reelBuild(){
-  const H=new Map(I.map(x=>[x.id,hash(x.id)]));
+  // Порядок дня сдвигается вкусом: похожее на дослушанное и «Хочу» чаще впереди, но не всегда
+  const T=tasteFn(),H=new Map(I.map(x=>[x.id,hash(x.id)/2**32-.12*T(x)]));
   reel=I.filter(x=>(F.mode==="all"||x.a.includes(F.mode))&&!skip(x))
     .sort((a,b)=>(st[b.id]==="on")-(st[a.id]==="on")||!!b.img-!!a.img||H.get(a.id)-H.get(b.id));
   hi=0;reelMode=F.mode;
@@ -889,9 +892,16 @@ const SEED=["Пересказы сюжетов серий","Пересказы �
 const base=()=>{const d=I.filter(x=>st[x.id]==="done");return d.length?d:I.filter(x=>SEED.includes(x.id))};
 const sim=(x,B)=>(x.r&&B.some(b=>b.r)?3:0)+(B.some(b=>b.c===x.c)?2:0)+(B.some(b=>b.k===x.k)?1:0);
 const skip=x=>{const s=st[x.id];return s==="no"||s==="done"};
+// Оценка вкуса: похожесть на дослушанное, половина за похожесть на «Хочу», минус половина за похожесть на «Не зашло»
+function tasteFn(){
+  const B=base(),W=I.filter(x=>st[x.id]==="want"),N=I.filter(x=>st[x.id]==="no");
+  return x=>sim(x,B)+(W.length?sim(x,W)/2:0)-(N.length?sim(x,N)/2:0);
+}
 function renderRail(){
   const B=base(),ids=new Set(B.map(b=>b.id));
-  const list=I.filter(x=>!ids.has(x.id)&&!skip(x)).map(x=>[sim(x,B),x]).filter(z=>z[0]>0).sort((a,b)=>b[0]-a[0]).slice(0,6).map(z=>z[1]);
+  // При равной оценке порядок меняется раз в день
+  const T=tasteFn(),list=I.filter(x=>!ids.has(x.id)&&!skip(x)).map(x=>[T(x),x]).filter(z=>z[0]>0)
+    .sort((a,b)=>b[0]-a[0]||hash(a[1].id)-hash(b[1].id)).slice(0,6).map(z=>z[1]);
   $("railbox").hidden=!list.length;
   // Карточки, что остались в ленте, переиспользуем: заново въезжают только новые
   const r=$("rail"),sl=r.scrollLeft,old=new Map([...r.children].map(c=>[c._x.id,c]));
@@ -1113,7 +1123,13 @@ $("now-btn").onclick=wzOpen;$("fab").onclick=wzOpen;$("wz-x").onclick=()=>wz.clo
 wz.addEventListener("click",e=>{if(e.target===wz)wz.close()});
 try{if(localStorage.getItem(LASTQ))$("now").classList.remove("first")}catch(e){}
 // Плавающая кнопка на телефоне, когда плашка ушла за экран
-try{new IntersectionObserver(([e])=>$("fab").classList.toggle("show",!e.isIntersecting)).observe($("now"))}catch(e){}
+// Кнопка уезжает вниз той же дорогой, что и въезжает; класс show снимаем после анимации
+try{new IntersectionObserver(([e])=>{const f=$("fab");
+  if(!e.isIntersecting){f.classList.remove("out");f.classList.add("show");return}
+  if(!f.classList.contains("show"))return;
+  if(reduce()||getComputedStyle(f).display==="none")f.classList.remove("show");else f.classList.add("out");
+}).observe($("now"))}catch(e){}
+$("fab").addEventListener("animationend",e=>{if(e.animationName==="fabOut")e.currentTarget.classList.remove("show","out")});
 // PWA: офлайн-кэш; на других адресах (например в Artifact) регистрация тихо не сработает
 try{if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(e){}
 render();renderRail();
