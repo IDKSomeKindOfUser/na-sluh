@@ -203,7 +203,9 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .tag.topic{color:var(--tc,var(--fg));background:color-mix(in oklab,var(--t,var(--fg)) 22%,transparent)}
 .tag.yt{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--fg) 35%,transparent)}
 .tag.yt:hover{text-decoration-color:currentColor}
-.src{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-block:4px}
+#fr-src .src{margin:0;padding-top:14px}
+.frame #fr-src:has(.src)+.st{padding-top:10px}
 .srcl{font-size:12.5px;color:var(--muted);margin-inline-end:2px}
 .src a{box-sizing:border-box;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--fg);text-decoration:none}
 .src a:hover{border-color:var(--fg)}
