@@ -201,9 +201,12 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tag{font-size:12px;padding:2px 9px;border-radius:999px;background:color-mix(in oklab,var(--fg) 8%,transparent);color:var(--muted)}
 .tag.topic{color:var(--tc,var(--fg));background:color-mix(in oklab,var(--t,var(--fg)) 22%,transparent)}
-.tag.yt,.tag.free{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--fg) 35%,transparent)}
-.tag.yt:hover,.tag.free:hover{text-decoration-color:currentColor}
-.tag.freel{background:none;padding-inline:0 2px}
+.tag.yt{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--fg) 35%,transparent)}
+.tag.yt:hover{text-decoration-color:currentColor}
+.src{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.srcl{font-size:12.5px;color:var(--muted);margin-inline-end:2px}
+.src a{box-sizing:border-box;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--fg);text-decoration:none}
+.src a:hover{border-color:var(--fg)}
 .st{display:flex;gap:4px;flex-wrap:wrap}
 .st button{all:unset;cursor:pointer;box-sizing:border-box;font-size:12.5px;padding:5px 11px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 .st button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
@@ -360,7 +363,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
   #wz-body.res{display:flex}
 }
 /* Пальцем: кнопки не ниже 40 px. Стоит в конце, чтобы all:unset выше не сбросил размер */
-@media (pointer:coarse){.st button,.chip{min-height:40px;padding-block:8px}}
+@media (pointer:coarse){.st button,.chip,.src a{min-height:40px;padding-block:8px}.src a{display:inline-flex;align-items:center}}
 </style>
 </head>
 <body>
@@ -376,6 +379,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
   <div class="fr-side">
     <div class="cap"><h2 id="fr-t"></h2><p id="fr-m"></p></div>
     <div class="go"><a class="btn" id="fr-go" target="_blank" rel="noopener">Слушать</a><button class="btn ghost" id="fr-next" type="button">Следующий кадр</button></div>
+    <div id="fr-src"></div>
     <div class="st" id="fr-st" role="group" aria-label="Статус"></div>
   </div>
 </section>
@@ -442,13 +446,13 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
 </dialog>
 <button class="btn fab" id="fab" type="button">Что включить сейчас</button>
 
-<footer>Ярлык «поиск» значит, что ссылка ведёт на поиск по YouTube, Яндекс Музыке или Яндекс Книгам, а не на конкретную страницу: я не проверял точный адрес канала. Зелёные ярлыки после «бесплатно:» ведут на бесплатную озвучку на aknigi24, knigavuhe или akniga. Чтецы там обычно любители, иногда это нейросеть. У одной книги часто несколько озвучек, на странице книги можно выбрать другую. Статусы хранятся только в этом браузере.</footer>
+<footer>Ярлык «поиск» значит, что ссылка ведёт на поиск по YouTube, Яндекс Музыке или Яндекс Книгам, а не на конкретную страницу: я не проверял точный адрес канала. У аудиокниг строка «Где слушать» ведёт на все площадки, где книга сейчас доступна: Яндекс Книги и Литрес работают по подписке, akniga и knigavuhe бесплатны. На бесплатных площадках чтецы часто любители. У одной книги часто несколько озвучек, на странице книги можно выбрать другую. Статусы хранятся только в этом браузере.</footer>
 </div>
 
 <script>
 const yt=q=>"https://www.youtube.com/results?search_query="+encodeURIComponent(q);
 const ym=q=>"https://music.yandex.ru/search?text="+encodeURIComponent(q);
-const lr=q=>"https://books.yandex.ru/search/all/"+encodeURIComponent(q);const ak=q=>"https://aknigi24.com/search?q="+encodeURIComponent(q);
+const lr=q=>"https://books.yandex.ru/search/all/"+encodeURIComponent(q);
 
 const CATS={games:"Игры",film:"Кино",ai:"AI",sci:"Наука",hist:"История",biz:"Бизнес",fic:"Художка"};
 const KINDS={pod:"Подкаст",yt:"YouTube на слух",book:"Аудиокнига",drama:"Аудиоспектакль"};
@@ -511,8 +515,8 @@ const I=[
 {c:"ai",k:"pod",l:"h",t:"Podlodka",by:"подкаст инженеров",n:"Много выпусков про LLM в разработке. Полезно для работы, ты фронтендер.",u:"https://music.yandex.ru/album/7570122",y:"https://www.youtube.com/@PodlodkaShow/videos",a:["work","train"],img:"072602d4"},
 {c:"ai",k:"pod",l:"h",t:"Генеративные нейросети",by:"ПостНаука",n:"Учёные объясняют агентов и рассуждающие модели без хайпа.",u:"https://www.youtube.com/@postnauka/search?query=%D0%BD%D0%B5%D0%B9%D1%80%D0%BE%D1%81%D0%B5%D1%82%D0%B8",s:1,a:["work","clean"]},
 {c:"ai",k:"pod",l:"l",t:"Радио-Т",by:"еженедельный",n:"Технологические новости недели, AI в каждом выпуске. Выпуски по 2 часа, слушай кусками.",u:"https://music.yandex.ru/album/6411645",a:["work"],img:"da8123c4"},
-{c:"ai",k:"book",l:"l",t:"Охота на электроовец",by:"Сергей Марков",n:"Большая история AI от русского автора. Читается как приключение.",u:"https://aknigi24.com/book/oxota-na-elektroovec-bolsaia-kniga-iskusstvennogo-intellekta-tom-1-markov-sergei-neiroset-google-tts",f:"https://aknigi24.com/book/oxota-na-elektroovec-bolsaia-kniga-iskusstvennogo-intellekta-tom-1-markov-sergei-neiroset-google-tts",ag:"markov-sergey-ohota-na-elektroovec-bolshaya-kniga-iskusstvennogo-intellekta-tom-1",a:["work","clean"],img:"1ea418f9"},
-{c:"ai",k:"book",l:"l",t:"Жизнь 3.0",by:"Макс Тегмарк",n:"Что будет с людьми, когда AI станет умнее нас. Сценарии будущего, без формул.",u:lr("Жизнь 3.0"),s:1,p:1,a:["work","train"]},
+{c:"ai",k:"book",l:"l",t:"Охота на электроовец",by:"Сергей Марков",n:"Большая история AI от русского автора. Читается как приключение.",u:"https://akniga.org/markov-sergey-ohota-na-elektroovec-bolshaya-kniga-iskusstvennogo-intellekta-tom-1",ag:"markov-sergey-ohota-na-elektroovec-bolshaya-kniga-iskusstvennogo-intellekta-tom-1",a:["work","clean"],img:"1ea418f9"},
+{c:"ai",k:"book",l:"l",t:"Жизнь 3.0",by:"Макс Тегмарк",n:"Что будет с людьми, когда AI станет умнее нас. Сценарии будущего, без формул.",u:"https://www.litres.ru/audiobook/maks-tegmark/zhizn-3-0-byt-chelovekom-v-epohu-iskusstvennogo-intellekta-42310843/",p:1,a:["work","train"]},
 {c:"ai",k:"book",l:"l",t:"Гарри Поттер и методы рационального мышления",by:"Элиезер Юдковский",n:"Фанфик автора AI-safety: Гарри-рационалист ломает магию научным методом. Главы короткие. Есть фанатские озвучки.",u:"https://knigavuhe.org/book/garri-potter-i-metody-racionalnogo-myshlenija/",kv:"garri-potter-i-metody-racionalnogo-myshlenija",ag:"yudkovskiy-eliezer-garri-potter-i-metody-racionalnogo-myshleniya",a:["cook","clean","sleep"],img:"2247f9e9"},
 {c:"ai",k:"pod",l:"h",t:"ToTheMoon",by:"AI-подкаст из Кремниевой долины",d:"2026-11-19",n:"Свежие новости AI и интервью: Claude Code, ChatGPT, NVIDIA. Выпуски почти каждый день.",u:"https://www.youtube.com/@ToTheMoonTech/videos",a:["work","train"],img:"98d951ad"},
 {c:"ai",k:"yt",l:"h",t:"Новости ИИ",by:"Продуктивный Совет",d:"2026-11-19",n:"Обзор недели в нейросетях: новые модели, агенты, сравнения. Минут 30–50.",u:"https://www.youtube.com/@ProdAdvice/videos",a:["work","cook","train"],img:"68a5f567"},
@@ -525,15 +529,15 @@ const I=[
 {c:"sci",k:"pod",l:"s",t:"Naked Science",by:"Naked Science",n:"Научные новости и интервью с учёными.",u:"https://music.yandex.ru/album/6410425",a:["cook"],img:"fccb9d2b"},
 {c:"sci",k:"pod",l:"h",t:"Теория всего",by:"подкаст",n:"Эксперты о физике, астрономии, биологии, истории и экономике.",u:"https://music.yandex.ru/album/24067559",a:["work","train"],img:"74a9fb61"},
 {c:"sci",k:"pod",l:"h",t:"Подкасты «Научной России»",by:"Научная Россия",n:"Свежие беседы с учёными: космология, химия космоса и не только.",u:"https://www.youtube.com/channel/UCJKZzUdO9eGEOZz_QJd1ogA",a:["work"],img:"26733ee6"},
-{c:"sci",k:"book",l:"s",t:"Краткая история времени",by:"Стивен Хокинг",n:"Короткая классика про Вселенную, около 6 часов. Реально дослушать.",u:"https://books.yandex.ru/books/wdYJaEDp",p:1,kv:"kratkaja-istorija-vremeni-ot-bolshogo-vzryva-do-chjornykh-dyr",ag:"hoking-kratkaya-istoriya-vremeni-ot-bolshogo-vzryva-do-chernyh-dyr-bigbag",a:["sleep","clean"],img:"8589b4a5"},
-{c:"sci",k:"book",l:"l",t:"Краткая история почти всего на свете",by:"Билл Брайсон",n:"Наука через истории чудаков-учёных. Смешно, главы независимые.",u:"https://books.yandex.ru/audiobooks/RBAMevqh",p:1,kv:"kratkaja-istorija-pochti-vsego-na-svete",a:["clean","cook"],img:"64897305"},
-{c:"sci",k:"book",l:"l",t:"Достающее звено",by:"Станислав Дробышевский",n:"Эволюция человека от автора лекций выше.",u:lr("Достающее звено"),s:1,p:1,a:["work"]},
+{c:"sci",k:"book",l:"s",t:"Краткая история времени",by:"Стивен Хокинг",n:"Короткая классика про Вселенную, около 6 часов. Реально дослушать.",u:"https://knigavuhe.org/book/kratkaja-istorija-vremeni-ot-bolshogo-vzryva-do-chjornykh-dyr/",kv:"kratkaja-istorija-vremeni-ot-bolshogo-vzryva-do-chjornykh-dyr",a:["sleep","clean"],img:"8589b4a5"},
+{c:"sci",k:"book",l:"l",t:"Краткая история почти всего на свете",by:"Билл Брайсон",n:"Наука через истории чудаков-учёных. Смешно, главы независимые.",u:"https://books.yandex.ru/audiobooks/RBAMevqh",p:1,a:["clean","cook"],img:"64897305"},
+{c:"sci",k:"book",l:"l",t:"Достающее звено",by:"Станислав Дробышевский",n:"Эволюция человека от автора лекций выше.",u:"https://www.litres.ru/audiobook/stanislav-vladimirovich-d/dostauschee-zveno-kniga-1-obezyany-i-vse-vse-vse-42644207/",p:1,a:["work"]},
 // ИСТОРИЯ
 {c:"hist",k:"pod",l:"s",t:"Курсы и подкасты Arzamas",by:"Arzamas",n:"Короткие лекции по истории и культуре от лучших преподавателей. Часть бесплатно.",u:"https://music.yandex.ru/album/8063003",y:"https://www.youtube.com/c/Arzamaschannel",p:1,a:["cook","sleep","work"],img:"133dd42d"},
 {c:"hist",k:"pod",l:"s",t:"Короче, история",by:"подкаст",n:"Исторические сюжеты коротко и живо.",u:"https://music.yandex.ru/album/7907134",a:["cook","clean"],img:"9c3d62dd"},
 {c:"hist",k:"pod",l:"h",t:"Последний Романов",by:"подкаст",n:"Сериальный рассказ о конце империи. Слушается как аудиосериал.",u:"https://music.yandex.ru/album/26456832",a:["clean","sleep"],img:"b9536d4b"},
 {c:"hist",k:"yt",l:"h",t:"Документальные фильмы «Редакции»",by:"Алексей Пивоваров",n:"Большие документалки об истории XX века и громких событиях. Голос за кадром несёт всё.",u:"https://www.youtube.com/@redactsiya/videos",a:["work","clean"],img:"4cf11d9d"},
-{c:"hist",k:"book",l:"l",t:"Sapiens. Краткая история человечества",by:"Юваль Ной Харари",n:"Как люди стали теми, кто есть. Главы отдельными мыслями, удобно кусками.",u:"https://books.yandex.ru/books/XdcF9UUi",p:1,kv:"sapiens-kratkaja-istorija-chelovechestva",a:["train","work"],img:"3e9c46c4"},
+{c:"hist",k:"book",l:"l",t:"Sapiens. Краткая история человечества",by:"Юваль Ной Харари",n:"Как люди стали теми, кто есть. Главы отдельными мыслями, удобно кусками.",u:"https://knigavuhe.org/book/sapiens-kratkaja-istorija-chelovechestva/",lt:"https://www.litres.ru/audiobook/uval-noy-harari/sapiens-kratkaya-istoriya-chelovechestva-70441858/",kv:"sapiens-kratkaja-istorija-chelovechestva",a:["train","work"],img:"3e9c46c4"},
 {c:"hist",k:"book",l:"l",t:"Ружья, микробы и сталь",by:"Джаред Даймонд",n:"Почему одни цивилизации обогнали другие. Тяжелее Харари, но глубже.",u:"https://books.yandex.ru/audiobooks/uRXJPm44",p:1,kv:"ruzhja-mikroby-i-stal-istorija-chelovecheskikh-soobshhestv",a:["work"],img:"111a8c7e"},
 {c:"hist",k:"yt",l:"h",t:"Уроки истории",by:"Никита Минаев",d:"2026-11-19",n:"Час о человеке или событии: Каддафи, Хичкок, Конго. Рассказчик держит внимание сам.",u:"https://www.youtube.com/@MINAEVLIVE/videos",a:["work","clean","train"],img:"6ac8d81e"},
 {c:"hist",k:"pod",l:"h",t:"Исторический подкаст",by:"Исторический подкаст",d:"2026-11-19",n:"Большие выпуски о декабристах, Романовых, сталинских высотках. Около часа-полутора.",u:"https://www.youtube.com/@historical_podcast/videos",a:["work","clean"],img:"787f2361"},
@@ -557,21 +561,21 @@ const I=[
 {c:"biz",k:"yt",l:"s",t:"ЧТИВО",by:"ЧТИВО",d:"2026-11-19",n:"Короткие истории о брендах, играх и науке, например как погибла Dendy. Минут по 20.",u:"https://www.youtube.com/@chtivomag/videos",a:["cook","clean"],img:"3f62ba36"},
 // ХУДОЖКА
 {c:"fic",k:"drama",l:"s",t:"Модель для сборки",by:"аудиопроект",n:"Фантастические рассказы с музыкой, 20–40 минут каждый. Идеально под готовку, когда длинное не идёт.",u:"https://www.youtube.com/@model_dlya_sborki/videos",a:["cook","sleep","clean"],img:"a40ef41d"},
-{c:"fic",k:"book",l:"s",t:"Рассказы о Конане",by:"Роберт Говард",n:"Друг Лавкрафта по переписке. Мрачный пульп, один рассказ за один заход.",u:"https://aknigi24.com/book/saga-o-konane-svitok-1-konan-varvar-govard-robert-soloxa-liudmila",f:"https://aknigi24.com/book/saga-o-konane-svitok-1-konan-varvar-govard-robert-soloxa-liudmila",kv:"saga-o-konane-svitok-1-konan-varvar",ag:"robert-govard-saga-o-konane-svitok-1-konan-varvar",a:["train","cook","clean"],img:"c77f8a78"},
-{c:"fic",k:"book",l:"s",t:"Ивы",by:"Элджернон Блэквуд",n:"Лавкрафт считал эту повесть лучшей в жанре. Тревожно, коротко.",u:"https://aknigi24.com/book/ivy-blekvud-eldzernon-buldakov-oleg",f:"https://aknigi24.com/book/ivy-blekvud-eldzernon-buldakov-oleg",kv:"ivy",ag:"blekvud-eldzhernon-ivy",a:["sleep"],img:"27efb0a5"},
-{c:"fic",k:"book",l:"s",t:"Великий бог Пан",by:"Артур Мейчен",n:"Ещё один учитель Лавкрафта. Короткий мистический хоррор.",u:"https://aknigi24.com/book/velikii-bog-pan-meicen-artur-buldakov-oleg",f:"https://aknigi24.com/book/velikii-bog-pan-meicen-artur-buldakov-oleg",kv:"velikijj-bog-pan",ag:"meychen-artur-velikiy-bog-pan",a:["sleep"],img:"9c715000"},
-{c:"fic",k:"book",l:"s",t:"Рассказы Кларка Эштона Смита",by:"Кларк Эштон Смит",n:"Третий из «круга Лавкрафта»: тёмное фэнтези умирающих миров.",u:"https://knigavuhe.org/book/mnogogolose-klark-ehshton-smit/",f:ak("Кларк Эштон Смит"),kv:"mnogogolose-klark-ehshton-smit",ag:"smit-klark-eshton-rasskazy",a:["sleep"],img:"f088bd85"},
-{c:"fic",k:"book",l:"s",t:"Ночная смена",by:"Стивен Кинг",n:"Ранние рассказы Кинга, есть отсылки к Лавкрафту. Короткие.",u:"https://aknigi24.com/book/nocnaia-smena-king-stiven-platonov-anton",f:"https://aknigi24.com/book/nocnaia-smena-king-stiven-platonov-anton",kv:"6555-nochnaja-smena",ag:"king-stiven-nochnaya-smena-1",a:["sleep","cook"],img:"67d7632b"},
-{c:"fic",k:"book",l:"l",t:"Чёрный Отряд",by:"Глен Кук",n:"Мрачные наёмники глазами летописца. Ближе всего к «Ведьмаку» по тону, книги короткие.",u:"https://books.yandex.ru/audiobooks/GfbfNXmu",p:1,f:"https://aknigi24.com/book/cernyi-otriad-kuk-glen-golovin-kirill",kv:"chjornyjj-otrjad",ag:"86-kuk-glen-chernyy-otryad",a:["clean","train","work"],img:"e38de64e"},
-{c:"fic",k:"book",l:"l",t:"Первый Закон",by:"Джо Аберкромби",n:"Грязное фэнтези с циничными героями. Для тех, кому зашёл «Принц терний».",u:"https://books.yandex.ru/books/fTpW6IxF",p:1,kv:"krov-i-zhelezo",a:["clean","work"],img:"be324a40"},
-{c:"fic",k:"book",l:"l",t:"Война Красной Королевы",by:"Марк Лоуренс",n:"Тот же автор, что «Принц терний», герой трусливее и смешнее.",u:"https://aknigi24.com/book/princ-sutov-lourens-mark-faustloc",f:"https://aknigi24.com/book/princ-sutov-lourens-mark-faustloc",kv:"princ-shutov",ag:"lourens-mark-princ-shutov",a:["clean","work"],img:"abdeefb5"},
+{c:"fic",k:"book",l:"s",t:"Рассказы о Конане",by:"Роберт Говард",n:"Друг Лавкрафта по переписке. Мрачный пульп, один рассказ за один заход.",u:"https://akniga.org/robert-govard-saga-o-konane-svitok-1-konan-varvar",kv:"saga-o-konane-svitok-1-konan-varvar",ag:"robert-govard-saga-o-konane-svitok-1-konan-varvar",a:["train","cook","clean"],img:"c77f8a78"},
+{c:"fic",k:"book",l:"s",t:"Ивы",by:"Элджернон Блэквуд",n:"Лавкрафт считал эту повесть лучшей в жанре. Тревожно, коротко.",u:"https://akniga.org/blekvud-eldzhernon-ivy",kv:"ivy",ag:"blekvud-eldzhernon-ivy",a:["sleep"],img:"27efb0a5"},
+{c:"fic",k:"book",l:"s",t:"Великий бог Пан",by:"Артур Мейчен",n:"Ещё один учитель Лавкрафта. Короткий мистический хоррор.",u:"https://akniga.org/meychen-artur-velikiy-bog-pan",ag:"meychen-artur-velikiy-bog-pan",a:["sleep"],img:"9c715000"},
+{c:"fic",k:"book",l:"s",t:"Рассказы Кларка Эштона Смита",by:"Кларк Эштон Смит",n:"Третий из «круга Лавкрафта»: тёмное фэнтези умирающих миров.",u:"https://knigavuhe.org/book/mnogogolose-klark-ehshton-smit/",kv:"mnogogolose-klark-ehshton-smit",ag:"smit-klark-eshton-rasskazy",a:["sleep"],img:"f088bd85"},
+{c:"fic",k:"book",l:"s",t:"Ночная смена",by:"Стивен Кинг",n:"Ранние рассказы Кинга, есть отсылки к Лавкрафту. Короткие.",u:"https://akniga.org/king-stiven-nochnaya-smena-1",kv:"6555-nochnaja-smena",ag:"king-stiven-nochnaya-smena-1",a:["sleep","cook"],img:"67d7632b"},
+{c:"fic",k:"book",l:"l",t:"Чёрный Отряд",by:"Глен Кук",n:"Мрачные наёмники глазами летописца. Ближе всего к «Ведьмаку» по тону, книги короткие.",u:"https://books.yandex.ru/audiobooks/GfbfNXmu",p:1,kv:"chjornyjj-otrjad",ag:"86-kuk-glen-chernyy-otryad",a:["clean","train","work"],img:"e38de64e"},
+{c:"fic",k:"book",l:"l",t:"Первый Закон",by:"Джо Аберкромби",n:"Грязное фэнтези с циничными героями. Для тех, кому зашёл «Принц терний». Первая книга, «Кровь и железо», есть бесплатно на akniga, продолжение — на Яндекс Книгах.",u:"https://akniga.org/aberkrombi-dzho-krov-i-zhelezo",ag:"aberkrombi-dzho-krov-i-zhelezo",a:["clean","work"],img:"be324a40"},
+{c:"fic",k:"book",l:"l",t:"Война Красной Королевы",by:"Марк Лоуренс",n:"Тот же автор, что «Принц терний», герой трусливее и смешнее.",u:"https://akniga.org/lourens-mark-princ-shutov",kv:"princ-shutov",ag:"lourens-mark-princ-shutov",a:["clean","work"],img:"abdeefb5"},
 {c:"fic",k:"book",l:"l",t:"Сезон гроз",by:"Анджей Сапковский",n:"Отдельная история о Геральте. Короткая, можно вернуться в мир без обязательств.",u:"https://books.yandex.ru/audiobooks/jrh6Fea0",p:1,kv:"6805-sezon-groz",ag:"sapkovskiy-andzhey-sezon-groz",a:["clean","sleep"],img:"6b0d608b"},
-{c:"fic",k:"book",l:"l",t:"Обманы Локка Ламоры",by:"Скотт Линч",n:"Плутовское фэнтези про банду воров. Живо, много диалогов.",u:"https://aknigi24.com/book/xitrosti-lokka-lamory-linc-skott-popov-sergei",f:"https://aknigi24.com/book/xitrosti-lokka-lamory-linc-skott-popov-sergei",kv:"khitrosti-lokka-lamory",ag:"linch-skott-hitrosti-lokka-lamory",a:["clean","train"],img:"a4eaaf91"},
-{c:"fic",k:"book",l:"l",t:"Гиперион",by:"Дэн Симмонс",n:"Роман из шести историй паломников, каждая самостоятельная. Удобно с обрывами внимания.",u:"https://books.yandex.ru/audiobooks/BaBKiSIs",p:1,kv:"giperion",ag:"simmons-den-giperion",a:["work","sleep"],img:"5298d3eb"},
-{c:"fic",k:"book",l:"s",t:"Пикник на обочине",by:"Аркадий и Борис Стругацкие",n:"Повесть, из которой вырос S.T.A.L.K.E.R. Около 7 часов.",u:"https://books.yandex.ru/audiobooks/H9AKqVto",p:1,f:"https://aknigi24.com/book/piknik-na-obocine-strugackii-arkadii-strugackii-boris-subin-oleg",kv:"22841-piknik-na-obochine",ag:"strugackie-arkadiy-i-boris-piknik-na-obochine",a:["clean","sleep"],img:"5711f7ce"},
+{c:"fic",k:"book",l:"l",t:"Обманы Локка Ламоры",by:"Скотт Линч",n:"Плутовское фэнтези про банду воров. Живо, много диалогов.",u:"https://akniga.org/linch-skott-hitrosti-lokka-lamory",ag:"linch-skott-hitrosti-lokka-lamory",a:["clean","train"],img:"a4eaaf91"},
+{c:"fic",k:"book",l:"l",t:"Гиперион",by:"Дэн Симмонс",n:"Роман из шести историй паломников, каждая самостоятельная. Удобно с обрывами внимания.",u:"https://books.yandex.ru/audiobooks/BaBKiSIs",p:1,kv:"giperion",a:["work","sleep"],img:"5298d3eb"},
+{c:"fic",k:"book",l:"s",t:"Пикник на обочине",by:"Аркадий и Борис Стругацкие",n:"Повесть, из которой вырос S.T.A.L.K.E.R. Около 7 часов.",u:"https://books.yandex.ru/audiobooks/H9AKqVto",p:1,kv:"22841-piknik-na-obochine",ag:"strugackie-arkadiy-i-boris-piknik-na-obochine",a:["clean","sleep"],img:"5711f7ce"},
 {c:"fic",k:"book",l:"l",t:"Метро 2033",by:"Дмитрий Глуховский",n:"Основа игровой серии Metro. Если играл, интересно сравнить.",u:"https://books.yandex.ru/audiobooks/briCWb25",p:1,a:["clean","work"],img:"0ab13bc1"},
-{c:"fic",k:"book",l:"l",t:"Стража! Стража!",by:"Терри Пратчетт",n:"Смешное фэнтези Плоского мира. Для отдыха от мрака.",u:"https://knigavuhe.org/book/strazha-strazha/",p:1,kv:"strazha-strazha",a:["cook","clean"],img:"8cfa4d6f"},
-{c:"fic",k:"book",l:"s",t:"Рассказы Лю Цысиня",by:"Лю Цысинь",n:"Короткие рассказы автора «Задачи трёх тел»: «Сельский учитель», «Забота о Боге», «Посланник». По часу, удобно перед сном.",u:"https://knigavuhe.org/book/selskijj-uchitel/",f:ak("Лю Цысинь"),kv:"selskijj-uchitel",ag:"cysin-lyu-selskiy-uchitel",a:["sleep","work"],img:"4af770de"},
+{c:"fic",k:"book",l:"l",t:"Стража! Стража!",by:"Терри Пратчетт",n:"Смешное фэнтези Плоского мира. Для отдыха от мрака.",u:"https://knigavuhe.org/book/strazha-strazha/",kv:"strazha-strazha",ag:"pratchett-terri-strazha-strazha",a:["cook","clean"],img:"8cfa4d6f"},
+{c:"fic",k:"book",l:"s",t:"Рассказы Лю Цысиня",by:"Лю Цысинь",n:"Короткие рассказы автора «Задачи трёх тел»: «Сельский учитель», «Забота о Боге», «Посланник». По часу, удобно перед сном.",u:"https://knigavuhe.org/book/selskijj-uchitel/",kv:"selskijj-uchitel",ag:"cysin-lyu-selskiy-uchitel",a:["sleep","work"],img:"4af770de"},
 {c:"fic",k:"book",l:"l",t:"Задача трёх тел",by:"Лю Цысинь",n:"Твёрдая научная фантастика с игрой внутри сюжета.",u:"https://books.yandex.ru/audiobooks/Obqr2IbQ",p:1,kv:"zadacha-trjokh-tel",a:["work"],img:"01353ecd"}
 ];
 I.forEach(x=>x.id=x.id||x.t); // id нужен, чтобы статусы не терялись при правке названия
@@ -626,6 +630,17 @@ function cover(c,x){
   else{c.classList.add("fb");c.textContent=ini(x)}
 }
 const ini=x=>x.t.replace(/[«»"“”()]/g,"").split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+// Площадки, где можно слушать аудиокнигу. Строка видна, только если площадок две и больше.
+const SRCN={"books.yandex.ru":"Яндекс Книги","akniga.org":"akniga","knigavuhe.org":"knigavuhe","www.litres.ru":"Литрес"};
+function srcRow(x){
+  if(x.k!=="book")return null;
+  const us=[...new Set([x.u,x.ag&&"https://akniga.org/"+x.ag,x.kv&&"https://knigavuhe.org/book/"+x.kv+"/",x.lt].filter(Boolean))];
+  if(us.length<2)return null;
+  const r=document.createElement("div");r.className="src";r.setAttribute("role","group");r.setAttribute("aria-label","Где слушать");
+  const l=document.createElement("span");l.className="srcl";l.textContent="Где слушать:";r.appendChild(l);
+  us.forEach(u=>{const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";a.textContent=SRCN[new URL(u).host]||new URL(u).host;r.appendChild(a)});
+  return r;
+}
 function card(x){
   const el=document.createElement("article");el.dataset.c=x.c;el.dataset.k=x.k;el._x=x;
   el.innerHTML=`<div class="hd"><div class="cw"><a class="cov" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true"></a><div class="flags"></div></div><div class="hm">
@@ -649,10 +664,7 @@ function card(x){
   if(x.s)add("поиск","srch");
   // Вторая площадка: основная ссылка ведёт в Яндекс Музыку, эта на YouTube
   if(x.y){const ya=document.createElement("a");ya.className="tag yt";ya.href=x.y;ya.target="_blank";ya.rel="noopener";ya.textContent="ещё на YouTube";tg.appendChild(ya)}
-  // Бесплатные источники: aknigi24 (полный адрес), knigavuhe и akniga (адрес книги)
-  const free=[[x.f,"aknigi24"],[x.kv&&"https://knigavuhe.org/book/"+x.kv+"/","knigavuhe"],[x.ag&&"https://akniga.org/"+x.ag,"akniga"]].filter(z=>z[0]);
-  if(free.length){add("бесплатно:","freel");free.forEach(([u,n])=>{const fa=document.createElement("a");fa.className="tag free";fa.href=u;fa.target="_blank";fa.rel="noopener";fa.textContent=n;tg.appendChild(fa)})}
-  const sb=el.querySelector(".st");
+  const sb=el.querySelector(".st"),sr=srcRow(x);if(sr)sb.before(sr);
   el._sync=()=>{const ns=st[x.id]||"";el.className="card"+(ns?" s-"+ns:"")+(picked.has(x.id)?" picked":"")+(x.id===bestId?" best":"");sb.querySelectorAll("button").forEach(z=>z.setAttribute("aria-pressed",String(z.dataset.s===ns)))};
   Object.entries(STS).forEach(([k,v])=>{
     const b=document.createElement("button");b.type="button";b.textContent=v;b.dataset.s=k;
@@ -830,7 +842,7 @@ function paintHero(){
   $("fr-t").textContent=x.t;
   const m=F.mode!=="all"?F.mode:x.a[0];
   $("fr-m").textContent=[x.by,KINDS[x.k],LENS[x.l],MODES.find(z=>z.id===m).n].join(" · ");
-  $("fr-go").href=x.u;fr._sync();
+  $("fr-go").href=x.u;$("fr-src").replaceChildren(...[srcRow(x)].filter(Boolean));fr._sync();
 }
 // Миниатюра: обложка и название. Нужна ленте кадров и полкам тем
 function sf(x){
@@ -1056,6 +1068,7 @@ function resItem(x,B,i,best){
   if(x.r&&B.some(b=>b.r))add("как дослушанные пересказы");
   if(st[x.id]==="on")add("ты уже слушаешь");
   if(x.p)add("платно или подписка","paid");
+  const sr=srcRow(x);if(sr)tg.after(sr);
   const acts=d.querySelector(".acts");
   const go=document.createElement("a");go.className="btn";go.href=x.u;go.target="_blank";go.rel="noopener";go.textContent="Слушать";acts.appendChild(go);
   const on=navBtn("","ghost",()=>{
