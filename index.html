@@ -736,7 +736,9 @@ const cards=new Map(),opened=new Set();
 function count(){$("count").textContent=`Показано ${shown} из ${I.length} · отмечено ${I.filter(x=>st[x.id]).length}`+(picked.size?` · из подбора: ${picked.size}, они сверху`:"")}
 // Каталог группами: сначала «Из подбора» (лучший вариант первым), потом темы в порядке CATS
 function render(animate=true){
-  if(F.mode!==reelMode){reelBuild();paintHero();paintStrip()}
+  // Смена режима меняет кадр и ленту тем же переходом, что и «Следующий кадр»
+  if(F.mode!==reelMode){const run=()=>{reelBuild();paintHero();paintStrip()};reelMode=F.mode;
+    animate&&reel.length&&document.startViewTransition&&!reduce()?document.startViewTransition(run):run()}
   const list=I.filter(matches),groups=[];
   if(picked.size){const p=list.filter(x=>picked.has(x.id)).sort((a,b)=>(b.id===bestId)-(a.id===bestId));if(p.length)groups.push(["Из подбора",p])}
   Object.entries(CATS).forEach(([k,v])=>{const p=list.filter(x=>x.c===k&&!picked.has(x.id));if(p.length)groups.push([v,p,k])});
