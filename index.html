@@ -41,6 +41,8 @@
 /* Приглушённые цвета тем: фон запасной обложки с буквами */
 [data-c="games"]{--t:#5d4f86} [data-c="film"]{--t:#8a3f45} [data-c="ai"]{--t:#2f6670} [data-c="sci"]{--t:#3f6e45}
 [data-c="hist"]{--t:#7d5e2a} [data-c="biz"]{--t:#3f5880} [data-c="fic"]{--t:#6e3f68}
+/* Цвет темы для текста: на тёмном фоне светлее, на бумаге сам цвет темы */
+[data-c]{--tc:color-mix(in oklab,var(--t),#fff 50%)} :root[data-theme="light"] [data-c]{--tc:var(--t)}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -131,6 +133,8 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .row .lbl{font-size:12.5px;color:var(--muted);min-width:64px}
 .chip{all:unset;cursor:pointer;box-sizing:border-box;font-size:13.5px;padding:6px 12px;border-radius:999px;border:1px solid var(--line)}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg);font-weight:700}
+.chip[data-c]{border-color:color-mix(in oklab,var(--t) 70%,var(--line))}
+.chip[data-c][aria-pressed="true"]{background:var(--t);border-color:var(--t);color:#f6eedf}
 .bar{scroll-margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .bar .row{flex-wrap:nowrap}
 .bar .btn{padding:10px 14px;font-size:14px;border-radius:12px}
@@ -143,6 +147,26 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .grid{display:flex;flex-direction:column;gap:30px;padding-top:22px}
 .gh{margin:0 0 12px;font:700 17px/1.2 var(--f-display);letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
 .gn{font:400 13px var(--f-body);color:var(--muted)}
+/* Группа темы: полоса своего цвета, внутри полка обложек или список */
+.grp[data-c]{background:color-mix(in oklab,var(--t) 22%,transparent);border-radius:16px;padding:14px 14px 6px;margin-inline:-6px}
+.grp[data-c] .gh{color:var(--tc)}
+.gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
+.gt .gh{margin:0}
+.more{all:unset;cursor:pointer;font-weight:700;font-size:14px;color:var(--tc,var(--fg));padding:6px 2px;-webkit-tap-highlight-color:transparent}
+.more:focus-visible{outline:2px solid var(--amber);outline-offset:2px;border-radius:6px}
+.shr{display:flex;gap:12px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;margin-inline:-14px;padding:0 14px 10px;scroll-padding-inline:14px}
+.shr::-webkit-scrollbar{display:none}
+.shr .sf{flex-basis:128px}
+.shr .sf .th{opacity:1}
+.shr .sf .tt{color:var(--fg);font-weight:600}
+.shr .sf .ln{font-size:12px;color:var(--muted);margin-top:-3px}
+.shr .sf.s-done .th,.shr .sf.s-no .th{filter:grayscale(1)}
+/* Список внутри полосы темы: без своих подложек, разделены линией */
+.grp[data-c] .cards{gap:0}
+.grp[data-c] .card{background:none;border-radius:0;padding:14px 0;border-top:1px solid color-mix(in oklab,var(--t) 45%,transparent)}
+.grp[data-c] .card.picked,.grp[data-c] .card.best{box-shadow:none}
+.card.flash{animation:flash 1.2s var(--ease)}
+@keyframes flash{0%,40%{background:color-mix(in oklab,var(--t,var(--fg)) 35%,transparent)}100%{background:transparent}}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:10px}
 .empty{color:var(--muted);padding:24px 0;margin:0}
 /* Карточка: кадр слева, подпись справа */
@@ -169,7 +193,7 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .note{margin:0;font-size:14px;line-height:1.45}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tag{font-size:12px;padding:2px 9px;border-radius:999px;background:color-mix(in oklab,var(--fg) 8%,transparent);color:var(--muted)}
-.tag.topic{color:var(--fg)}
+.tag.topic{color:var(--tc,var(--fg));background:color-mix(in oklab,var(--t,var(--fg)) 22%,transparent)}
 .tag.yt,.tag.free{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--fg) 35%,transparent)}
 .tag.yt:hover,.tag.free:hover{text-decoration-color:currentColor}
 .tag.freel{background:none;padding-inline:0 2px}
@@ -551,7 +575,7 @@ const $=id=>document.getElementById(id);
 function chips(boxId,map,set){
   const box=$(boxId);
   Object.entries(map).forEach(([k,v])=>{
-    const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.setAttribute("aria-pressed","false");b.dataset.k=k;
+    const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.setAttribute("aria-pressed","false");b.dataset.k=k;if(map===CATS)b.dataset.c=k;
     b.onclick=()=>{set.has(k)?set.delete(k):set.add(k);b.setAttribute("aria-pressed",set.has(k));render()};
     box.appendChild(b);
   });
@@ -649,32 +673,54 @@ function matches(x){
   return true;
 }
 let shown=0;
-const cards=new Map(); // карточки сетки строятся один раз и потом только переставляются
+// Карточки сетки строятся один раз и потом только переставляются.
+// opened: темы, раскрытые из полки в список.
+const cards=new Map(),opened=new Set();
 function count(){$("count").textContent=`Показано ${shown} из ${I.length} · отмечено ${I.filter(x=>st[x.id]).length}`+(picked.size?` · из подбора: ${picked.size}, они сверху`:"")}
 // Каталог группами: сначала «Из подбора» (лучший вариант первым), потом темы в порядке CATS
 function render(animate=true){
   if(F.mode!==reelMode){reelBuild();paintHero();paintStrip()}
   const list=I.filter(matches),groups=[];
   if(picked.size){const p=list.filter(x=>picked.has(x.id)).sort((a,b)=>(b.id===bestId)-(a.id===bestId));if(p.length)groups.push(["Из подбора",p])}
-  Object.entries(CATS).forEach(([k,v])=>{const p=list.filter(x=>x.c===k&&!picked.has(x.id));if(p.length)groups.push([v,p])});
+  Object.entries(CATS).forEach(([k,v])=>{const p=list.filter(x=>x.c===k&&!picked.has(x.id));if(p.length)groups.push([v,p,k])});
+  // Без включённых фильтров темы показаны полками обложек, «Все N» раскрывает тему списком
+  const shelves=!F.cat.size&&!F.kind.size&&!F.len.size&&["active","all"].includes(F.status);
   const g=$("grid");g.replaceChildren();
   if(!list.length){const p=document.createElement("p");p.className="empty";p.textContent="Под эти фильтры ничего нет. Сними пару чипов или нажми «Сбросить фильтры» в «Фильтрах».";g.appendChild(p)}
   let i=0;
-  groups.forEach(([name,items])=>{
-    const sec=document.createElement("section");sec.className="grp";
+  groups.forEach(([name,items,k])=>{
+    const sec=document.createElement("section");sec.className="grp";if(k)sec.dataset.c=k;
     const h=document.createElement("h3");h.className="gh";h.textContent=name;
     const n=document.createElement("span");n.className="gn";n.textContent=items.length;h.appendChild(n);
+    const shelf=k&&shelves&&items.length>3&&!opened.has(k);
+    if(k&&shelves&&items.length>3){
+      const top=document.createElement("div");top.className="gt";
+      const m=document.createElement("button");m.type="button";m.className="more";m.setAttribute("aria-expanded",String(!shelf));
+      m.textContent=shelf?"Все "+items.length:"Свернуть";
+      m.onclick=()=>{opened.has(k)?opened.delete(k):opened.add(k);render(false);if(!opened.has(k))g.querySelector(`.grp[data-c="${k}"]`).scrollIntoView({block:"nearest"})};
+      top.append(h,m);sec.appendChild(top);
+    }else sec.appendChild(h);
+    if(shelf){
+      const r=document.createElement("div");r.className="shr";
+      items.forEach(x=>{
+        const b=sf(x),s=st[x.id];if(s)b.classList.add("s-"+s);
+        const ln=document.createElement("span");ln.className="ln";ln.textContent=LENS[x.l];b.appendChild(ln);
+        b.onclick=()=>{opened.add(k);render(false);const c=cards.get(x.id);c.scrollIntoView({block:"center"});c.classList.remove("flash");void c.offsetWidth;c.classList.add("flash");c.querySelector("h4 a").focus({preventScroll:true})};
+        r.appendChild(b);
+      });
+      sec.appendChild(r);g.appendChild(sec);return;
+    }
     const box=document.createElement("div");box.className="cards";
     items.forEach(x=>{
       let c=cards.get(x.id);if(c)c._sync();else cards.set(x.id,c=card(x));
       c.style.animationDelay="";if(animate){c.classList.add("in");c.style.animationDelay=Math.min(i,14)*28+"ms"}
       box.appendChild(c);i++;
     });
-    sec.append(h,box);g.appendChild(sec);
+    sec.appendChild(box);g.appendChild(sec);
   });
   shown=list.length;count();
   // На кнопке «Фильтры» число включённых скрытых фильтров
-  const nf=F.kind.size+F.len.size+(F.status!=="active"?1:0);
+  const nf=F.kind.size+F.len.size+(["active","all"].includes(F.status)?0:1);
   $("f-tog").textContent="Фильтры"+(nf?" · "+nf:"");
 }
 $("f-tog").onclick=()=>{const m=$("f-more");m.hidden=!m.hidden;$("f-tog").setAttribute("aria-expanded",String(!m.hidden))};
@@ -702,17 +748,23 @@ function paintHero(){
   $("fr-m").textContent=[x.by,KINDS[x.k],LENS[x.l],MODES.find(z=>z.id===m).n].join(" · ");
   $("fr-go").href=x.u;fr._sync();
 }
+// Миниатюра: обложка и название. Нужна ленте кадров и полкам тем
+function sf(x){
+  const b=document.createElement("button");b.type="button";b.className="sf";b.dataset.c=x.c;
+  const th=document.createElement("span");th.className="th";
+  if(x.img){const im=new Image(360,360);im.src="covers/"+x.img+".webp";im.alt="";im.loading="lazy";im.decoding="async";th.appendChild(im)}
+  else{th.classList.add("fb");th.textContent=ini(x)}
+  const tt=document.createElement("span");tt.className="tt";tt.textContent=x.t;
+  b.append(th,tt);return b;
+}
 function paintStrip(){
   const s=$("strip");s.replaceChildren();
   const n=Math.min(5,reel.length-1);s.hidden=n<1;
+  const cur=reel[hi];
   for(let j=1;j<=n;j++){
     const i=(hi+j)%reel.length,x=reel[i];
-    const b=document.createElement("button");b.type="button";b.className="sf";b.dataset.c=x.c;
-    const th=document.createElement("span");th.className="th";
-    if(x.img){const im=new Image(360,360);im.src="covers/"+x.img+".webp";im.alt="";im.loading="lazy";im.decoding="async";th.appendChild(im)}
-    else{th.classList.add("fb");th.textContent=ini(x)}
-    const tt=document.createElement("span");tt.className="tt";tt.textContent=x.t;
-    b.append(th,tt);b.onclick=()=>heroGo(i,true);s.appendChild(b);
+    // Выбранная миниатюра встаёт сразу за текущим кадром, чтобы те, что были перед ней, не пропали из очереди
+    const b=sf(x);b.onclick=()=>{if(j>1){reel.splice(i,1);hi=reel.indexOf(cur);reel.splice(hi+1,0,x)}heroGo(hi+1,true)};s.appendChild(b);
   }
 }
 // Смена кадра: лента сдвигается, кадр растворяется. Без анимации при reduced-motion или без View Transitions
@@ -764,7 +816,7 @@ function renderRail(){
   list.forEach((x,i)=>{const c=card(x);c.style.setProperty("--i",i);r.appendChild(c)});
   r.scrollLeft=sl;requestAnimationFrame(railNav);
   const real=I.some(x=>st[x.id]==="done");
-  $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"По тому, что ты дослушал раньше: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
+  $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"Пока нет отметок «Дослушал», поэтому берём то, что тебе нравится: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
 }
 
 // Иконки плиток мастера: Lucide (ISC), только содержимое <svg viewBox="0 0 24 24">
