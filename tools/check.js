@@ -13,6 +13,6 @@ for(const x of I){const id=x.id||x.t;
 const noImg=I.filter(x=>!x.img).map(x=>(x.s?'[поиск] ':'')+(x.id||x.t));
 console.log('items',I.length,'с обложкой',I.length-noImg.length);
 console.log('без обложки (запасная):',noImg.join('; '));
-const used=new Set(I.map(x=>x.img+'.webp'));const extra=fs.readdirSync(path.join(path.dirname(html),'covers')).filter(f=>!used.has(f));
+const used=new Set(I.map(x=>x.img+'.webp'));const extra=fs.readdirSync(path.join(path.dirname(html),'covers')).filter(f=>f.endsWith('.webp')&&!used.has(f));
 if(extra.length)P.push('лишние файлы в covers: '+extra.join(', '));
 P.forEach(p=>console.log('  ',p));console.log('problems',P.length);
