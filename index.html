@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Подборка русскоязычных подкастов, аудиокниг и YouTube на слух для тренировки, готовки, уборки и работы.">
 <title>Что послушать за делами</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#15110e">
 <script>try{var t=localStorage.getItem("nasluh-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
@@ -20,7 +19,7 @@
 :root{
   --wall:#15110e; --panel:#201a15; --fg:#f1e6cf; --muted:#bcab90; --line:#41362c;
   --amber:#e3a456; --on-amber:#23170c; --amber-2:#3d2814; --ok:#a5c99f;
-  --tw:7%; --mt:var(--wall);
+  --tw:7%; --tint:22%; --mt:var(--wall);
   --shadow:0 18px 40px -14px rgba(0,0,0,.62); --shadow-s:0 8px 18px -8px rgba(0,0,0,.55);
   --f-display:"Unbounded",system-ui,sans-serif;
   --f-body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -29,8 +28,8 @@
   color-scheme:dark;
 }
 :root[data-theme="light"]{
-  --wall:#efe6d6; --panel:#f8f2e7; --fg:#221a12; --muted:#66543f; --line:#d3c3a9; --ok:#3d7339;
-  --tw:5%; --shadow:0 18px 36px -16px rgba(70,45,20,.5); --shadow-s:0 8px 16px -9px rgba(70,45,20,.45);
+  --wall:#efe6d6; --panel:#f8f2e7; --fg:#221a12; --muted:#59482f; --line:#d3c3a9; --ok:#3d7339;
+  --tw:5%; --tint:12%; --shadow:0 18px 36px -16px rgba(70,45,20,.5); --shadow-s:0 8px 16px -9px rgba(70,45,20,.45);
   color-scheme:light;
 }
 /* Режим дел чуть тонирует стену */
@@ -42,7 +41,7 @@
 [data-c="games"]{--t:#5d4f86} [data-c="film"]{--t:#8a3f45} [data-c="ai"]{--t:#2f6670} [data-c="sci"]{--t:#3f6e45}
 [data-c="hist"]{--t:#7d5e2a} [data-c="biz"]{--t:#3f5880} [data-c="fic"]{--t:#6e3f68}
 /* Цвет темы для текста: на тёмном фоне светлее, на бумаге сам цвет темы */
-[data-c]{--tc:color-mix(in oklab,var(--t),#fff 50%)} :root[data-theme="light"] [data-c]{--tc:var(--t)}
+[data-c]{--tc:color-mix(in oklab,var(--t),#fff 50%)} :root[data-theme="light"] [data-c]{--tc:color-mix(in oklab,var(--t),#000 22%)}
 *{box-sizing:border-box}
 html{background:var(--bg)}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.45 var(--f-body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
@@ -151,7 +150,7 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .gh{margin:0 0 12px;font:700 17px/1.2 var(--f-display);letter-spacing:-.02em;display:flex;gap:8px;align-items:baseline}
 .gn{font:400 13px var(--f-body);color:var(--muted)}
 /* Группа темы: полоса своего цвета, внутри полка обложек или список */
-.grp[data-c]{background:color-mix(in oklab,var(--t) 22%,transparent);border-radius:16px;padding:14px 14px 6px;margin-inline:-6px}
+.grp[data-c]{background:color-mix(in oklab,var(--t) var(--tint),transparent);border-radius:16px;padding:14px 14px 6px;margin-inline:-6px}
 .grp[data-c] .gh{color:var(--tc)}
 .gt{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:12px}
 .gt .gh{margin:0}
@@ -200,7 +199,7 @@ h2{font:700 21px/1.15 var(--f-display);letter-spacing:-.02em;margin:44px 0 0;tex
 .note{margin:0;font-size:14px;line-height:1.45}
 .tags{display:flex;flex-wrap:wrap;gap:4px}
 .tag{font-size:12px;padding:2px 9px;border-radius:999px;background:color-mix(in oklab,var(--fg) 8%,transparent);color:var(--muted)}
-.tag.topic{color:var(--tc,var(--fg));background:color-mix(in oklab,var(--t,var(--fg)) 22%,transparent)}
+.tag.topic{color:var(--tc,var(--fg));background:color-mix(in oklab,var(--t,var(--fg)) var(--tint),transparent)}
 .tag.yt{color:var(--fg);text-decoration:underline;text-decoration-color:color-mix(in oklab,var(--fg) 35%,transparent)}
 .tag.yt:hover{text-decoration-color:currentColor}
 .src{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-block:4px}
@@ -365,7 +364,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
   #wz-body.res{display:flex}
 }
 /* Пальцем: кнопки не ниже 40 px. Стоит в конце, чтобы all:unset выше не сбросил размер */
-@media (pointer:coarse){.st button,.chip,.src a{min-height:40px;padding-block:8px}.src a{display:inline-flex;align-items:center}}
+@media (pointer:coarse){.st button,.chip,.src a,.more,.bar .btn,.tag.yt{min-height:40px;padding-block:8px}.chip{min-width:44px;text-align:center}.more{display:inline-flex;align-items:center}.tag.yt{display:inline-flex;align-items:center}.src a{display:inline-flex;align-items:center}}
 </style>
 </head>
 <body>
@@ -395,7 +394,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
 <div class="modes" id="modes" role="group" aria-label="Чем занят"></div>
 
 <section id="railbox" aria-labelledby="rail-h" hidden>
-  <h2 id="rail-h">Тебе зашло → похожее</h2>
+  <h2 id="rail-h">Может понравиться</h2>
   <p class="why" id="rail-why"></p>
   <div class="rail-w">
     <button class="rail-btn prev off" id="rail-prev" type="button" aria-label="Предыдущая карточка"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -448,7 +447,7 @@ dialog::backdrop{background:rgba(8,6,4,.66)}
 </dialog>
 <button class="btn fab" id="fab" type="button">Что включить сейчас</button>
 
-<footer>Ярлык «поиск» значит, что ссылка ведёт на поиск по YouTube, Яндекс Музыке или Яндекс Книгам, а не на конкретную страницу: я не проверял точный адрес канала. У аудиокниг строка «Где слушать» ведёт на все площадки, где книга сейчас доступна: Яндекс Книги и Литрес работают по подписке, akniga и knigavuhe бесплатны. На бесплатных площадках чтецы часто любители. У одной книги часто несколько озвучек, на странице книги можно выбрать другую. Статусы хранятся только в этом браузере.</footer>
+<footer>У нескольких позиций ссылка ведёт на поиск по площадке, а не на конкретную страницу. У аудиокниг строка «Где слушать» ведёт на все площадки, где книга сейчас доступна: Яндекс Книги и Литрес работают по подписке, akniga и knigavuhe бесплатны. На бесплатных площадках чтецы часто любители. У одной книги часто несколько озвучек, на странице книги можно выбрать другую. Статусы хранятся только в этом браузере.</footer>
 </div>
 
 <script>
@@ -663,7 +662,6 @@ function card(x){
   add(CATS[x.c],"topic");
   x.a.forEach(m=>add(MODES.find(z=>z.id===m).n));
   if(x.p)add("платно или подписка","paid");
-  if(x.s)add("поиск","srch");
   // Вторая площадка: основная ссылка ведёт в Яндекс Музыку, эта на YouTube
   if(x.y){const ya=document.createElement("a");ya.className="tag yt";ya.href=x.y;ya.target="_blank";ya.rel="noopener";ya.textContent="ещё на YouTube";tg.appendChild(ya)}
   const sb=el.querySelector(".st"),sr=srcRow(x);if(sr)sb.before(sr);
@@ -925,6 +923,7 @@ function renderRail(){
   }));
   r.scrollLeft=sl;requestAnimationFrame(railNav);
   const real=I.some(x=>st[x.id]==="done");
+  $("rail-h").textContent=real?"Тебе зашло → похожее":"Может понравиться";
   $("rail-why").textContent=(real?"По тому, что ты дослушал: ":"Пока нет отметок «Дослушал», поэтому берём то, что тебе нравится: ")+B.slice(0,3).map(b=>b.t).join(", ")+(B.length>3?" и ещё "+(B.length-3):"")+"."+(B.some(b=>b.r)?" Пересказы сюжетов идут первыми.":"");
 }
 
