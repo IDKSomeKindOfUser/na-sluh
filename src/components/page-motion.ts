@@ -6,7 +6,9 @@ export const QUICK_MS = 150;
 export const FAST_MS = 250;
 export const EASE_OUT = "ease-out";
 export const MOVE_EASING = "cubic-bezier(0.22,1,0.36,1)";
-export const WASH_DURATION = 460;
+export const WASH_DURATION = 640;
+/** The circle runs past the farthest corner, so its slow end is never seen as a leftover spot. */
+export const WASH_REACH = 1.25;
 export const WASH_EASING = "cubic-bezier(.22,.62,.28,1)";
 
 export function prefersReducedMotion(): boolean {

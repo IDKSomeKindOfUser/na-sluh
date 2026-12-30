@@ -727,8 +727,35 @@ input::-moz-range-thumb {
   height: 52px;
 }
 
+/* The focus ring settles around the field. The outline stays for forced colours only. */
+.field::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border: 3px solid var(--ink);
+  border-radius: 16px;
+  opacity: 0;
+  transform: scale(1.02, 1.16);
+  pointer-events: none;
+  transition:
+    opacity 160ms ease-out,
+    transform 460ms var(--spring);
+}
+
+.field:has(:focus-visible)::after {
+  opacity: 1;
+  transform: none;
+}
+
 .field :focus-visible {
-  outline-color: var(--ink);
+  outline-color: transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .field::after {
+    transform: none;
+    transition: none;
+  }
 }
 
 .field input:placeholder-shown + svg {
@@ -881,6 +908,11 @@ input::-moz-range-thumb {
   inset: 0;
   z-index: -1;
   pointer-events: none;
+}
+
+/* The list as it was: the new colour and the new list cover it with the same circle. */
+.wash > .patch {
+  position: absolute;
 }
 
 .wash-layer {

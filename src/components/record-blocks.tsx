@@ -72,7 +72,15 @@ export function RecordPatch({
   );
 }
 
-export function RecordBlocks({ heading, entries }: { heading: string; entries: HomeEntry[] }) {
+export function RecordBlocks({
+  heading,
+  entries,
+  seen,
+}: {
+  heading: string;
+  entries: HomeEntry[];
+  seen?: number;
+}) {
   return (
     <section className="more">
       <div className="section-head wrap">
@@ -82,7 +90,7 @@ export function RecordBlocks({ heading, entries }: { heading: string; entries: H
           <ArrowIcon />
         </PendingLink>
       </div>
-      <RecordPatch entries={entries} />
+      <RecordPatch entries={entries} seen={seen} />
     </section>
   );
 }

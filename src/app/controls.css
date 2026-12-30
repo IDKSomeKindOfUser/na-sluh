@@ -10,17 +10,6 @@
   transition: transform 464ms var(--spring);
 }
 
-/* The search field only softens the ring on focus. */
-.filters input[type="search"] {
-  outline: 3px solid transparent;
-  outline-offset: 4px;
-  transition: outline-color 180ms ease-out;
-}
-
-.filters input[type="search"]:focus-visible {
-  outline-color: var(--ink);
-}
-
 /* The list folds out from the trigger and folds back into it. */
 .options {
   position: absolute;

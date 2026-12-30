@@ -15,6 +15,7 @@ import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
 import { parseState, stateHref } from "@/home/state";
 import type { Activity, HomeEntry, HomeState } from "@/home/types";
+import { keepScreenStill } from "@/motion/still";
 import { AddressWatcher } from "./address-watcher";
 import { Art } from "./cover";
 import { HomeControls } from "./home-controls";
@@ -30,6 +31,7 @@ import {
   setDocumentBackgroundInstant,
   WASH_DURATION,
   WASH_EASING,
+  WASH_REACH,
   type WashFront,
 } from "./page-motion";
 import { PageTransition } from "./page-transition";
@@ -68,6 +70,81 @@ interface WashLayer {
   ink: string;
   front: WashFront;
   anim: Animation;
+  /** The old list under this layer. */
+  list: HTMLElement | null;
+}
+
+interface LeavingList {
+  el: HTMLElement;
+  /** The circle that was still opening this list when it had to leave. */
+  opening: Animation | null;
+}
+
+/** A picture of the list below, taken before the change: it stays until the circle covers it. */
+function takeList(): LeavingList | null {
+  const patch = document.querySelector<HTMLElement>("main.home .more .patch");
+  if (patch === null || prefersReducedMotion()) return null;
+  const box = patch.getBoundingClientRect();
+  if (box.top >= window.innerHeight || box.bottom <= 0) return null;
+  const el = patch.cloneNode(true) as HTMLElement;
+  for (const ink of el.querySelectorAll(".ink")) ink.remove();
+  for (const held of el.querySelectorAll("[data-held], [data-down]")) {
+    held.removeAttribute("data-held");
+    held.removeAttribute("data-down");
+  }
+  for (const image of el.querySelectorAll("img")) {
+    image.loading = "eager";
+    image.decoding = "sync";
+  }
+  el.inert = true;
+  el.style.left = `${box.left}px`;
+  el.style.top = `${box.top}px`;
+  el.style.width = `${box.width}px`;
+  el.style.height = `${box.height}px`;
+  return { el, opening: patch.getAnimations()[0] ?? null };
+}
+
+/** Lays the old list under the page and opens the new one over it in the circle of the wash. */
+function openList(old: LeavingList | null, wash: Element, cx: number, cy: number, r: number) {
+  const patch = document.querySelector<HTMLElement>("main.home .more .patch");
+  if (old !== null) {
+    wash.append(old.el);
+    const { opening } = old;
+    if (opening?.effect instanceof KeyframeEffect) {
+      const copy = old.el.animate(opening.effect.getKeyframes(), {
+        duration: WASH_DURATION,
+        easing: WASH_EASING,
+        fill: "forwards",
+      });
+      copy.currentTime = opening.currentTime;
+      opening.cancel();
+    }
+    const from = window.scrollY;
+    const follow = () => {
+      if (!old.el.isConnected) window.removeEventListener("scroll", follow);
+      else old.el.style.translate = `0 ${from - window.scrollY}px`;
+    };
+    window.addEventListener("scroll", follow, { passive: true });
+  }
+  if (patch === null || old === null) return;
+  const box = patch.getBoundingClientRect();
+  const at = `${cx - box.left}px ${cy - box.top}px`;
+  patch.animate([{ clipPath: `circle(0px at ${at})` }, { clipPath: `circle(${r}px at ${at})` }], {
+    duration: WASH_DURATION,
+    easing: WASH_EASING,
+  });
+}
+
+/** Where the circle starts: the centre of the cover. */
+function washCircle(): { cx: number; cy: number; radius: number } {
+  const box = document.querySelector(".sleeve")?.getBoundingClientRect();
+  const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
+  const cy = box ? box.top + box.height / 2 : 0;
+  const farthest = Math.hypot(
+    Math.max(cx, window.innerWidth - cx),
+    Math.max(cy, window.innerHeight - cy),
+  );
+  return { cx, cy, radius: farthest * WASH_REACH };
 }
 
 // Text that stays on screen through a record change: it swaps ink as the circle passes.
@@ -92,7 +169,9 @@ export function HomePicker({
 }) {
   const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
+  const [warm, setWarm] = useState(false);
   const skipWashRef = useRef(false);
+  const leavingRef = useRef<LeavingList | null>(null);
   const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
 
   // Server render and hydration use initialState. If the address already names another state,
@@ -115,6 +194,7 @@ export function HomePicker({
     const actual = parseAddress(window.location.search);
     if (stateHref(actual) === stateHref(stateRef.current)) return;
     stateRef.current = actual;
+    leavingRef.current = takeList();
     setState(actual);
   }, []);
 
@@ -147,6 +227,7 @@ export function HomePicker({
       const layers = layersRef.current;
       layersRef.current = [];
       for (const layer of layers) {
+        layer.list?.remove();
         layer.anim.onfinish = null;
         layer.anim.cancel();
         layer.el.remove();
@@ -179,6 +260,7 @@ export function HomePicker({
       const layers = layersRef.current;
       layersRef.current = [];
       for (const layer of layers) {
+        layer.list?.remove();
         layer.anim.onfinish = null;
         layer.anim.cancel();
         layer.el.remove();
@@ -188,13 +270,10 @@ export function HomePicker({
       return;
     }
 
-    const box = document.querySelector(".sleeve")?.getBoundingClientRect();
-    const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
-    const cy = box ? box.top + box.height / 2 : 0;
-    const radius = Math.hypot(
-      Math.max(cx, window.innerWidth - cx),
-      Math.max(cy, window.innerHeight - cy),
-    );
+    const { cx, cy, radius } = washCircle();
+    const old = leavingRef.current;
+    leavingRef.current = null;
+    openList(old, wash, cx, cy, radius);
 
     const layerEl = document.createElement("div");
     layerEl.className = "wash-layer";
@@ -203,12 +282,12 @@ export function HomePicker({
     const spread = layerEl.animate(
       [
         { clipPath: `circle(0px at ${cx}px ${cy}px)` },
-        { clipPath: `circle(${radius + 2}px at ${cx}px ${cy}px)` },
+        { clipPath: `circle(${radius}px at ${cx}px ${cy}px)` },
       ],
       { duration: WASH_DURATION, easing: WASH_EASING, fill: "forwards" },
     );
-    const front = { circle: spread, cx, cy, radius: radius + 2, ink };
-    const entry: WashLayer = { el: layerEl, bg, ink, front, anim: spread };
+    const front = { circle: spread, cx, cy, radius, ink };
+    const entry: WashLayer = { el: layerEl, bg, ink, front, anim: spread, list: old?.el ?? null };
     layersRef.current.push(entry);
     spread.onfinish = () => {
       const layers = layersRef.current;
@@ -218,6 +297,7 @@ export function HomePicker({
       paintedInkRef.current = entry.ink;
       const removed = layers.splice(0, index + 1);
       for (const layer of removed) {
+        layer.list?.remove();
         layer.anim.onfinish = null;
         layer.anim.cancel();
         layer.el.remove();
@@ -230,13 +310,9 @@ export function HomePicker({
     for (const child of document.querySelectorAll(".feature .copy > :not(.actions)")) {
       targets.push(child);
     }
-    const more = document.querySelector("main.home .more");
-    if (more !== null) targets.push(more);
-    const moreHead = more?.querySelector(".section-head") ?? null;
-    fadeRef.current = fadeIn(targets, (element) => {
-      const measured = element === more && moreHead !== null ? moreHead : element;
-      return fadeDelayFor(measured, cx, cy, radius);
-    });
+    const moreHead = document.querySelector("main.home .more .section-head");
+    if (moreHead !== null) targets.push(moreHead);
+    fadeRef.current = fadeIn(targets, (element) => fadeDelayFor(element, cx, cy, radius));
 
     const fronts = layersRef.current.map((layer) => layer.front);
     for (const element of document.querySelectorAll(STAYING_TEXT)) {
@@ -245,15 +321,23 @@ export function HomePicker({
     }
   }, [bg, ink, pick?.id]);
 
-  // The list below can change while the record stays. A wash fade declared above wins over this one.
+  // The list below can change while the record stays: the same circle, without the new colour.
   const listed = other.map((entry) => entry.slug).join();
   const shownListRef = useRef(listed);
   useLayoutEffect(() => {
     if (shownListRef.current === listed) return;
     shownListRef.current = listed;
-    const patch = document.querySelector("main.home .more .patch");
-    if (patch === null || prefersReducedMotion()) return;
-    patch.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: QUICK_MS, easing: "ease-out" });
+    const old = leavingRef.current;
+    leavingRef.current = null;
+    if (old === null || washRef.current === null) return;
+    const { cx, cy, radius } = washCircle();
+    openList(old, washRef.current, cx, cy, radius);
+    // Where the new list is shorter nothing covers the old one, so it melts away.
+    old.el.animate([{ opacity: 1 }, { opacity: 0 }], {
+      duration: WASH_DURATION,
+      easing: "ease-in-out",
+      fill: "forwards",
+    }).onfinish = () => old.el.remove();
   }, [listed]);
 
   // The buttons under the title slide to their new place when its height changes.
@@ -274,6 +358,8 @@ export function HomePicker({
 
   const apply = useCallback((next: HomeState) => {
     stateRef.current = next;
+    keepScreenStill();
+    leavingRef.current = takeList();
     // Read before the change; includes a slide still running, so it continues from there.
     actionsFromRef.current =
       document.querySelector(".feature .actions")?.getBoundingClientRect().top ?? null;
@@ -394,7 +480,20 @@ export function HomePicker({
     />
   );
 
-  const more = <RecordBlocks key="more" heading={heading} entries={other} />;
+  const more = (
+    <RecordBlocks key="more" heading={heading} entries={other} seen={warm ? other.length : 0} />
+  );
+
+  // The covers of the neighbouring choices are ready before the key is pressed.
+  const warmUp = (target: EventTarget) => {
+    if (warm || !(target instanceof Element) || target.closest(".controls") === null) return;
+    setWarm(true);
+    for (const { id } of ACTIVITIES) {
+      for (const { cover } of poolFor(entries, id, state.time, state.pieces).entries.slice(0, 8)) {
+        if (cover !== null) new Image().src = cover.src;
+      }
+    }
+  };
 
   return (
     <PageTransition>
@@ -404,7 +503,13 @@ export function HomePicker({
         </Suspense>
         <div className="wash" ref={washRef} aria-hidden="true" />
         {children}
-        <main id="main" tabIndex={-1} className="home">
+        <main
+          id="main"
+          tabIndex={-1}
+          className="home"
+          onPointerOver={(event) => warmUp(event.target)}
+          onFocus={(event) => warmUp(event.target)}
+        >
           <span className="sr" aria-live="polite">
             {pickTitle ?? ""}
           </span>

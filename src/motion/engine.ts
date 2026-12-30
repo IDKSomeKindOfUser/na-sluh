@@ -15,7 +15,9 @@ export interface Gesture {
 const CONTROLS = "a[href], button, [role='option'], label.action";
 const still = matchMediaSafe("(prefers-reduced-motion: reduce)");
 
-function matchMediaSafe(query: string): { matches: boolean } {
+function matchMediaSafe(
+  query: string,
+): Pick<MediaQueryList, "matches"> & Partial<Pick<MediaQueryList, "addEventListener">> {
   return typeof window === "undefined" ? { matches: true } : window.matchMedia(query);
 }
 
@@ -137,8 +139,6 @@ function measure({ face, ink, blot }: Layer): void {
 }
 
 function createLayer(el: HTMLElement): Layer | null {
-  // Controls that React has taken off the page never get to close their circle.
-  for (const old of [...layers.keys()]) if (!old.isConnected) removeLayer(old);
   if (getComputedStyle(el).display === "inline") return null;
   const face = el.querySelector<HTMLElement>(":scope > .cap") ?? el;
   const ink = document.createElement(el.matches("a, .block") ? "div" : "span");
@@ -258,6 +258,8 @@ export function startEngine(gestures: readonly Gesture[]): () => void {
   const hold = (reason: keyof typeof held, next: HTMLElement | null, event: Event) => {
     const previous = held[reason];
     if (previous === next) return;
+    // Controls that React has taken off the page never get to close their circle.
+    for (const old of [...layers.keys()]) if (!old.isConnected) removeLayer(old);
     held[reason] = next;
     for (const el of [previous, next]) {
       if (el === null) continue;
@@ -339,6 +341,15 @@ export function startEngine(gestures: readonly Gesture[]): () => void {
     }
   });
   window.addEventListener("blur", release, { signal: stop.signal });
+  const calm = () => {
+    if (!still.matches) return;
+    for (const animation of document.getAnimations()) {
+      if (animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY) {
+        animation.cancel();
+      }
+    }
+  };
+  still.addEventListener?.("change", calm, { signal: stop.signal });
 
   return () => {
     stop.abort();
