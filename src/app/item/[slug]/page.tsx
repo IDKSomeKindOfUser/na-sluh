@@ -101,7 +101,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
     >
       <PageColor color={bg} />
       <SiteHeader />
-      <main className="detail">
+      <main id="main" tabIndex={-1} className="detail">
         <div className="wrap">
           <PendingLink href="/catalog" className="back">
             <BackIcon />

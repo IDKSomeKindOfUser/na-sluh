@@ -372,7 +372,7 @@ export function HomePicker({
     <div className="page" style={{ "--bg": bg, "--ink": ink } as CSSProperties}>
       <div className="wash" ref={washRef} aria-hidden="true" />
       {children}
-      <main className="home">
+      <main id="main" tabIndex={-1} className="home">
         <span className="sr" aria-live="polite">
           {pickTitle ?? ""}
         </span>

@@ -100,6 +100,29 @@ img {
   background: var(--accent);
 }
 
+.skip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 300;
+  display: inline-flex;
+  align-items: center;
+  padding: 10px 18px;
+  min-height: 44px;
+  background: var(--paper);
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: 0 0 12px 0;
+  font-weight: 700;
+  transform: translateY(-120%);
+}
+
+.skip:focus,
+.skip:focus-visible {
+  transform: none;
+}
+
+/* Main is not a control and is not in the Tab order; it only receives focus programmatically. */
 main:focus {
   outline: none;
 }
@@ -181,6 +204,7 @@ nav a[aria-current],
 .link:hover,
 nav a:hover,
 .back:hover,
+.brand:hover,
 h1 a:hover,
 .block:hover h3 {
   text-decoration: underline;
@@ -600,7 +624,13 @@ a.art:hover .record {
   box-shadow:
     inset 0 3px 3px #0006,
     0 1px #fff5;
-  transition: background-color 150ms ease-out;
+  transition:
+    background-color 150ms ease-out,
+    filter 150ms ease-out;
+}
+
+.toggle:hover::before {
+  filter: brightness(1.35);
 }
 
 .toggle::after {
@@ -931,12 +961,6 @@ input::-moz-range-thumb {
   font-variant-numeric: tabular-nums;
   justify-content: space-between;
   flex-wrap: wrap;
-  transition: opacity 150ms ease-out;
-}
-
-.results.is-pending,
-.catalog-results.is-pending {
-  opacity: 0.55;
 }
 
 .empty {
@@ -1074,8 +1098,12 @@ input::-moz-range-thumb {
   pointer-events: none;
 }
 
-.catalog-results {
+.catalog-results img {
   transition: opacity 150ms ease-out;
+}
+
+.catalog-results.is-pending img {
+  opacity: 0.55;
 }
 
 .pending-bar {
@@ -1129,6 +1157,7 @@ input::-moz-range-thumb {
 }
 
 .shelf-message.late-in,
+.shelf-list .late-in,
 .mark-alert.late-in {
   animation-duration: 150ms;
 }
@@ -1781,5 +1810,12 @@ input::-moz-range-thumb {
     transition: none !important;
     /* biome-ignore lint/complexity/noImportantStyles: reduced motion must also stop keyframe animations */
     animation: none !important;
+  }
+
+  .another:hover svg,
+  a.art:hover .record,
+  .key:hover svg,
+  .block:hover .thumb {
+    transform: none;
   }
 }

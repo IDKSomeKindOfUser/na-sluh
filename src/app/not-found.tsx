@@ -15,7 +15,7 @@ export default function NotFound() {
     >
       <PageColor color={bg} />
       <SiteHeader />
-      <main className="wrap error">
+      <main id="main" tabIndex={-1} className="wrap error">
         <h1>Такой записи нет</h1>
         <PendingLink className="link" href="/catalog">
           В каталог

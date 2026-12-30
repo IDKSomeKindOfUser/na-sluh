@@ -1,6 +1,7 @@
 "use client";
 
-import { type FormEvent, type ReactNode, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { type FormEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
 import { KIND_LABELS } from "@/home/format";
 import type { HomeEntry, Kind, Sitting } from "@/home/types";
@@ -16,6 +17,27 @@ const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
 const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
 const EMPTY_FILTERS: SavedFilters = { query: "", topic: "", kind: "", sitting: "" };
 
+function filtersFromParams(query: string): SavedFilters {
+  const params = new URLSearchParams(query);
+  const kind = params.get("kind") ?? "";
+  const sitting = params.get("sitting") ?? "";
+  return {
+    query: (params.get("q") ?? "").slice(0, QUERY_LIMIT),
+    topic: params.get("topic") ?? "",
+    kind: KINDS.some(([id]) => id === kind) ? kind : "",
+    sitting: SITTINGS.some(([id]) => id === sitting) ? sitting : "",
+  };
+}
+
+function savedQuery(filters: SavedFilters): string {
+  const params = new URLSearchParams();
+  if (filters.query !== "") params.set("q", filters.query);
+  if (filters.topic !== "") params.set("topic", filters.topic);
+  if (filters.kind !== "") params.set("kind", filters.kind);
+  if (filters.sitting !== "") params.set("sitting", filters.sitting);
+  return params.toString();
+}
+
 function DoneList({ entries }: { entries: HomeEntry[] }) {
   return (
     <section className="more late-in" aria-labelledby="done-heading">
@@ -29,7 +51,24 @@ function DoneList({ entries }: { entries: HomeEntry[] }) {
 
 export function SavedView({ entries }: { entries: HomeEntry[] }) {
   const state = useShelf();
-  const [fields, setFields] = useState<SavedFilters>(EMPTY_FILTERS);
+  const searchParams = useSearchParams();
+  const queryString = searchParams.toString();
+  const [fields, setFields] = useState<SavedFilters>(() => filtersFromParams(queryString));
+  const lastWrittenRef = useRef<string | null>(null);
+  const ownWritesRef = useRef(new Set<string>());
+
+  useEffect(() => {
+    if (ownWritesRef.current.has(queryString)) {
+      if (queryString === lastWrittenRef.current) {
+        ownWritesRef.current.clear();
+        lastWrittenRef.current = null;
+      }
+      return;
+    }
+    ownWritesRef.current.clear();
+    lastWrittenRef.current = null;
+    setFields(filtersFromParams(queryString));
+  }, [queryString]);
 
   if (state === null) return null;
 
@@ -64,12 +103,27 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
     const topics = Array.from(new Set(want.map((entry) => entry.topic))).sort((a, b) =>
       a.localeCompare(b, "ru"),
     );
-    const shown = filterSaved(want, fields);
-
-    const change = (patch: Partial<SavedFilters>) => {
-      setFields((current) => ({ ...current, ...patch }));
+    const active: SavedFilters = {
+      ...fields,
+      topic: topics.includes(fields.topic) ? fields.topic : "",
     };
-    const reset = () => setFields(EMPTY_FILTERS);
+    const shown = filterSaved(want, active);
+
+    const write = (next: SavedFilters) => {
+      const query = savedQuery(next);
+      ownWritesRef.current.add(query);
+      lastWrittenRef.current = query;
+      window.history.replaceState(null, "", query === "" ? "/saved" : `/saved?${query}`);
+    };
+    const change = (patch: Partial<SavedFilters>) => {
+      const next = { ...active, ...patch };
+      setFields(next);
+      write(next);
+    };
+    const reset = () => {
+      setFields(EMPTY_FILTERS);
+      write(EMPTY_FILTERS);
+    };
     const submit = (event: FormEvent<HTMLFormElement>) => {
       event.preventDefault();
     };
@@ -87,8 +141,11 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
                     name="q"
                     placeholder="Название или автор"
                     maxLength={QUERY_LIMIT}
-                    value={fields.query}
-                    onChange={(event) => change({ query: event.target.value })}
+                    autoComplete="off"
+                    value={active.query}
+                    onChange={(event) =>
+                      change({ query: event.target.value.slice(0, QUERY_LIMIT) })
+                    }
                   />
                   <SearchIcon />
                 </span>
@@ -98,7 +155,7 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
                 <span className="field">
                   <select
                     name="topic"
-                    value={fields.topic}
+                    value={active.topic}
                     onChange={(event) => change({ topic: event.target.value })}
                   >
                     <option value="">Все темы</option>
@@ -116,7 +173,7 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
                 <span className="field">
                   <select
                     name="kind"
-                    value={fields.kind}
+                    value={active.kind}
                     onChange={(event) => change({ kind: event.target.value })}
                   >
                     <option value="">Все форматы</option>
@@ -134,7 +191,7 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
                 <span className="field">
                   <select
                     name="sitting"
-                    value={fields.sitting}
+                    value={active.sitting}
                     onChange={(event) => change({ sitting: event.target.value })}
                   >
                     <option value="">Любая</option>

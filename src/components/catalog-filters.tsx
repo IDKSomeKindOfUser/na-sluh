@@ -180,6 +180,7 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
                 name="q"
                 placeholder="Название или автор"
                 maxLength={QUERY_LIMIT}
+                autoComplete="off"
                 value={fields.query}
                 onChange={(event) => changeQuery(event.target.value)}
               />
@@ -247,7 +248,10 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
           </button>
         </noscript>
       </form>
-      <div className={isPending ? "row results is-pending" : "row results"}>
+      <div
+        className={isPending ? "row results is-pending" : "row results"}
+        aria-busy={isPending ? "true" : undefined}
+      >
         {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
         <span role="status">Найдено · {total}</span>
         <PendingLink className="link" href="/catalog" onClick={reset}>

@@ -48,6 +48,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={onest.variable}>
       <body>
+        <a className="skip" href="#main">
+          К содержимому
+        </a>
         <FocusMain />
         <PageFade />
         {children}

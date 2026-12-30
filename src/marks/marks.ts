@@ -249,6 +249,25 @@ export function removeLink(shelf: Shelf, url: string): Shelf {
   };
 }
 
+/** Puts a removed link back at its old place if the shelf can still take it. */
+export function restoreLink(shelf: Shelf, link: OwnLink, index: number): Shelf {
+  const parsed = parseHttpUrl(link.url);
+  if (parsed === null) return shelf;
+  if (shelf.links.some((item) => item.url === parsed.url)) return shelf;
+
+  const title = link.title.trim().slice(0, MAX_TITLE_LENGTH) || parsed.parsed.hostname;
+  const links = cloneLinks(shelf.links);
+  const at = Math.min(Math.max(Math.trunc(index) || 0, 0), links.length);
+  links.splice(at, 0, { url: parsed.url, title });
+
+  const next: Shelf = {
+    marks: copyStatuses(shelf.marks),
+    links,
+    pending: copyStatuses(shelf.pending),
+  };
+  return canAddLink(next) ? next : shelf;
+}
+
 export function exportShelf(shelf: Shelf): string {
   return JSON.stringify({
     app: "na-sluh",

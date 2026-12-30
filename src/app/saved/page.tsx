@@ -26,7 +26,7 @@ export default async function SavedPage() {
     >
       <PageColor color={bg} />
       <SiteHeader current="saved" />
-      <main className="browse">
+      <main id="main" tabIndex={-1} className="browse">
         <div className="wrap">
           <h1>Отложенное</h1>
         </div>

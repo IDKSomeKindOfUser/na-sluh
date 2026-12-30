@@ -79,7 +79,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
     >
       <PageColor color={bg} />
       <SiteHeader current="catalog" />
-      <main className="browse">
+      <main id="main" tabIndex={-1} className="browse">
         <CatalogPendingProvider>
           <div className="wrap">
             <h1>Каталог</h1>

@@ -34,7 +34,14 @@ export function Cover({
   const { src, width, height } = entry.cover;
   return (
     // biome-ignore lint/performance/noImgElement: covers are static WebP files sized in the database
-    <img src={src} width={width} height={height} alt="" loading={loading} />
+    <img
+      src={src}
+      width={width}
+      height={height}
+      alt=""
+      loading={loading}
+      fetchPriority={loading === "lazy" ? "low" : "high"}
+    />
   );
 }
 

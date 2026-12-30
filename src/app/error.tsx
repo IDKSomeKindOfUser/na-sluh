@@ -19,8 +19,8 @@ export default function ErrorPage({
       className="page"
       style={{ "--bg": DEFAULT_COLOR, "--ink": inkFor(DEFAULT_COLOR) } as CSSProperties}
     >
-      <main className="wrap error">
-        <h1>Каталог сейчас не открывается. Обновите страницу чуть позже.</h1>
+      <main id="main" tabIndex={-1} className="wrap error">
+        <h1>Что-то пошло не так. Обновите страницу чуть позже.</h1>
         <button type="button" className="action" onClick={() => retry()}>
           Обновить
         </button>

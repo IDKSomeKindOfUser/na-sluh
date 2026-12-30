@@ -30,7 +30,11 @@ export function CatalogResults({ children }: { children: ReactNode }) {
   }, [searchKey]);
 
   return (
-    <div ref={ref} className={pending ? "catalog-results is-pending" : "catalog-results"}>
+    <div
+      ref={ref}
+      className={pending ? "catalog-results is-pending" : "catalog-results"}
+      aria-busy={pending}
+    >
       {children}
     </div>
   );
