@@ -12,10 +12,10 @@ import { CatalogControls } from "@/components/catalog-filters";
 import { CatalogPendingProvider } from "@/components/catalog-pending";
 import { CatalogResults } from "@/components/catalog-results";
 import { ArrowIcon, BackIcon } from "@/components/icons";
+import { MovingPatch } from "@/components/moving-patch";
 import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { PendingLink } from "@/components/pending-link";
-import { RecordPatch } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
@@ -123,14 +123,13 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
             </div>
             <CatalogResults>
               <h2 className="sr">Результаты</h2>
-              {result.entries.length > 0 ? (
-                <RecordPatch entries={result.entries} seen={3} />
-              ) : (
+              <MovingPatch entries={result.entries} seen={3} />
+              {result.entries.length === 0 ? (
                 <div className="empty wrap">
                   <h2>Ничего не найдено</h2>
                   <p>Измените запрос или сбросьте фильтры.</p>
                 </div>
-              )}
+              ) : null}
               {result.pages > 1 ? (
                 <nav className="pagination wrap" aria-label="Страницы">
                   {previous !== null ? (

@@ -21,18 +21,17 @@ import { Art } from "./cover";
 import { HomeControls } from "./home-controls";
 import { OutIcon, ShuffleIcon, SoundIcon } from "./icons";
 import {
-  fadeDelayFor,
-  fadeIn,
+  FAST_MS,
   holdInk,
   MOVE_EASING,
   paintDocumentBackground,
   prefersReducedMotion,
-  QUICK_MS,
   setDocumentBackgroundInstant,
   WASH_DURATION,
   WASH_EASING,
   WASH_REACH,
   type WashFront,
+  washReachMs,
 } from "./page-motion";
 import { PageTransition } from "./page-transition";
 import { PendingLink } from "./pending-link";
@@ -70,74 +69,110 @@ interface WashLayer {
   ink: string;
   front: WashFront;
   anim: Animation;
-  /** The old list under this layer. */
-  list: HTMLElement | null;
+  /** The old screen under this layer. */
+  below: HTMLElement[];
 }
 
-interface LeavingList {
+/** A piece of the screen as it was before the change. */
+interface Leaving {
   el: HTMLElement;
-  /** The circle that was still opening this list when it had to leave. */
-  opening: Animation | null;
+  /** The circles that were still opening it when it had to leave, one for each of its parts. */
+  opening: (Animation | null)[];
 }
 
-/** A picture of the list below, taken before the change: it stays until the circle covers it. */
-function takeList(): LeavingList | null {
-  const patch = document.querySelector<HTMLElement>("main.home .more .patch");
-  if (patch === null || prefersReducedMotion()) return null;
-  const box = patch.getBoundingClientRect();
-  if (box.top >= window.innerHeight || box.bottom <= 0) return null;
-  const el = patch.cloneNode(true) as HTMLElement;
-  for (const ink of el.querySelectorAll(".ink")) ink.remove();
-  for (const held of el.querySelectorAll("[data-held], [data-down]")) {
-    held.removeAttribute("data-held");
-    held.removeAttribute("data-down");
-  }
-  for (const image of el.querySelectorAll("img")) {
-    image.loading = "eager";
-    image.decoding = "sync";
-  }
-  el.inert = true;
-  el.style.left = `${box.left}px`;
-  el.style.top = `${box.top}px`;
-  el.style.width = `${box.width}px`;
-  el.style.height = `${box.height}px`;
-  return { el, opening: patch.getAnimations()[0] ?? null };
+const FEATURE = "main.home > .feature";
+const HEADING = "main.home .more > .section-head";
+const LIST = "main.home .more > .patch";
+
+const circles = new WeakSet<Animation>();
+
+/** What opens in the circle. The buttons under the record stay on the screen and slide. */
+function partsOf(root: Element): Element[] {
+  return root.matches(".feature")
+    ? [...root.querySelectorAll(":scope > .art, .copy > :not(.actions)")]
+    : [root];
 }
 
-/** Lays the old list under the page and opens the new one over it in the circle of the wash. */
-function openList(old: LeavingList | null, wash: Element, cx: number, cy: number, r: number) {
-  const patch = document.querySelector<HTMLElement>("main.home .more .patch");
-  if (old !== null) {
-    wash.append(old.el);
-    const { opening } = old;
-    if (opening?.effect instanceof KeyframeEffect) {
-      const copy = old.el.animate(opening.effect.getKeyframes(), {
-        duration: WASH_DURATION,
-        easing: WASH_EASING,
-        fill: "forwards",
-      });
-      copy.currentTime = opening.currentTime;
-      opening.cancel();
+/** A picture of the screen, taken before the change: it stays until the circle covers it. */
+function takeScreen(): Leaving[] {
+  if (prefersReducedMotion()) return [];
+  const taken: Leaving[] = [];
+  for (const root of document.querySelectorAll<HTMLElement>(`${FEATURE}, ${HEADING}, ${LIST}`)) {
+    const box = root.getBoundingClientRect();
+    if (box.top >= window.innerHeight || box.bottom <= 0) continue;
+    const el = root.cloneNode(true) as HTMLElement;
+    // The live buttons lie above the picture, so it only keeps their place.
+    const actions = el.querySelector<HTMLElement>(".actions");
+    if (actions !== null) {
+      actions.style.height = `${root.querySelector<HTMLElement>(".actions")?.offsetHeight ?? 0}px`;
+      actions.replaceChildren();
     }
-    const from = window.scrollY;
-    const follow = () => {
-      if (!old.el.isConnected) window.removeEventListener("scroll", follow);
-      else old.el.style.translate = `0 ${from - window.scrollY}px`;
-    };
-    window.addEventListener("scroll", follow, { passive: true });
+    for (const ink of el.querySelectorAll(".ink")) ink.remove();
+    for (const held of el.querySelectorAll("[data-held], [data-down]")) {
+      held.removeAttribute("data-held");
+      held.removeAttribute("data-down");
+    }
+    for (const named of el.querySelectorAll<HTMLElement>('[style*="view-transition"]')) {
+      named.style.viewTransitionName = "none";
+    }
+    for (const image of el.querySelectorAll("img")) {
+      image.loading = "eager";
+      image.decoding = "sync";
+    }
+    el.inert = true;
+    el.style.left = `${box.left}px`;
+    el.style.top = `${box.top}px`;
+    el.style.width = `${box.width}px`;
+    el.style.height = `${box.height}px`;
+    const style = getComputedStyle(root);
+    el.style.color = style.color;
+    for (const name of ["--bg", "--ink", "--accent"]) {
+      el.style.setProperty(name, style.getPropertyValue(name));
+    }
+    const opening = partsOf(root).map(
+      (part) => part.getAnimations().find((animation) => circles.has(animation)) ?? null,
+    );
+    taken.push({ el, opening });
   }
-  if (patch === null || old === null) return;
-  const box = patch.getBoundingClientRect();
-  const at = `${cx - box.left}px ${cy - box.top}px`;
-  patch.animate([{ clipPath: `circle(0px at ${at})` }, { clipPath: `circle(${r}px at ${at})` }], {
-    duration: WASH_DURATION,
-    easing: WASH_EASING,
+  return taken;
+}
+
+/** How long the buttons slide to their new height. */
+const MOVE_MS = 260;
+
+const WASH_TIMING = { duration: WASH_DURATION, easing: WASH_EASING };
+
+/** Lays a piece of the old screen under the page. Its own circle goes on from where it was. */
+function layBelow({ el, opening }: Leaving, wash: Element) {
+  wash.append(el);
+  const parts = partsOf(el);
+  opening.forEach((circle, index) => {
+    if (!(circle?.effect instanceof KeyframeEffect)) return;
+    const frames = circle.effect.getKeyframes();
+    const copy = parts[index]?.animate(frames, { ...WASH_TIMING, fill: "forwards" });
+    if (copy !== undefined) copy.currentTime = circle.currentTime;
+    circle.cancel();
   });
+  const from = window.scrollY;
+  const follow = () => {
+    if (!el.isConnected) window.removeEventListener("scroll", follow);
+    else el.style.translate = `0 ${from - window.scrollY}px`;
+  };
+  window.addEventListener("scroll", follow, { passive: true });
+}
+
+/** Opens one part of the new screen in the circle of the wash. */
+function openPart(part: Element, cx: number, cy: number, radius: number) {
+  const box = part.getBoundingClientRect();
+  // The cover is turned, and the circle starts from its centre.
+  const at = part.matches(".art") ? "50% 50%" : `${cx - box.left}px ${cy - box.top}px`;
+  const frames = [0, radius].map((r) => ({ clipPath: `circle(${r}px at ${at})` }));
+  circles.add(part.animate(frames, WASH_TIMING));
 }
 
 /** Where the circle starts: the centre of the cover. */
 function washCircle(): { cx: number; cy: number; radius: number } {
-  const box = document.querySelector(".sleeve")?.getBoundingClientRect();
+  const box = document.querySelector(`${FEATURE} .sleeve`)?.getBoundingClientRect();
   const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
   const cy = box ? box.top + box.height / 2 : 0;
   const farthest = Math.hypot(
@@ -171,7 +206,7 @@ export function HomePicker({
   const stateRef = useRef(state);
   const [warm, setWarm] = useState(false);
   const skipWashRef = useRef(false);
-  const leavingRef = useRef<LeavingList | null>(null);
+  const leavingRef = useRef<Leaving[]>([]);
   const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
 
   // Server render and hydration use initialState. If the address already names another state,
@@ -194,7 +229,7 @@ export function HomePicker({
     const actual = parseAddress(window.location.search);
     if (stateHref(actual) === stateHref(stateRef.current)) return;
     stateRef.current = actual;
-    leavingRef.current = takeList();
+    leavingRef.current = takeScreen();
     setState(actual);
   }, []);
 
@@ -227,7 +262,7 @@ export function HomePicker({
       const layers = layersRef.current;
       layersRef.current = [];
       for (const layer of layers) {
-        layer.list?.remove();
+        for (const el of layer.below) el.remove();
         layer.anim.onfinish = null;
         layer.anim.cancel();
         layer.el.remove();
@@ -260,7 +295,7 @@ export function HomePicker({
       const layers = layersRef.current;
       layersRef.current = [];
       for (const layer of layers) {
-        layer.list?.remove();
+        for (const el of layer.below) el.remove();
         layer.anim.onfinish = null;
         layer.anim.cancel();
         layer.el.remove();
@@ -272,8 +307,11 @@ export function HomePicker({
 
     const { cx, cy, radius } = washCircle();
     const old = leavingRef.current;
-    leavingRef.current = null;
-    openList(old, wash, cx, cy, radius);
+    leavingRef.current = [];
+    for (const piece of old) layBelow(piece, wash);
+    for (const root of document.querySelectorAll(`${FEATURE}, ${HEADING}, ${LIST}`)) {
+      for (const part of partsOf(root)) openPart(part, cx, cy, radius);
+    }
 
     const layerEl = document.createElement("div");
     layerEl.className = "wash-layer";
@@ -287,7 +325,14 @@ export function HomePicker({
       { duration: WASH_DURATION, easing: WASH_EASING, fill: "forwards" },
     );
     const front = { circle: spread, cx, cy, radius, ink };
-    const entry: WashLayer = { el: layerEl, bg, ink, front, anim: spread, list: old?.el ?? null };
+    const entry: WashLayer = {
+      el: layerEl,
+      bg,
+      ink,
+      front,
+      anim: spread,
+      below: old.map(({ el }) => el),
+    };
     layersRef.current.push(entry);
     spread.onfinish = () => {
       const layers = layersRef.current;
@@ -297,22 +342,12 @@ export function HomePicker({
       paintedInkRef.current = entry.ink;
       const removed = layers.splice(0, index + 1);
       for (const layer of removed) {
-        layer.list?.remove();
+        for (const el of layer.below) el.remove();
         layer.anim.onfinish = null;
         layer.anim.cancel();
         layer.el.remove();
       }
     };
-
-    const targets: Element[] = [];
-    const art = document.querySelector("main .art");
-    if (art !== null) targets.push(art);
-    for (const child of document.querySelectorAll(".feature .copy > :not(.actions)")) {
-      targets.push(child);
-    }
-    const moreHead = document.querySelector("main.home .more .section-head");
-    if (moreHead !== null) targets.push(moreHead);
-    fadeRef.current = fadeIn(targets, (element) => fadeDelayFor(element, cx, cy, radius));
 
     const fronts = layersRef.current.map((layer) => layer.front);
     for (const element of document.querySelectorAll(STAYING_TEXT)) {
@@ -328,41 +363,64 @@ export function HomePicker({
     if (shownListRef.current === listed) return;
     shownListRef.current = listed;
     const old = leavingRef.current;
-    leavingRef.current = null;
-    if (old === null || washRef.current === null) return;
+    leavingRef.current = [];
+    const wash = washRef.current;
+    const list = document.querySelector(LIST);
+    if (old.length === 0 || wash === null || list === null) return;
     const { cx, cy, radius } = washCircle();
-    openList(old, washRef.current, cx, cy, radius);
     // Where the new list is shorter nothing covers the old one, so it melts away.
-    old.el.animate([{ opacity: 1 }, { opacity: 0 }], {
-      duration: WASH_DURATION,
-      easing: "ease-in-out",
-      fill: "forwards",
-    }).onfinish = () => old.el.remove();
+    const melt = (el: HTMLElement, duration: number) => {
+      el.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration,
+        easing: "ease-in-out",
+        fill: "forwards",
+      }).onfinish = () => el.remove();
+    };
+    for (const piece of old) {
+      if (piece.el.matches(".feature")) continue;
+      layBelow(piece, wash);
+      melt(piece.el, piece.el.matches(".patch") ? WASH_DURATION : FAST_MS);
+    }
+    openPart(list, cx, cy, radius);
+    document
+      .querySelector(HEADING)
+      ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FAST_MS, easing: "ease-in-out" });
   }, [listed]);
 
   // The buttons under the title slide to their new place when its height changes.
   const actionsFromRef = useRef<number | null>(null);
+  const slideRef = useRef<Animation | null>(null);
   useLayoutEffect(() => {
     const from = actionsFromRef.current;
     actionsFromRef.current = null;
-    const actions = document.querySelector(".feature .actions");
+    const actions = document.querySelector(`${FEATURE} .actions`);
     if (from === null || actions === null || prefersReducedMotion()) return;
-    for (const animation of actions.getAnimations()) animation.cancel();
+    slideRef.current?.cancel();
     const shift = from - actions.getBoundingClientRect().top;
     if (Math.abs(shift) < 1) return;
-    actions.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
-      duration: QUICK_MS,
-      easing: MOVE_EASING,
-    });
+    // They start when the circle is near: earlier they would lie over the old text.
+    const { cx, cy, radius } = washCircle();
+    const box = actions.firstElementChild?.getBoundingClientRect();
+    const away = box === undefined ? 0 : Math.hypot(box.right - cx, box.top - cy);
+    const running = layersRef.current.at(-1)?.anim.playState === "running";
+    slideRef.current = actions.animate(
+      [{ transform: `translateY(${shift}px)` }, { transform: "none" }],
+      {
+        duration: MOVE_MS,
+        delay: running ? Math.max(0, washReachMs(away, radius) - 30) : 0,
+        easing: MOVE_EASING,
+        fill: "backwards",
+      },
+    );
   });
 
   const apply = useCallback((next: HomeState) => {
     stateRef.current = next;
     keepScreenStill();
-    leavingRef.current = takeList();
+    leavingRef.current = takeScreen();
     // Read before the change; includes a slide still running, so it continues from there.
     actionsFromRef.current =
-      document.querySelector(".feature .actions")?.getBoundingClientRect().top ?? null;
+      document.querySelector(`${FEATURE} .actions`)?.getBoundingClientRect().top ?? null;
     // Together, so the address never names a record that is not on the screen.
     window.history.replaceState(null, "", stateHref(next));
     setState(next);
@@ -501,7 +559,7 @@ export function HomePicker({
         <Suspense fallback={null}>
           <AddressWatcher onChange={syncAddress} />
         </Suspense>
-        <div className="wash" ref={washRef} aria-hidden="true" />
+        <div className="wash home" ref={washRef} aria-hidden="true" />
         {children}
         <main
           id="main"

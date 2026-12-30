@@ -2,6 +2,13 @@
   box-sizing: border-box;
 }
 
+/* A registered colour can flow from one value to another. */
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffa16e;
+}
+
 :root {
   --black: #141412;
   --paper: #fff9e9;
@@ -12,6 +19,7 @@
   font-size: 100%;
   line-height: 1.5;
   background: #086775;
+  -webkit-tap-highlight-color: transparent;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
@@ -141,6 +149,13 @@ main:focus {
 @supports (color: hsl(from red h s l)) {
   .page {
     --accent: hsl(from var(--bg) calc(h + 190) 96 72);
+  }
+}
+
+/* The controls stay on the screen while the record changes: their colour flows, not jumps. */
+@media (prefers-reduced-motion: no-preference) {
+  .home :is(.controls, .actions) {
+    transition: --accent 320ms ease-out;
   }
 }
 
@@ -917,9 +932,12 @@ input::-moz-range-thumb {
   pointer-events: none;
 }
 
-/* The list as it was: the new colour and the new list cover it with the same circle. */
-.wash > .patch {
+/* The screen as it was: the new colour and the new record cover it with the same circle. */
+.wash > :is(.feature, .section-head, .patch) {
   position: absolute;
+  margin: 0;
+  /* Its covers must not rise above the next layers. */
+  isolation: isolate;
 }
 
 .wash-layer {
@@ -934,6 +952,19 @@ input::-moz-range-thumb {
 
 .catalog-results.is-pending img {
   opacity: 0.55;
+}
+
+/* A leaving card goes on from the dimmed cover it had while the next page was loading. */
+@media (prefers-reduced-motion: no-preference) {
+  .catalog-results [data-ghost-key] img {
+    animation: undim 150ms ease-out;
+  }
+}
+
+@keyframes undim {
+  from {
+    opacity: 0.55;
+  }
 }
 
 .pending-bar {

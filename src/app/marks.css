@@ -246,7 +246,8 @@
   }
 }
 
-.fold-ghost {
+/* A card that leaves, and the old look of a card that stays but changes its size. */
+:is(.fold-ghost, .melt-ghost) {
   display: flex;
   align-items: center;
   isolation: isolate;
@@ -254,7 +255,7 @@
   pointer-events: none;
 }
 
-.fold-ghost .thumb img {
+:is(.fold-ghost, .melt-ghost) .thumb img {
   max-height: var(--ghost-img-max, 176px);
 }
 

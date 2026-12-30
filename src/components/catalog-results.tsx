@@ -5,7 +5,10 @@ import { type ReactNode, useLayoutEffect, useRef } from "react";
 import { useCatalogPending } from "./catalog-pending";
 import { prefersReducedMotion } from "./page-motion";
 
-/** Dims the old results while the next ones load and fades the new ones in. */
+/**
+ * Dims the old results while the next ones load. The cards change places by themselves,
+ * and the words around them fade in.
+ */
 export function CatalogResults({ children }: { children: ReactNode }) {
   const pending = useCatalogPending()?.pending ?? false;
   const searchKey = useSearchParams().toString();
@@ -20,13 +23,13 @@ export function CatalogResults({ children }: { children: ReactNode }) {
     if (shownKey.current === searchKey) return;
     shownKey.current = searchKey;
     if (prefersReducedMotion()) return;
-    const element = ref.current;
-    if (element === null) return;
-    const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
-      duration: 200,
-      easing: "ease-out",
-    });
-    return () => animation.cancel();
+    const words = ref.current?.querySelectorAll(".empty, .pagination") ?? [];
+    const animations = [...words].map((element) =>
+      element.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, easing: "ease-out" }),
+    );
+    return () => {
+      for (const animation of animations) animation.cancel();
+    };
   }, [searchKey]);
 
   return (
