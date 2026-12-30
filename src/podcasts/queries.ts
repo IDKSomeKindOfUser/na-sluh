@@ -1,6 +1,8 @@
 /** What the site shows from the collected episodes. */
 
+import { and, desc, eq, sql } from "drizzle-orm";
 import type { Database } from "../db/client";
+import { entries, episodes } from "../db/schema";
 
 /** How many fresh episodes the page of a podcast lists. */
 export const LATEST_LIMIT = 5;
@@ -15,9 +17,23 @@ export interface Episode {
 
 /** Published episodes of one show, newest first, episodes without a date last. */
 export function latestEpisodes(
-  _db: Database,
-  _slug: string,
-  _limit: number = LATEST_LIMIT,
+  db: Database,
+  slug: string,
+  limit: number = LATEST_LIMIT,
 ): Promise<Episode[]> {
-  throw new Error("not implemented");
+  // A null byte cannot reach Postgres: such an address simply has no episodes.
+  if (slug.includes("\0")) return Promise.resolve([]);
+  return db
+    .select({
+      id: episodes.id,
+      title: episodes.title,
+      publishedAt: episodes.publishedAt,
+      durationSeconds: episodes.durationSeconds,
+      url: episodes.url,
+    })
+    .from(episodes)
+    .innerJoin(entries, eq(episodes.entryId, entries.id))
+    .where(and(eq(entries.slug, slug), eq(episodes.status, "published")))
+    .orderBy(sql`${episodes.publishedAt} desc nulls last`, desc(episodes.id))
+    .limit(limit);
 }
