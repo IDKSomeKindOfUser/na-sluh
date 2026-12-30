@@ -149,9 +149,9 @@ test("Сбор сохраняет имя перед фамилией, связы
       { title: "Письмо", author: "Лев Николаевич Толстой", slug: "pismo-tolstoy-lev-nikolaevich" },
     ]);
     expect(await db.select().from(links).orderBy(links.id)).toMatchObject([
-      { entryId: books[0].id, url: first, position: 0 },
-      { entryId: books[0].id, url: second, position: 1 },
-      { entryId: books[1].id, url: other, position: 0 },
+      { entryId: books[0]?.id, url: first, position: 0 },
+      { entryId: books[0]?.id, url: second, position: 1 },
+      { entryId: books[1]?.id, url: other, position: 0 },
     ]);
   } finally {
     await closeDatabase(db);
