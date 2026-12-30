@@ -208,6 +208,16 @@ export function similarEntries(
     .map(({ entry }) => entry);
 }
 
+/** Published records with a visible link, for the sitemap. */
+export async function sitemapEntries(db: Database): Promise<string[]> {
+  const rows = await db
+    .select({ slug: entries.slug })
+    .from(entries)
+    .where(and(eq(entries.status, "published"), visibleLinkExists(db)))
+    .orderBy(asc(entries.id));
+  return rows.map((row) => row.slug);
+}
+
 /** Old record titles to new addresses, for moving the marks of the old site. */
 export async function legacySlugs(db: Database): Promise<Record<string, string>> {
   const rows = await db

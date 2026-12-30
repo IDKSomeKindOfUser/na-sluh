@@ -14,6 +14,7 @@ import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { ACTIVITIES } from "@/home/recommend";
+import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
 
 const getEntry = cache(async (slug: string) => {
   await connection();
@@ -23,8 +24,46 @@ const getEntry = cache(async (slug: string) => {
 export async function generateMetadata({ params }: PageProps<"/item/[slug]">): Promise<Metadata> {
   const { slug } = await params;
   const entry = await getEntry(slug);
-  if (entry === null) return { title: "Такой записи нет — На слух" };
-  return { title: `${entry.title} — На слух` };
+  if (entry === null) {
+    return {
+      title: `Такой записи нет — ${SITE_NAME}`,
+      robots: { index: false, follow: true },
+    };
+  }
+  const title = `${entry.title} — ${SITE_NAME}`;
+  const note = entry.note?.trim();
+  const base = `${entry.author} · ${KIND_LABELS[entry.kind]} · ${entry.topic}`;
+  const description = note ? `${base}. ${note}` : base;
+  const canonical = `/item/${entry.slug}`;
+  const image =
+    entry.cover === null
+      ? DEFAULT_OG_IMAGE
+      : {
+          url: absoluteUrl(entry.cover.src),
+          width: entry.cover.width,
+          height: entry.cover.height,
+          alt: entry.title,
+        };
+  return {
+    title,
+    description,
+    alternates: { canonical },
+    openGraph: {
+      type: "website",
+      locale: "ru_RU",
+      siteName: SITE_NAME,
+      title,
+      description,
+      url: canonical,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
+  };
 }
 
 export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {

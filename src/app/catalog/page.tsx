@@ -11,10 +11,41 @@ import { RecordPatch } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
+import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
 
-export const metadata: Metadata = {
-  title: "Каталог — На слух",
-};
+const CATALOG_TITLE = `Каталог — ${SITE_NAME}`;
+const CATALOG_DESCRIPTION =
+  "Каталог аудиокниг, подкастов и YouTube-каналов: выберите, что послушать, пока заняты руки.";
+
+export async function generateMetadata({ searchParams }: PageProps<"/catalog">): Promise<Metadata> {
+  const params = await searchParams;
+  const filtered = ["q", "topic", "kind", "sitting"].some((key) => params[key] !== undefined);
+  const rawPage = typeof params.page === "string" ? params.page : undefined;
+  const page = rawPage !== undefined && /^[1-9][0-9]{0,3}$/.test(rawPage) ? rawPage : null;
+  const canonical = filtered || page === null ? "/catalog" : `/catalog?page=${page}`;
+
+  return {
+    title: CATALOG_TITLE,
+    description: CATALOG_DESCRIPTION,
+    alternates: { canonical },
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+    openGraph: {
+      type: "website",
+      locale: "ru_RU",
+      siteName: SITE_NAME,
+      title: CATALOG_TITLE,
+      description: CATALOG_DESCRIPTION,
+      url: canonical,
+      images: [DEFAULT_OG_IMAGE],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: CATALOG_TITLE,
+      description: CATALOG_DESCRIPTION,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  };
+}
 
 export default async function CatalogPage({ searchParams }: PageProps<"/catalog">) {
   // The results are read on every request, never at build time.
