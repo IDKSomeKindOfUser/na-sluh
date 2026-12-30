@@ -758,6 +758,13 @@ input::-moz-range-thumb {
   }
 }
 
+/* The system palette takes the paper away, so the field needs an edge. */
+@media (forced-colors: active) {
+  .field :is(input, select) {
+    border: 1px solid;
+  }
+}
+
 .field input:placeholder-shown + svg {
   display: block;
 }
