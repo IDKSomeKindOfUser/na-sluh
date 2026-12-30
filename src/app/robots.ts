@@ -6,7 +6,8 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/saved", "/api/"],
+      // /saved stays open so the robot can read the noindex tag on the page.
+      disallow: "/api/",
     },
     sitemap: `${siteUrl()}/sitemap.xml`,
   };

@@ -24,7 +24,7 @@ test("robots allows pages, closes private ones and links the sitemap", async ({ 
   const text = await response.text();
   expect(text).toContain("User-Agent: *");
   expect(text).toContain("Allow: /");
-  expect(text).toContain("Disallow: /saved");
+  expect(text).not.toContain("Disallow: /saved");
   expect(text).toContain("Disallow: /api/");
   expect(text).toContain(`Sitemap: ${SITE}/sitemap.xml`);
 });

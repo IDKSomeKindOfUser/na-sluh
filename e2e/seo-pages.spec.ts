@@ -16,3 +16,8 @@ test("the first page has the plain catalogue address", async ({ page }) => {
   await page.goto("/catalog?page=1");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE}/catalog`);
 });
+
+test("the private page asks not to be indexed", async ({ page }) => {
+  await page.goto("/saved");
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+});
