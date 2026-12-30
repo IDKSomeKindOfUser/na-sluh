@@ -223,6 +223,17 @@ export function HomePicker({
     }
   }, [bg, ink, pick?.id]);
 
+  // The list below can change while the record stays. A wash fade declared above wins over this one.
+  const listed = other.map((entry) => entry.slug).join();
+  const shownListRef = useRef(listed);
+  useLayoutEffect(() => {
+    if (shownListRef.current === listed) return;
+    shownListRef.current = listed;
+    const patch = document.querySelector("main.home .more .patch");
+    if (patch === null || prefersReducedMotion()) return;
+    patch.animate([{ opacity: 0.35 }, { opacity: 1 }], { duration: QUICK_MS, easing: "ease-out" });
+  }, [listed]);
+
   // The buttons under the title slide to their new place when its height changes.
   const actionsFromRef = useRef<number | null>(null);
   useLayoutEffect(() => {
