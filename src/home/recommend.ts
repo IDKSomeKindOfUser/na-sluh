@@ -30,7 +30,7 @@ export function wantedSitting(time: number, pieces: boolean): Sitting {
   return "hour";
 }
 
-function byRecommended(a: HomeEntry, b: HomeEntry): number {
+export function byRecommended(a: HomeEntry, b: HomeEntry): number {
   const aHasCover = a.cover !== null;
   const bHasCover = b.cover !== null;
   if (aHasCover !== bHasCover) return aHasCover ? -1 : 1;

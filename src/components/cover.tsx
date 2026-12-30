@@ -4,7 +4,7 @@ import type { HomeEntry } from "@/home/types";
 const RAYS = Array.from({ length: 17 }, (_, index) => index * 10);
 const RINGS = [219, 242, 269, 299];
 
-export function MissingCover() {
+function MissingCover() {
   return (
     <svg className="missing" viewBox="0 0 200 200" role="img" aria-label="Без обложки">
       <path d="M0 94h200M0 99h200" opacity="0.3" />
@@ -23,16 +23,28 @@ export function MissingCover() {
   );
 }
 
-export function Cover({ entry }: { entry: Pick<HomeEntry, "cover"> }) {
+export function Cover({
+  entry,
+  loading,
+}: {
+  entry: Pick<HomeEntry, "cover">;
+  loading?: "lazy" | "eager";
+}) {
   if (entry.cover === null) return <MissingCover />;
   const { src, width, height } = entry.cover;
   return (
     // biome-ignore lint/performance/noImgElement: covers are static WebP files sized in the database
-    <img src={src} width={width} height={height} alt="" />
+    <img src={src} width={width} height={height} alt="" loading={loading} />
   );
 }
 
-export function Art({ entry }: { entry: HomeEntry }) {
+export function Art({
+  entry,
+  linked = true,
+}: {
+  entry: Pick<HomeEntry, "slug" | "title" | "cover">;
+  linked?: boolean;
+}) {
   const cover = entry.cover;
   const shape =
     cover === null
@@ -43,13 +55,8 @@ export function Art({ entry }: { entry: HomeEntry }) {
           ? "portrait"
           : "";
   const className = shape === "" ? "art" : `art ${shape}`;
-  return (
-    <Link
-      className={className}
-      href={`/item/${entry.slug}`}
-      aria-label={`Подробнее о «${entry.title}»`}
-      tabIndex={-1}
-    >
+  const content = (
+    <>
       <svg className="rings" aria-hidden="true" viewBox="0 0 600 600">
         {RINGS.map((radius) => (
           <circle key={radius} cx="300" cy="300" r={radius} />
@@ -59,6 +66,17 @@ export function Art({ entry }: { entry: HomeEntry }) {
       <span className="sleeve">
         <Cover entry={entry} />
       </span>
+    </>
+  );
+  if (!linked) return <div className={className}>{content}</div>;
+  return (
+    <Link
+      className={className}
+      href={`/item/${entry.slug}`}
+      aria-label={`Подробнее о «${entry.title}»`}
+      tabIndex={-1}
+    >
+      {content}
     </Link>
   );
 }

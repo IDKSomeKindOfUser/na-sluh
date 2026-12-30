@@ -1,3 +1,4 @@
+import { kindEnum, sittingEnum } from "@/db/schema";
 import type { Kind, Sitting } from "@/home/types";
 
 export const PAGE_SIZE = 24;
@@ -22,16 +23,64 @@ export interface CatalogFilters {
   page: number;
 }
 
+const TOPIC_PATTERN = /^[a-z0-9-]{1,50}$/;
+const PAGE_PATTERN = /^[1-9][0-9]{0,3}$/;
+const TERM_LIMIT = 8;
+
+function singleValue(value: string | string[] | undefined): string | undefined {
+  return typeof value === "string" ? value : undefined;
+}
+
+function parseQuery(value: string | undefined): string {
+  if (value === undefined) return "";
+  return value.replace(/\s+/g, " ").trim().slice(0, QUERY_LIMIT).trim();
+}
+
+function parseTopic(value: string | undefined): string | null {
+  if (value === undefined || !TOPIC_PATTERN.test(value)) return null;
+  return value;
+}
+
+function parseKind(value: string | undefined): Kind | null {
+  if (value === undefined) return null;
+  return kindEnum.enumValues.find((kind) => kind === value) ?? null;
+}
+
+function parseSitting(value: string | undefined): Sitting | null {
+  if (value === undefined) return null;
+  return sittingEnum.enumValues.find((sitting) => sitting === value) ?? null;
+}
+
+function parsePage(value: string | undefined): number {
+  if (value === undefined || !PAGE_PATTERN.test(value)) return 1;
+  return Number(value);
+}
+
 export function parseFilters(
-  _params: Record<string, string | string[] | undefined>,
+  params: Record<string, string | string[] | undefined>,
 ): CatalogFilters {
-  throw new Error("not implemented");
+  return {
+    query: parseQuery(singleValue(params.q)),
+    topic: parseTopic(singleValue(params.topic)),
+    kind: parseKind(singleValue(params.kind)),
+    sitting: parseSitting(singleValue(params.sitting)),
+    page: parsePage(singleValue(params.page)),
+  };
 }
 
-export function catalogHref(_filters: CatalogFilters): string {
-  throw new Error("not implemented");
+export function catalogHref(filters: CatalogFilters): string {
+  const params = new URLSearchParams();
+  if (filters.query !== "") params.set("q", filters.query);
+  if (filters.topic !== null) params.set("topic", filters.topic);
+  if (filters.kind !== null) params.set("kind", filters.kind);
+  if (filters.sitting !== null) params.set("sitting", filters.sitting);
+  if (filters.page !== 1) params.set("page", String(filters.page));
+  const query = params.toString();
+  return query === "" ? "/catalog" : `/catalog?${query}`;
 }
 
-export function searchTerms(_query: string): string[] {
-  throw new Error("not implemented");
+export function searchTerms(query: string): string[] {
+  const normalized = query.toLowerCase().replace(/ё/g, "е");
+  const words = normalized.match(/[\p{L}\p{N}%_\\]+/gu) ?? [];
+  return words.slice(0, TERM_LIMIT);
 }

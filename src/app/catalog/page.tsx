@@ -1,11 +1,80 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
+import type { CSSProperties } from "react";
+import { catalogHref, parseFilters } from "@/catalog/filters";
+import { catalogTopics, searchCatalog } from "@/catalog/queries";
+import { CatalogControls } from "@/components/catalog-filters";
+import { ArrowIcon, BackIcon } from "@/components/icons";
+import { PageColor } from "@/components/page-color";
+import { RecordPatch } from "@/components/record-blocks";
+import { SiteHeader } from "@/components/site-header";
+import { sharedDatabase } from "@/db/client";
+import { DEFAULT_COLOR, inkFor } from "@/home/format";
 
-export default function Catalog() {
+export const metadata: Metadata = {
+  title: "Каталог — На слух",
+};
+
+export default async function CatalogPage({ searchParams }: PageProps<"/catalog">) {
+  // The results are read on every request, never at build time.
+  await connection();
+  const params = await searchParams;
+  const requested = parseFilters(params);
+  const db = await sharedDatabase();
+  const topics = await catalogTopics(db, requested.topic);
+  // A topic that does not exist is ignored, so the list never disagrees with the dropdown.
+  const known = topics.some((topic) => topic.id === requested.topic);
+  const filters = known ? requested : { ...requested, topic: null };
+  const result = await searchCatalog(db, filters);
+
+  const bg = DEFAULT_COLOR;
+  const ink = inkFor(bg);
+  const previous = result.page > 1 ? catalogHref({ ...filters, page: result.page - 1 }) : null;
+  const next =
+    result.page < result.pages ? catalogHref({ ...filters, page: result.page + 1 }) : null;
+
   return (
-    <main className="stub">
-      <h1>Каталог</h1>
-      <p>Страница ещё собирается.</p>
-      <Link href="/">На главную</Link>
-    </main>
+    <div
+      className="page"
+      style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
+    >
+      <PageColor color={bg} />
+      <SiteHeader current="catalog" />
+      <main className="browse">
+        <div className="wrap">
+          <h1>Каталог</h1>
+          <CatalogControls filters={filters} topics={topics} total={result.total} />
+        </div>
+        <h2 className="sr">Результаты</h2>
+        {result.entries.length > 0 ? (
+          <RecordPatch entries={result.entries} />
+        ) : (
+          <div className="empty wrap">
+            <h2>Ничего не найдено</h2>
+            <p>Измените запрос или сбросьте фильтры.</p>
+          </div>
+        )}
+        {result.pages > 1 ? (
+          <nav className="pagination wrap" aria-label="Страницы">
+            {previous !== null ? (
+              <Link className="link" href={previous}>
+                <BackIcon />
+                Назад
+              </Link>
+            ) : null}
+            <span>
+              Страница {result.page} из {result.pages}
+            </span>
+            {next !== null ? (
+              <Link className="link" href={next}>
+                Дальше
+                <ArrowIcon />
+              </Link>
+            ) : null}
+          </nav>
+        ) : null}
+      </main>
+    </div>
   );
 }

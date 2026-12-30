@@ -1,11 +1,135 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { type CSSProperties, cache } from "react";
+import { homeEntries } from "@/catalog/home-entries";
+import { entryBySlug, similarEntries } from "@/catalog/queries";
+import { Art } from "@/components/cover";
+import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
+import { PageColor } from "@/components/page-color";
+import { RecordBlocks } from "@/components/record-blocks";
+import { SiteHeader } from "@/components/site-header";
+import { sharedDatabase } from "@/db/client";
+import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
+import { ACTIVITIES } from "@/home/recommend";
 
-export default function Item() {
+const getEntry = cache(async (slug: string) => {
+  await connection();
+  return entryBySlug(await sharedDatabase(), slug);
+});
+
+export async function generateMetadata({ params }: PageProps<"/item/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const entry = await getEntry(slug);
+  if (entry === null) return { title: "Такой записи нет — На слух" };
+  return { title: `${entry.title} — На слух` };
+}
+
+export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
+  const { slug } = await params;
+  const entry = await getEntry(slug);
+  if (entry === null) notFound();
+
+  const main = entry.links[0];
+  if (main === undefined) notFound();
+
+  const all = await homeEntries(await sharedDatabase());
+  const similar = similarEntries(entry, all);
+
+  const bg = entry.color ?? DEFAULT_COLOR;
+  const ink = inkFor(bg);
+  const size = titleSize(entry.title);
+  const kindLabel = KIND_LABELS[entry.kind];
+  const showAuthor = entry.author.toLowerCase() !== kindLabel.toLowerCase();
+  const activities = entry.activities.flatMap((id) => {
+    const name = ACTIVITIES.find((item) => item.id === id)?.name;
+    return name === undefined ? [] : [name];
+  });
+  const actionWord = main.isSearch ? "Искать" : "Где слушать";
+  const mainParts = [main.source];
+  const mainNarrator = main.narrator?.trim();
+  if (mainNarrator) mainParts.push(`читает ${mainNarrator}`);
+  if (main.paid) mainParts.push("платно");
+  const others = entry.links.slice(1);
+
   return (
-    <main className="stub">
-      <h1>Страница записи</h1>
-      <p>Она ещё собирается.</p>
-      <Link href="/">На главную</Link>
-    </main>
+    <div
+      className="page"
+      style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
+    >
+      <PageColor color={bg} />
+      <SiteHeader />
+      <main className="detail">
+        <div className="wrap">
+          <Link href="/catalog" className="back">
+            <BackIcon />
+            Каталог
+          </Link>
+          <article className="feature">
+            <Art entry={entry} linked={false} />
+            <div className={size === "" ? "copy" : `copy ${size}`}>
+              <div className="meta">
+                <SoundIcon />
+                <span>{kindLabel}</span>
+                <span>{entry.topic}</span>
+                {main.durationMinutes !== null ? (
+                  <span>{formatDuration(main.durationMinutes)}</span>
+                ) : null}
+                {entry.ownerPick ? <span>Выбор автора</span> : null}
+              </div>
+              <h1>{entry.title}</h1>
+              {showAuthor ? <p className="author">{entry.author}</p> : null}
+              {entry.note !== null && entry.note !== "" ? (
+                <p className="note">{entry.note}</p>
+              ) : null}
+              <p className="suited">
+                Когда слушать
+                <br />
+                <strong>{activities.join(" · ")}</strong>
+              </p>
+              <div className="actions">
+                <a
+                  className="action"
+                  href={main.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${actionWord} · ${main.source} (в новой вкладке)`}
+                >
+                  {actionWord}
+                  <OutIcon />
+                </a>
+              </div>
+              <p className="platform">{mainParts.join(" · ")}</p>
+            </div>
+          </article>
+          {others.length > 0 ? (
+            <section className="also" aria-labelledby="also-heading">
+              <h2 id="also-heading">Где ещё</h2>
+              <ul>
+                {others.map((link) => {
+                  const parts = [link.source];
+                  const narrator = link.narrator?.trim();
+                  if (narrator) parts.push(`читает ${narrator}`);
+                  if (link.durationMinutes !== null) {
+                    parts.push(formatDuration(link.durationMinutes));
+                  }
+                  if (link.paid) parts.push("платно");
+                  return (
+                    <li key={link.url}>
+                      <a href={link.url} target="_blank" rel="noopener noreferrer">
+                        <span>{parts.join(" · ")}</span>
+                        <OutIcon />
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ) : null}
+        </div>
+        {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
+      </main>
+    </div>
   );
 }

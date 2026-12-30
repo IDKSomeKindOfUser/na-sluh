@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Onest } from "next/font/google";
+import { FocusMain } from "@/components/focus-main";
 import "./globals.css";
 
 const onest = Onest({
@@ -17,7 +18,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="ru" className={onest.variable}>
-      <body>{children}</body>
+      <body>
+        <FocusMain />
+        {children}
+      </body>
     </html>
   );
 }

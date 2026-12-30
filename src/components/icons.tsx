@@ -38,6 +38,31 @@ export function CatalogueIcon() {
   );
 }
 
+export function BackIcon() {
+  return (
+    <svg aria-hidden="true" className="i-back" viewBox="0 0 24 24">
+      <path d="M20 12H4m7-7-7 7 7 7" />
+    </svg>
+  );
+}
+
+export function DownIcon() {
+  return (
+    <svg aria-hidden="true" className="i-down" viewBox="0 0 24 24">
+      <path d="m6 9 6 6 6-6" />
+    </svg>
+  );
+}
+
+export function SearchIcon() {
+  return (
+    <svg aria-hidden="true" className="i-search" viewBox="0 0 24 24">
+      <circle cx="10.5" cy="10.5" r="7" />
+      <path d="m16 16 5 5" />
+    </svg>
+  );
+}
+
 export function ArrowIcon() {
   return (
     <svg aria-hidden="true" className="i-arrow" viewBox="0 0 24 24">
