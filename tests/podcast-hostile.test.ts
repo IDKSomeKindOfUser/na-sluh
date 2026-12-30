@@ -42,6 +42,10 @@ test("DOCTYPE перед корнем отклоняется и после ко�
   expect(() => parseFeed(rss(one, before))).toThrow(FeedError);
 });
 
+test("комментарий, начатый с <!-->, не прячет DOCTYPE", () => {
+  expect(() => parseFeed(rss(one, "<!--> text --><!DOCTYPE rss>"))).toThrow(FeedError);
+});
+
 test("дважды записанный выпуск без аудиофайла остаётся одним", () => {
   const twice = item({ guid: "7", link: "https://example.org/7" });
   const feed = parseFeed(rss(twice + twice));

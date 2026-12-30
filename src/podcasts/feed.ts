@@ -88,11 +88,12 @@ function hasDoctype(source: string): boolean {
   for (;;) {
     const start = source.indexOf("<", index);
     if (start === -1 || source.slice(index, start).trim() !== "") return false;
-    const close = source.startsWith("<?", start) ? "?>" : "-->";
-    if (close === "-->" && !source.startsWith("<!--", start)) {
+    const [open, close] = source.startsWith("<?", start) ? ["<?", "?>"] : ["<!--", "-->"];
+    if (!source.startsWith(open, start)) {
       return source.slice(start, start + 9).toUpperCase() === "<!DOCTYPE";
     }
-    const end = source.indexOf(close, start + 2);
+    // The end is searched after the whole opening mark: "<!-->" does not close a comment.
+    const end = source.indexOf(close, start + open.length);
     if (end === -1) return false;
     index = end + close.length;
   }
