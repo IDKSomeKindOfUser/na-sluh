@@ -225,6 +225,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
   function update(change: (shelf: Shelf) => Shelf): void {
     let base = state.shelf;
     let canWrite = !writeBlocked;
+    const wasSaved = state.saved;
 
     if (state.saved && !writeBlocked) {
       const read = readKey(SHELF_KEY);
@@ -251,7 +252,8 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
     }
 
     const nextShelf = change(base);
-    const saved = canWrite ? writeShelf(nextShelf) : false;
+    const unchanged = wasSaved && canWrite && nextShelf === base;
+    const saved = unchanged ? true : canWrite ? writeShelf(nextShelf) : false;
     state = { shelf: nextShelf, saved };
     notify();
   }

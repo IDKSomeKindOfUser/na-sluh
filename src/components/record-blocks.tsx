@@ -8,10 +8,6 @@ import { ArrowIcon } from "./icons";
 function RecordCard({ entry }: { entry: HomeEntry }) {
   const bg = entry.color ?? DEFAULT_COLOR;
   const duration = entry.link.durationMinutes;
-  const meta =
-    duration === null
-      ? KIND_LABELS[entry.kind]
-      : `${KIND_LABELS[entry.kind]} · ${formatDuration(duration)}`;
   return (
     <Link
       className="block"
@@ -23,7 +19,15 @@ function RecordCard({ entry }: { entry: HomeEntry }) {
       </div>
       <div>
         <h3>{entry.title}</h3>
-        <p>{meta}</p>
+        <p>
+          {KIND_LABELS[entry.kind]}
+          {duration !== null ? (
+            <>
+              {" · "}
+              <span className="nowrap">{formatDuration(duration)}</span>
+            </>
+          ) : null}
+        </p>
       </div>
     </Link>
   );

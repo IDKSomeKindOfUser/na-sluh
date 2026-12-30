@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import type { CSSProperties } from "react";
+import { isFilteredCatalog } from "@/catalog/canonical";
 import { catalogHref, parseFilters } from "@/catalog/filters";
 import { catalogTopics, searchCatalog } from "@/catalog/queries";
 import { CatalogControls } from "@/components/catalog-filters";
@@ -19,8 +20,8 @@ const CATALOG_DESCRIPTION =
 
 export async function generateMetadata({ searchParams }: PageProps<"/catalog">): Promise<Metadata> {
   const params = await searchParams;
-  const filtered = ["q", "topic", "kind", "sitting"].some((key) => params[key] !== undefined);
   const requested = parseFilters(params);
+  const filtered = isFilteredCatalog(requested);
   // A number past the end shows the last page, so the canonical address names what is shown.
   const page =
     !filtered && requested.page > 1

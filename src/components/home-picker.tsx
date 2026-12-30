@@ -165,7 +165,9 @@ export function HomePicker({ entries, children }: { entries: HomeEntry[]; childr
               <span>{KIND_LABELS[pick.kind]}</span>
               <span>{pick.topic}</span>
               {pick.link.durationMinutes !== null ? (
-                <span>{formatDuration(pick.link.durationMinutes)}</span>
+                <span>
+                  <span className="nowrap">{formatDuration(pick.link.durationMinutes)}</span>
+                </span>
               ) : null}
             </div>
             <h1>

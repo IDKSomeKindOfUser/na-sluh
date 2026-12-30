@@ -265,14 +265,24 @@ function hasSameTitle(state: CatalogueState, page: BookPage, pageKey: string): b
   return books.some((book) => workKey(book.title, book.authors) !== pageKey);
 }
 
-function chooseSlug(title: string, author: string, used: Set<string>): string {
-  const simple = slugify(title);
-  if (!used.has(simple)) return simple;
-  const withAuthor = slugify(`${title} ${author}`);
-  if (!used.has(withAuthor)) return withAuthor;
+const MAX_SLUG_LENGTH = 180;
+const RESERVED_SLUGS = new Set(["constructor", "prototype", "tostring"]);
+
+function fitSlug(slug: string, suffix = ""): string {
+  const base = slug.slice(0, Math.max(0, MAX_SLUG_LENGTH - suffix.length)).replace(/-+$/, "");
+  return `${base}${suffix}`;
+}
+
+export function chooseSlug(title: string, author: string, used: Set<string>): string {
+  const taken = (slug: string) => used.has(slug) || RESERVED_SLUGS.has(slug);
+  const simple = fitSlug(slugify(title));
+  if (!taken(simple)) return simple;
+  const withAuthorBase = slugify(`${title} ${author}`);
+  const withAuthor = fitSlug(withAuthorBase);
+  if (!taken(withAuthor)) return withAuthor;
   let suffix = 2;
-  while (used.has(`${withAuthor}-${suffix}`)) suffix++;
-  return `${withAuthor}-${suffix}`;
+  while (taken(fitSlug(withAuthorBase, `-${suffix}`))) suffix++;
+  return fitSlug(withAuthorBase, `-${suffix}`);
 }
 
 function linkValues(entryId: number, page: BookPage, position: number) {

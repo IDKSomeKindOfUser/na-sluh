@@ -30,6 +30,11 @@ export default async function SavedPage() {
         <div className="wrap">
           <h1>Отложенное</h1>
         </div>
+        <noscript>
+          <div className="empty wrap">
+            <p>Отметки хранятся в браузере. Чтобы увидеть их, включите JavaScript.</p>
+          </div>
+        </noscript>
         <SavedView entries={entries} />
       </main>
     </div>

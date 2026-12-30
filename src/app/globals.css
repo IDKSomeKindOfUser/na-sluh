@@ -255,6 +255,10 @@ h1 a {
   white-space: nowrap;
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
 .long h1 {
   font-size: clamp(2.6rem, 4.7vw, 4.55rem);
 }
@@ -527,6 +531,13 @@ a.art:hover .record {
   background: var(--accent);
   transform: translateY(5px);
   box-shadow:
+    0 2px var(--black),
+    inset 0 3px #0002;
+}
+
+.key:is(:active, [aria-pressed="true"]):focus-visible {
+  box-shadow:
+    0 0 0 9px var(--black),
     0 2px var(--black),
     inset 0 3px #0002;
 }
@@ -1269,6 +1280,10 @@ input::-moz-range-thumb {
     display: none;
   }
 
+  nav a[aria-current] .i-bookmark {
+    fill: currentColor;
+  }
+
   .controls {
     order: -1;
     display: block;
@@ -1404,10 +1419,19 @@ input::-moz-range-thumb {
   .meta {
     font-size: 0.875rem;
     gap: 0.45em;
+    row-gap: 4px;
   }
 
   .meta span + span::before {
     margin-right: 0.45em;
+  }
+
+  .meta span.owner {
+    flex-basis: 100%;
+  }
+
+  .meta span.owner::before {
+    content: none;
   }
 
   h1 {
@@ -1495,6 +1519,22 @@ input::-moz-range-thumb {
     max-height: 165px;
   }
 
+  .patch .block:nth-child(3n) .thumb,
+  .patch .block:nth-child(3n + 2):not(:last-child) .thumb {
+    height: clamp(120px, 40vw, 165px);
+  }
+
+  .patch .block:nth-child(3n) img,
+  .patch .block:nth-child(3n + 2):not(:last-child) img {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .patch .block:nth-child(3n) .missing,
+  .patch .block:nth-child(3n + 2):not(:last-child) .missing {
+    height: 100%;
+  }
+
   .patch .block:nth-child(n) h3 {
     font-size: clamp(1rem, 4.25vw, 1.35rem);
   }
@@ -1538,9 +1578,15 @@ input::-moz-range-thumb {
   }
 
   .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
     margin-top: 26px;
     font-size: 0.875rem;
+  }
+
+  .filters label:first-child,
+  .filters label:last-child:nth-child(even) {
+    grid-column: 1 / -1;
   }
 
   .field {
@@ -1592,6 +1638,10 @@ input::-moz-range-thumb {
 }
 
 @media (max-width: 370px) {
+  .filters label {
+    grid-column: 1 / -1;
+  }
+
   .keys {
     gap: 3px;
   }

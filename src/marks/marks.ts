@@ -107,14 +107,15 @@ function mergeLinks(current: OwnLink[], incoming: unknown[]): OwnLink[] {
   }
 
   for (const link of cleanLinks(incoming)) {
+    const title = link.title.slice(0, MAX_TITLE_LENGTH);
     const index = indexByUrl.get(link.url);
     if (index === undefined) {
       indexByUrl.set(link.url, result.length);
-      result.push(link);
+      result.push({ url: link.url, title });
     } else {
       const existing = result[index];
       if (existing !== undefined) {
-        result[index] = { url: existing.url, title: link.title };
+        result[index] = { url: existing.url, title };
       }
     }
   }
@@ -310,4 +311,15 @@ export function fitsFile(shelf: Shelf): boolean {
     linkBytes <= MAX_FILE_BYTES - MARKS_RESERVE_BYTES &&
     fileBytes(shelf) - linkBytes <= MARKS_RESERVE_BYTES / 2
   );
+}
+
+/** A file the site itself exported always comes back in. */
+export function canRestore(shelf: Shelf): boolean {
+  return fileBytes(shelf) <= MAX_FILE_BYTES;
+}
+
+/** A new link keeps the reserve for marks free, and the shelf still fits into a file. */
+export function canAddLink(shelf: Shelf): boolean {
+  const linkBytes = fileBytes({ ...emptyShelf(), links: shelf.links });
+  return linkBytes <= MAX_FILE_BYTES - MARKS_RESERVE_BYTES && canRestore(shelf);
 }

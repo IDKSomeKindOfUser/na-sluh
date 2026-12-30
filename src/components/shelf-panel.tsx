@@ -3,9 +3,10 @@
 import { type ChangeEvent, type FormEvent, useRef, useState } from "react";
 import {
   addLink,
+  canAddLink,
+  canRestore,
   emptyShelf,
   exportShelf,
-  fitsFile,
   importShelf,
   MAX_FILE_BYTES,
   removeLink,
@@ -25,7 +26,7 @@ function applyImport(text: string): boolean {
   updateShelf((shelf) => {
     const result = importShelf(shelf, text);
     if (!result.ok) return shelf;
-    if (!fitsFile(result.shelf)) return shelf;
+    if (!canRestore(result.shelf)) return shelf;
     applied = true;
     return result.shelf;
   });
@@ -52,7 +53,7 @@ export function ShelfPanel() {
         outcome = result.reason;
         return shelf;
       }
-      if (!fitsFile(result.shelf)) {
+      if (!canAddLink(result.shelf)) {
         outcome = "full";
         return shelf;
       }

@@ -115,9 +115,11 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                 <span>{kindLabel}</span>
                 <span>{entry.topic}</span>
                 {main.durationMinutes !== null ? (
-                  <span>{formatDuration(main.durationMinutes)}</span>
+                  <span>
+                    <span className="nowrap">{formatDuration(main.durationMinutes)}</span>
+                  </span>
                 ) : null}
-                {entry.ownerPick ? <span>Выбор автора</span> : null}
+                {entry.ownerPick ? <span className="owner">Выбор автора</span> : null}
               </div>
               <h1>{entry.title}</h1>
               {showAuthor ? <p className="author">{entry.author}</p> : null}
@@ -155,14 +157,19 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                   const parts = [link.source];
                   const narrator = link.narrator?.trim();
                   if (narrator) parts.push(`читает ${narrator}`);
-                  if (link.durationMinutes !== null) {
-                    parts.push(formatDuration(link.durationMinutes));
-                  }
-                  if (link.paid) parts.push("платно");
                   return (
                     <li key={link.url}>
                       <a href={link.url} target="_blank" rel="noopener noreferrer">
-                        <span>{parts.join(" · ")}</span>
+                        <span>
+                          {parts.join(" · ")}
+                          {link.durationMinutes !== null ? (
+                            <>
+                              {" · "}
+                              <span className="nowrap">{formatDuration(link.durationMinutes)}</span>
+                            </>
+                          ) : null}
+                          {link.paid ? " · платно" : ""}
+                        </span>
                         <OutIcon />
                       </a>
                     </li>
