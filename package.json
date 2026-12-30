@@ -14,7 +14,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "tsx scripts/migrate.ts"
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:import": "tsx scripts/import-legacy.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
@@ -30,6 +31,7 @@
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "drizzle-kit": "0.31.11",
+    "sharp": "0.35.6",
     "tsx": "4.23.15",
     "typescript": "5.9.3",
     "vite": "8.4.2",

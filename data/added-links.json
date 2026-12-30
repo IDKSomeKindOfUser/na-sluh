@@ -1,0 +1,24 @@
+{
+  "sources": [
+    { "id": "audible", "name": "Audible", "host": "www.audible.com" },
+    { "id": "spotify", "name": "Spotify", "host": "open.spotify.com" }
+  ],
+  "links": [
+    {
+      "entry": "Корпорация гениев",
+      "sourceId": "audible",
+      "url": "https://www.audible.com/pd/Creativity-Inc-Audiobook/B0HJF3X5JW",
+      "narrator": "Борис Медведев, Роман Комаристый",
+      "durationMinutes": 676,
+      "access": "paid",
+      "basis": "official_platform"
+    },
+    {
+      "entry": "Стража! Стража!",
+      "sourceId": "spotify",
+      "url": "https://open.spotify.com/album/0XyGn7dF5kEsf3XwQ3S8qU",
+      "access": "free",
+      "basis": "official_platform"
+    }
+  ]
+}

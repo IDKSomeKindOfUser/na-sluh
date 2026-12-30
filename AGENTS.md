@@ -14,7 +14,7 @@
 
 - `src/app/`: страницы. `src/db/`: подключение к базе и схема. `tests/`: проверки.
 - Перед коммитом: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
-- Без `DATABASE_URL` база локальная, PGlite в `.data/`. `npm run db:migrate` создаёт таблицы.
+- Без `DATABASE_URL` база локальная, PGlite в `.data/`. `npm run db:migrate` создаёт таблицы, `npm run db:import` ещё и переносит в них старые записи из `data/`.
 - `package.json` без `"type": "module"`: скрипты в `tools/` написаны на `require`.
 
 ## Где что записано
