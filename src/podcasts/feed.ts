@@ -29,8 +29,8 @@ export class FeedError extends Error {
 
 const MAX_TITLE_LENGTH = 300;
 const DAY_MS = 86_400_000;
-/** Only a declaration before the root element counts: descriptions may quote HTML pages. */
-const DOCTYPE_BEFORE_ROOT = /^\s*(?:<\?[\s\S]*?\?>\s*|<!--[\s\S]*?-->\s*)*<!DOCTYPE/i;
+/** A week. Anything longer is a broken tag and would overflow the database column. */
+const MAX_DURATION_SECONDS = 7 * 24 * 3600;
 
 type XmlNode = Record<string, unknown>;
 
@@ -79,15 +79,37 @@ function attribute(node: unknown, name: string): string {
   return "";
 }
 
+/**
+ * A DOCTYPE counts only before the root element: descriptions may quote HTML pages.
+ * Scanned by hand: a regular expression over repeated comments backtracks exponentially.
+ */
+function hasDoctype(source: string): boolean {
+  let index = 0;
+  for (;;) {
+    const start = source.indexOf("<", index);
+    if (start === -1 || source.slice(index, start).trim() !== "") return false;
+    const close = source.startsWith("<?", start) ? "?>" : "-->";
+    if (close === "-->" && !source.startsWith("<!--", start)) {
+      return source.slice(start, start + 9).toUpperCase() === "<!DOCTYPE";
+    }
+    const end = source.indexOf(close, start + 2);
+    if (end === -1) return false;
+    index = end + close.length;
+  }
+}
+
+/** The database rejects a zero byte, and one bad item must not lose the whole feed. */
 function cleanTitle(value: string): string {
-  return value.replace(/\s+/g, " ").trim().slice(0, MAX_TITLE_LENGTH);
+  return value.replaceAll("\0", "").replace(/\s+/g, " ").trim().slice(0, MAX_TITLE_LENGTH);
 }
 
 function parseDate(value: string): Date | null {
   const trimmed = value.trim();
   if (trimmed === "") return null;
   const date = new Date(trimmed);
-  return Number.isNaN(date.getTime()) ? null : date;
+  if (Number.isNaN(date.getTime())) return null;
+  const year = date.getUTCFullYear();
+  return year < 1970 || year > 9999 ? null : date;
 }
 
 function parseHttpsUrl(value: string): URL | null {
@@ -116,13 +138,23 @@ function compareNewestFirst(a: FeedItem, b: FeedItem): number {
   return b.publishedAt.getTime() - a.publishedAt.getTime();
 }
 
-function isDuplicate(kept: FeedItem, item: FeedItem): boolean {
-  if (kept.key === item.key || kept.url === item.url) return true;
-  if (kept.publishedAt === null || item.publishedAt === null) return false;
-  return (
-    normalizeTitle(kept.title) === normalizeTitle(item.title) &&
-    utcDay(kept.publishedAt) === utcDay(item.publishedAt)
-  );
+/** Keeps the first of the items with the same key, address, or title on one day. */
+function withoutDuplicates(items: FeedItem[]): FeedItem[] {
+  const keys = new Set<string>();
+  const urls = new Set<string>();
+  const titleDays = new Set<string>();
+  return items.filter((item) => {
+    const titleDay =
+      item.publishedAt === null
+        ? null
+        : `${utcDay(item.publishedAt)} ${normalizeTitle(item.title)}`;
+    if (keys.has(item.key) || urls.has(item.url)) return false;
+    if (titleDay !== null && titleDays.has(titleDay)) return false;
+    keys.add(item.key);
+    urls.add(item.url);
+    if (titleDay !== null) titleDays.add(titleDay);
+    return true;
+  });
 }
 
 interface RawItem {
@@ -146,7 +178,7 @@ function readRawItem(node: XmlNode): RawItem {
     title: cleanTitle(nodeText(node.title)),
     link: nodeText(node.link).trim(),
     enclosure: attribute(node.enclosure, "url").trim(),
-    guid: nodeText(node.guid).trim(),
+    guid: nodeText(node.guid).replaceAll("\0", "").trim(),
     publishedAt: parseDate(nodeText(node.pubDate)),
     durationSeconds: parseDuration(nodeText(node["itunes:duration"])),
     episodeType: readEpisodeType(nodeText(node["itunes:episodeType"])),
@@ -155,7 +187,7 @@ function readRawItem(node: XmlNode): RawItem {
 
 export function parseFeed(xml: string): ParsedFeed {
   const source = xml.replace(/^\uFEFF/, "");
-  if (DOCTYPE_BEFORE_ROOT.test(source)) {
+  if (hasDoctype(source)) {
     throw new FeedError("DOCTYPE declarations are not supported");
   }
   if (XMLValidator.validate(source) !== true) {
@@ -177,10 +209,13 @@ export function parseFeed(xml: string): ParsedFeed {
   const rawNodes = isNode(channel) && Array.isArray(channel.item) ? channel.item : [];
   const rawItems = rawNodes.filter(isNode).map(readRawItem);
 
-  const linkCounts = new Map<string, number>();
+  // Which different episodes point to each link: the same item written twice is one episode.
+  const linkOwners = new Map<string, Set<string>>();
   for (const raw of rawItems) {
     if (raw.link === "") continue;
-    linkCounts.set(raw.link, (linkCounts.get(raw.link) ?? 0) + 1);
+    const owners = linkOwners.get(raw.link) ?? new Set<string>();
+    owners.add(JSON.stringify([raw.guid, raw.title]));
+    linkOwners.set(raw.link, owners);
   }
 
   let skipped = 0;
@@ -192,8 +227,9 @@ export function parseFeed(xml: string): ParsedFeed {
     }
     const linkUrl = parseHttpsUrl(raw.link);
     const linkAllowed =
-      linkUrl !== null && !isSiteRoot(linkUrl) && (linkCounts.get(raw.link) ?? 0) === 1;
-    const url = linkAllowed ? raw.link : parseHttpsUrl(raw.enclosure) !== null ? raw.enclosure : "";
+      linkUrl !== null && !isSiteRoot(linkUrl) && linkOwners.get(raw.link)?.size === 1;
+    // The parsed form: the database accepts only an address that starts with "https://".
+    const url = (linkAllowed ? linkUrl : parseHttpsUrl(raw.enclosure))?.href ?? "";
     if (url === "") {
       skipped++;
       continue;
@@ -222,13 +258,8 @@ export function parseFeed(xml: string): ParsedFeed {
   });
 
   items.sort(compareNewestFirst);
-  const unique: FeedItem[] = [];
-  for (const item of items) {
-    if (unique.some((kept) => isDuplicate(kept, item))) continue;
-    unique.push(item);
-  }
 
-  return { items: unique, skipped };
+  return { items: withoutDuplicates(items), skipped };
 }
 
 /** Seconds from "2121", "83:49" or "1:54:33". Null for anything else and for zero. */
@@ -254,7 +285,7 @@ export function parseDuration(value: string): number | null {
     return null;
   }
   const total = hours * 3600 + minutes * 60 + seconds;
-  return Number.isFinite(total) && total > 0 ? total : null;
+  return total > 0 && total <= MAX_DURATION_SECONDS ? total : null;
 }
 
 /** A title for comparing: case, "ё", punctuation and spacing do not matter. */

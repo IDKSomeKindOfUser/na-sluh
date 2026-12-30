@@ -29,9 +29,18 @@ export type FeedReport =
     }
   | { slug: string; error: string };
 
+const MAX_ERROR_LENGTH = 200;
+
+/**
+ * One short line: the message goes to a public log. A database error of Drizzle carries
+ * the whole query with titles from the feed, so only its cause is kept.
+ */
 function errorMessage(error: unknown): string {
-  const message = error instanceof Error ? error.message : String(error);
-  return message.trim() === "" ? "Неизвестная ошибка" : message;
+  const source =
+    error instanceof Error && "params" in error ? (error.cause ?? "Ошибка базы данных") : error;
+  const message = source instanceof Error ? source.message : String(source);
+  const line = message.replace(/[\p{Cc}\s]+/gu, " ").trim();
+  return line.slice(0, MAX_ERROR_LENGTH) || "Неизвестная ошибка";
 }
 
 function tempKeyPrefix(keys: Iterable<string>): string {

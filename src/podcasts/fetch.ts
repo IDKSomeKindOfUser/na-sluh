@@ -1,11 +1,23 @@
 /** Downloads one feed with limits, so a strange server cannot hang or flood the run. */
 
+import { isIP } from "node:net";
+
 export const FEED_TIMEOUT_MS = 30_000;
 export const FEED_MAX_BYTES = 15 * 1024 * 1024;
 
 const USER_AGENT = "podcast-feed-reader/1.0";
 const MAX_REDIRECTS = 5;
 const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
+
+/**
+ * A feed lives on a public domain name: bare IP addresses and local names are refused.
+ * A public name that resolves to an internal address is not checked here.
+ */
+function isInternalHost(hostname: string): boolean {
+  const host = hostname.replace(/\.$/, "");
+  if (host.startsWith("[") || isIP(host) !== 0) return true;
+  return !host.includes(".") || /\.(localhost|local|internal)$/.test(host);
+}
 
 function parseHttpsUrl(value: string, base?: string): URL {
   let url: URL;
@@ -16,6 +28,9 @@ function parseHttpsUrl(value: string, base?: string): URL {
   }
   if (url.protocol !== "https:") {
     throw new Error(`Лента доступна только по https: ${url.href}`);
+  }
+  if (isInternalHost(url.hostname)) {
+    throw new Error(`Внутренний адрес вместо ленты: ${url.hostname}`);
   }
   return url;
 }

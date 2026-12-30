@@ -148,7 +148,8 @@ export function planSave(known: KnownEpisode[], items: FeedItem[], now: Date): S
   }
 
   const knownDays = new Map<string, Set<number>>();
-  for (const episode of known) {
+  // Old and new titles of known episodes: the feed may have renamed one in this very run.
+  for (const episode of [...known, ...update]) {
     if (episode.durationSeconds === null || episode.publishedAt === null) continue;
     const key = groupKey(episode.title, episode.durationSeconds);
     const days = knownDays.get(key) ?? new Set<number>();
