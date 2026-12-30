@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { type FormEvent, useState } from "react";
+import { type FormEvent, type ReactNode, useState } from "react";
 import { QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
 import { KIND_LABELS } from "@/home/format";
 import type { HomeEntry, Kind, Sitting } from "@/home/types";
@@ -10,6 +10,7 @@ import type { Status } from "@/marks/marks";
 import { useShelf } from "@/marks/use-shelf";
 import { DownIcon, SearchIcon } from "./icons";
 import { RecordPatch } from "./record-blocks";
+import { ShelfPanel } from "./shelf-panel";
 
 const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
 const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
@@ -44,8 +45,9 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
     else if (status === "done") done.push(entry);
   }
 
+  let lists: ReactNode;
   if (want.length === 0) {
-    return (
+    lists = (
       <>
         <div className="empty wrap">
           <h2>Пока ничего не отложено</h2>
@@ -58,114 +60,121 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
         {done.length > 0 ? <DoneList entries={done} /> : null}
       </>
     );
+  } else {
+    const topics = Array.from(new Set(want.map((entry) => entry.topic))).sort((a, b) =>
+      a.localeCompare(b, "ru"),
+    );
+    const shown = filterSaved(want, fields);
+
+    const change = (patch: Partial<SavedFilters>) => {
+      setFields((current) => ({ ...current, ...patch }));
+    };
+    const reset = () => setFields(EMPTY_FILTERS);
+    const submit = (event: FormEvent<HTMLFormElement>) => {
+      event.preventDefault();
+    };
+
+    lists = (
+      <>
+        <div className="wrap">
+          <form onSubmit={submit}>
+            <div className="filters">
+              <label>
+                Поиск
+                <span className="field">
+                  <input
+                    type="search"
+                    name="q"
+                    placeholder="Название или автор"
+                    maxLength={QUERY_LIMIT}
+                    value={fields.query}
+                    onChange={(event) => change({ query: event.target.value })}
+                  />
+                  <SearchIcon />
+                </span>
+              </label>
+              <label>
+                Тема
+                <span className="field">
+                  <select
+                    name="topic"
+                    value={fields.topic}
+                    onChange={(event) => change({ topic: event.target.value })}
+                  >
+                    <option value="">Все темы</option>
+                    {topics.map((topic) => (
+                      <option key={topic} value={topic}>
+                        {topic}
+                      </option>
+                    ))}
+                  </select>
+                  <DownIcon />
+                </span>
+              </label>
+              <label>
+                Формат
+                <span className="field">
+                  <select
+                    name="kind"
+                    value={fields.kind}
+                    onChange={(event) => change({ kind: event.target.value })}
+                  >
+                    <option value="">Все форматы</option>
+                    {KINDS.map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <DownIcon />
+                </span>
+              </label>
+              <label>
+                Длительность
+                <span className="field">
+                  <select
+                    name="sitting"
+                    value={fields.sitting}
+                    onChange={(event) => change({ sitting: event.target.value })}
+                  >
+                    <option value="">Любая</option>
+                    {SITTINGS.map(([id, label]) => (
+                      <option key={id} value={id}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                  <DownIcon />
+                </span>
+              </label>
+            </div>
+          </form>
+          <div className="row results">
+            {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
+            <span role="status">Найдено · {shown.length}</span>
+            <button type="button" className="link" onClick={reset}>
+              Сбросить фильтры
+            </button>
+          </div>
+        </div>
+        <h2 className="sr">Результаты</h2>
+        {shown.length > 0 ? (
+          <RecordPatch entries={shown} />
+        ) : (
+          <div className="empty wrap">
+            <h2>Ничего не найдено</h2>
+            <p>Измените запрос или сбросьте фильтры.</p>
+          </div>
+        )}
+        {done.length > 0 ? <DoneList entries={done} /> : null}
+      </>
+    );
   }
-
-  const topics = Array.from(new Set(want.map((entry) => entry.topic))).sort((a, b) =>
-    a.localeCompare(b, "ru"),
-  );
-  const shown = filterSaved(want, fields);
-
-  const change = (patch: Partial<SavedFilters>) => {
-    setFields((current) => ({ ...current, ...patch }));
-  };
-  const reset = () => setFields(EMPTY_FILTERS);
-  const submit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-  };
 
   return (
     <>
-      <div className="wrap">
-        <form onSubmit={submit}>
-          <div className="filters">
-            <label>
-              Поиск
-              <span className="field">
-                <input
-                  type="search"
-                  name="q"
-                  placeholder="Название или автор"
-                  maxLength={QUERY_LIMIT}
-                  value={fields.query}
-                  onChange={(event) => change({ query: event.target.value })}
-                />
-                <SearchIcon />
-              </span>
-            </label>
-            <label>
-              Тема
-              <span className="field">
-                <select
-                  name="topic"
-                  value={fields.topic}
-                  onChange={(event) => change({ topic: event.target.value })}
-                >
-                  <option value="">Все темы</option>
-                  {topics.map((topic) => (
-                    <option key={topic} value={topic}>
-                      {topic}
-                    </option>
-                  ))}
-                </select>
-                <DownIcon />
-              </span>
-            </label>
-            <label>
-              Формат
-              <span className="field">
-                <select
-                  name="kind"
-                  value={fields.kind}
-                  onChange={(event) => change({ kind: event.target.value })}
-                >
-                  <option value="">Все форматы</option>
-                  {KINDS.map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <DownIcon />
-              </span>
-            </label>
-            <label>
-              Длительность
-              <span className="field">
-                <select
-                  name="sitting"
-                  value={fields.sitting}
-                  onChange={(event) => change({ sitting: event.target.value })}
-                >
-                  <option value="">Любая</option>
-                  {SITTINGS.map(([id, label]) => (
-                    <option key={id} value={id}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-                <DownIcon />
-              </span>
-            </label>
-          </div>
-        </form>
-        <div className="row results">
-          {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
-          <span role="status">Найдено · {shown.length}</span>
-          <button type="button" className="link" onClick={reset}>
-            Сбросить фильтры
-          </button>
-        </div>
-      </div>
-      <h2 className="sr">Результаты</h2>
-      {shown.length > 0 ? (
-        <RecordPatch entries={shown} />
-      ) : (
-        <div className="empty wrap">
-          <h2>Ничего не найдено</h2>
-          <p>Измените запрос или сбросьте фильтры.</p>
-        </div>
-      )}
-      {done.length > 0 ? <DoneList entries={done} /> : null}
+      {lists}
+      <ShelfPanel />
     </>
   );
 }
