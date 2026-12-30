@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?><rss xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:rawvoice="https://blubrry.com/developer/rawvoice-rss/" xmlns:slash="http://purl.org/rss/1.0/modules/slash/" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:wfw="http://wellformedweb.org/CommentAPI/" version="2.0">
+<channel>
+	<title>Как делают игры </title>
+	<atom:link href="https://kdicast.com/feed/podcast/?redirect=no" rel="self" type="application/rss+xml"/>
+	<link>https://kdicast.com</link>
+	<description>Описание убрано.</description>
+	<lastBuildDate>Thu, 10 Dec 2026 20:30:13 +0000</lastBuildDate>
+	<language>ru</language>
+	<sy:updatePeriod>hourly</sy:updatePeriod>
+	<sy:updateFrequency>1</sy:updateFrequency>
+	<atom:link href="https://pubsubhubbub.appspot.com/" rel="hub"/>
+	<itunes:explicit>false</itunes:explicit>
+	<itunes:type>episodic</itunes:type>
+	<podcast:license>Сергей Галёнкин и Михаил Кузьмин</podcast:license>
+	<podcast:medium>podcast</podcast:medium>
+	<itunes:category text="Leisure">
+		<itunes:category text="Video Games"/>
+	</itunes:category>
+	<itunes:category text="Business"/>
+	<itunes:category text="Education"/>
+	<rawvoice:rating>TV-G</rawvoice:rating>
+	<rawvoice:donate href="http://patreon.com/kdicast"/>
+	<podcast:podping usesPodping="true"/>
+	<podcast:guid>d75288bb-cac0-58a1-a947-f9af048066be</podcast:guid>
+	<rawvoice:subscribe feed="https://kdicast.com/feed/podcast/?redirect=no" itunes="https://podcasts.apple.com/podcast/%D0%BA%D0%B0%D0%BA-%D0%B4%D0%B5%D0%BB%D0%B0%D1%8E%D1%82-%D0%B8%D0%B3%D1%80%D1%8B/id560881209?l=en-GB" youtube="https://www.youtube.com/playlist?list=PLeSzKsS8PUYLXjYcwT_29NlSlzhfcT3Hx"/>
+	<item>
+		<title>453. Не слоп, а игра: соло-разработка Salt and Soil на ИИ-агентах</title>
+		<link>https://kdicast.com/e/453-ne-slop-a-igra-solo-razrabotka-salt-and-soil-na-ii-agentah/</link>
+		<pubDate>Thu, 10 Dec 2026 20:30:13 +0000</pubDate>
+		<guid isPermaLink="false">https://kdicast.com/?post_type=episode&amp;p=31778</guid>
+		<description>Описание убрано.</description>
+		<enclosure length="109968569" type="audio/mpeg" url="https://www.podtrac.com/pts/redirect.mp3/galyonkin.com/wp-content/podcast/Galyonkin-S15E453.mp3"/>
+		<itunes:episodeType>full</itunes:episodeType>
+		<itunes:duration>1:54:33</itunes:duration>
+	</item>
+	<item>
+		<title>452. Жизнь без Steam Next Fest и другие новости индустрии</title>
+		<link>https://kdicast.com/e/452-zhizn-bez-steam-next-fest-i-drugie-novosti-industrii/</link>
+		<pubDate>Wed, 02 Dec 2026 20:43:24 +0000</pubDate>
+		<guid isPermaLink="false">https://kdicast.com/?post_type=episode&amp;p=31775</guid>
+		<description>Описание убрано.</description>
+		<enclosure length="106923817" type="audio/mpeg" url="https://www.podtrac.com/pts/redirect.mp3/galyonkin.com/wp-content/podcast/Galyonkin-S15E452.mp3"/>
+		<itunes:episodeType>full</itunes:episodeType>
+		<itunes:duration>1:51:23</itunes:duration>
+	</item>
+	<item>
+		<title>451. Успех Probably Stolen</title>
+		<link>https://kdicast.com/e/451-uspeh-probably-stolen/</link>
+		<pubDate>Thu, 12 Nov 2026 20:18:36 +0000</pubDate>
+		<guid isPermaLink="false">https://kdicast.com/?post_type=episode&amp;p=31772</guid>
+		<description>Описание убрано.</description>
+		<enclosure length="96254699" type="audio/mpeg" url="https://www.podtrac.com/pts/redirect.mp3/galyonkin.com/wp-content/podcast/Galyonkin-S15E451.mp3"/>
+		<itunes:episodeType>full</itunes:episodeType>
+		<itunes:duration>1:40:16</itunes:duration>
+	</item>
+</channel>
+</rss>

@@ -11,6 +11,7 @@ import {
   timestamp,
   unique,
 } from "drizzle-orm/pg-core";
+import type { ReviewReason } from "../podcasts/plan";
 
 export const kindEnum = pgEnum("kind", ["podcast", "youtube", "audiobook", "audio_drama"]);
 /** What the hands are busy with. The site draws one key for each value. */
@@ -124,5 +125,32 @@ export const links = pgTable(
       "links_hidden_reason",
       sql`(${table.hiddenAt} is null) = (${table.hiddenReason} is null)`,
     ),
+  ],
+);
+
+/** One episode of a podcast, as its open feed names it. Descriptions and covers are not stored. */
+export const episodes = pgTable(
+  "episodes",
+  {
+    id: integer().primaryKey().generatedAlwaysAsIdentity(),
+    entryId: integer("entry_id")
+      .notNull()
+      .references(() => entries.id, { onDelete: "cascade" }),
+    /** Identity inside the show. A rejected episode keeps it, so the collector never adds it again. */
+    key: text().notNull(),
+    title: text().notNull(),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    durationSeconds: integer("duration_seconds"),
+    url: text().notNull(),
+    status: entryStatusEnum().notNull(),
+    /** Why it waits for the owner. It stays after the decision. */
+    reason: text().$type<ReviewReason>(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    unique("episodes_key").on(table.entryId, table.key),
+    index("episodes_entry_date").on(table.entryId, table.status, table.publishedAt),
+    check("episodes_https", sql`${table.url} like 'https://%'`),
+    check("episodes_duration_positive", sql`${table.durationSeconds} > 0`),
   ],
 );

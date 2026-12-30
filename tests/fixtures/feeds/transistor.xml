@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet href="/stylesheet.css" type="text/css"?>
+<?xml-stylesheet href="data:text/css,%3Aroot%7B--art%3Aurl%28%22https%3A%2F%2Fimg.transistorcdn.com%2Fk7veRCgZRqHzMNlYX5tawMd5A83jTOyWsr_qlx1o0QA%2Frs%3Afill%3A0%3A0%3A1%2Fw%3A400%2Fh%3A400%2Fq%3A60%2Fmb%3A500000%2FaHR0cHM6Ly9pbWct%2FdXBsb2FkLXByb2R1%2FY3Rpb24udHJhbnNp%2Fc3Rvci5mbS9zaG93%2FLzQ4MTk3LzE3MDM4%2FNTMyMTMtYXJ0d29y%2Fay5qcGc.webp%22%29%3B--art-scale%3A1%7D" type="text/css"?>
+<rss version="2.0" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:sy="http://purl.org/rss/1.0/modules/syndication/" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <atom:link rel="self" type="application/rss+xml" href="https://feeds.transistor.fm/d8e71fd8-81ab-45df-a685-7ef2006523a3" title="MP3 Audio"/>
+    <atom:link rel="hub" href="https://pubsubhubbub.appspot.com/"/>
+    <podcast:podping usesPodping="true"/>
+    <title>Голый землекоп</title>
+    <link>http://zemlekop.libsyn.com/website</link>
+    <generator>Transistor (https://transistor.fm)</generator>
+    <itunes:new-feed-url>https://feeds.transistor.fm/d8e71fd8-81ab-45df-a685-7ef2006523a3</itunes:new-feed-url>
+    <description>Описание убрано.</description>
+    <podcast:guid>f5efac27-ed49-573a-9f33-d283d533aca8</podcast:guid>
+    <podcast:trailer pubdate="Mon, 30 Mar 2020 22:42:28 +0300" url="https://media.transistor.fm/2a86b373/d7ec9713.mp3" length="2692157" type="audio/mpeg" season="1">Студия «Либо/Либо» запускает подкаст Ильи Колмановского о новостях науки: «Голый землекоп»</podcast:trailer>
+    <language>ru</language>
+    <pubDate>Wed, 23 Dec 2026 11:57:53 +0300</pubDate>
+    <lastBuildDate>Wed, 23 Dec 2026 11:58:13 +0300</lastBuildDate>
+    <itunes:category text="Science"/>
+    <itunes:category text="News"/>
+    <itunes:type>episodic</itunes:type>
+    <itunes:summary>Описание убрано.</itunes:summary>
+    <itunes:subtitle>Описание убрано.</itunes:subtitle>
+    <itunes:complete>No</itunes:complete>
+    <itunes:explicit>No</itunes:explicit>
+    <item>
+      <title>69. Сопутствующий ущерб. Санкции, шпионы и точечные убийства</title>
+      <itunes:season>5</itunes:season>
+      <podcast:season>5</podcast:season>
+      <itunes:episode>8</itunes:episode>
+      <podcast:episode>8</podcast:episode>
+      <itunes:title>69. Сопутствующий ущерб. Санкции, шпионы и точечные убийства</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+      <guid isPermaLink="false">5dc0d080-2625-4280-8ab3-6e007f0bf1a4</guid>
+      <link>https://share.transistor.fm/s/efcb708e</link>
+      <description>Описание убрано.</description>
+      <content:encoded>Описание убрано.</content:encoded>
+      <pubDate>Wed, 23 Dec 2026 11:57:50 +0300</pubDate>
+      <enclosure url="https://media.transistor.fm/efcb708e/60f1b4e5.mp3" length="42176468" type="audio/mpeg"/>
+      <itunes:duration>1918</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>No</itunes:explicit>
+    </item>
+    <item>
+      <title>68. Изобретатели. Голуби-дроны, чипы в мозге и свобода мысли</title>
+      <itunes:season>5</itunes:season>
+      <podcast:season>5</podcast:season>
+      <itunes:episode>7</itunes:episode>
+      <podcast:episode>7</podcast:episode>
+      <itunes:title>68. Изобретатели. Голуби-дроны, чипы в мозге и свобода мысли</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+      <guid isPermaLink="false">7b950416-8f67-49f9-87a9-9e4967e31499</guid>
+      <link>https://share.transistor.fm/s/7aab053a</link>
+      <description>Описание убрано.</description>
+      <content:encoded>Описание убрано.</content:encoded>
+      <pubDate>Wed, 02 Dec 2026 00:50:58 +0300</pubDate>
+      <enclosure url="https://media.transistor.fm/7aab053a/34b94d95.mp3" length="42162802" type="audio/mpeg"/>
+      <itunes:duration>2632</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>No</itunes:explicit>
+    </item>
+    <item>
+      <title>67. Люди дела | Физики нацистской Германии</title>
+      <itunes:season>5</itunes:season>
+      <podcast:season>5</podcast:season>
+      <itunes:episode>6</itunes:episode>
+      <podcast:episode>6</podcast:episode>
+      <itunes:title>67. Люди дела | Физики нацистской Германии</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+      <guid isPermaLink="false">dab2b380-0fb3-4a11-8f78-7484e3f8296d</guid>
+      <link>https://share.transistor.fm/s/1c1121f4</link>
+      <description>Описание убрано.</description>
+      <content:encoded>Описание убрано.</content:encoded>
+      <pubDate>Wed, 28 Oct 2026 00:25:13 +0300</pubDate>
+      <enclosure url="https://media.transistor.fm/1c1121f4/147dffe6.mp3" length="45634753" type="audio/mpeg"/>
+      <itunes:duration>2849</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>No</itunes:explicit>
+    </item>
+    <item>
+      <title>Новости камней и костей. Как мы учились думать о будущем  </title>
+      <itunes:season>4</itunes:season>
+      <podcast:season>4</podcast:season>
+      <itunes:title>Новости камней и костей. Как мы учились думать о будущем  </itunes:title>
+      <itunes:episodeType>bonus</itunes:episodeType>
+      <guid isPermaLink="false">13f62a40-ae78-4fca-9ab7-bcd53d6edfa1</guid>
+      <link>https://share.transistor.fm/s/629dd938</link>
+      <description>Описание убрано.</description>
+      <content:encoded>Описание убрано.</content:encoded>
+      <pubDate>Tue, 30 Sep 2025 06:01:00 +0300</pubDate>
+      <enclosure url="https://media.transistor.fm/629dd938/3e5434f8.mp3" length="30011052" type="audio/mpeg"/>
+      <itunes:duration>1873</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>No</itunes:explicit>
+    </item>
+    <item>
+      <title>«Шум в ушах». Трейлер нового подкаста Либо/Либо</title>
+      <itunes:season>1</itunes:season>
+      <podcast:season>1</podcast:season>
+      <itunes:episode>24</itunes:episode>
+      <podcast:episode>24</podcast:episode>
+      <itunes:title>«Шум в ушах». Трейлер нового подкаста Либо/Либо</itunes:title>
+      <itunes:episodeType>full</itunes:episodeType>
+      <guid isPermaLink="false">f2df6f87-e7a0-48f2-a76e-102a5f6a81b3</guid>
+      <link>https://share.transistor.fm/s/690c1824</link>
+      <description>Описание убрано.</description>
+      <content:encoded>Описание убрано.</content:encoded>
+      <pubDate>Thu, 14 Dec 2023 11:14:00 +0300</pubDate>
+      <enclosure url="https://media.transistor.fm/690c1824/3e4f20bf.mp3" length="5906178" type="audio/mpeg"/>
+      <itunes:duration>148</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:explicit>No</itunes:explicit>
+    </item>
+    <item>
+      <title>Студия «Либо/Либо» запускает подкаст Ильи Колмановского о новостях науки: «Голый землекоп»</title>
+      <itunes:season>1</itunes:season>
+      <podcast:season>1</podcast:season>
+      <itunes:episode>1</itunes:episode>
+      <podcast:episode>1</podcast:episode>
+      <itunes:title>Студия «Либо/Либо» запускает подкаст Ильи Колмановского о новостях науки: «Голый землекоп»</itunes:title>
+      <itunes:episodeType>trailer</itunes:episodeType>
+      <guid isPermaLink="false">cf58fbf8-4c94-4f23-9b55-c11e58212c80</guid>
+      <link>https://share.transistor.fm/s/2a86b373</link>
+      <description>Описание убрано.</description>
+      <content:encoded>Описание убрано.</content:encoded>
+      <pubDate>Mon, 30 Mar 2020 22:42:28 +0300</pubDate>
+      <enclosure url="https://media.transistor.fm/2a86b373/d7ec9713.mp3" length="2692157" type="audio/mpeg"/>
+      <itunes:duration>68</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:explicit>No</itunes:explicit>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:podcast="https://podcastindex.org/namespace/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" version="2.0">
+    <channel>
+        <title>Отвратительные мужики</title>
+        <link>https://otvratitelnye-muzhiki.podster.fm</link>
+        <atom:link href="https://podster.fm/rss.xml?pid=20066" rel="self" type="application/rss+xml"/>
+        <description>Описание убрано.</description>
+                        <itunes:summary>Описание убрано.</itunes:summary>
+                                    <itunes:category text="Leisure">
+                                            <itunes:category text="Games" />
+                                    </itunes:category>
+                                                <itunes:category text="Music">
+                                            <itunes:category text="Music Interviews" />
+                                    </itunes:category>
+                                                <itunes:category text="TV &amp; Film">
+                                            <itunes:category text="Film Interviews" />
+                                    </itunes:category>
+                            <itunes:explicit>true</itunes:explicit>
+        <language>ru</language>
+        <generator>Podster</generator>
+                    <item>
+                <title>270. Борьба за хэви-метал в СССР - с Андреем Большаковым</title>
+                <link>https://otvratitelnye-muzhiki.podster.fm/e/558553/270-borba-za-hevi-metal-v-sssr-s-andreem-bolshakovym</link>
+                <description>Описание убрано.</description>
+                                    <guid isPermaLink="false">a3695f11-7f95-4682-a376-feb09e371cb4</guid>
+                                <enclosure url="https://podster.fm/episodes/a3695f11-7f95-4682-a376-feb09e371cb4/audio.mp3?media=rss" length="120699072" type="audio/mpeg" />
+                <pubDate>Tue, 08 Dec 2026 14:33:38 +0300</pubDate>
+                                                    <itunes:episode>302</itunes:episode>
+                                                <itunes:episodeType>full</itunes:episodeType>
+                <itunes:summary>Описание убрано.</itunes:summary>
+                <itunes:duration>83:49</itunes:duration>
+                <itunes:explicit>true</itunes:explicit>
+                            </item>
+                    <item>
+                <title>269. Границы юмора - с Евгением Чебатковым</title>
+                <link>https://otvratitelnye-muzhiki.podster.fm/e/542968/269-granitsy-yumora-s-evgeniem-chebatkovym</link>
+                <description>Описание убрано.</description>
+                                    <guid isPermaLink="false">a3355795-7289-4b58-a3f9-3c1e3892356d</guid>
+                                <enclosure url="https://podster.fm/episodes/a3355795-7289-4b58-a3f9-3c1e3892356d/audio.mp3?media=rss" length="150980352" type="audio/mpeg" />
+                <pubDate>Thu, 12 Nov 2026 17:49:40 +0300</pubDate>
+                                                    <itunes:episode>301</itunes:episode>
+                                                <itunes:episodeType>full</itunes:episodeType>
+                <itunes:summary>Описание убрано.</itunes:summary>
+                <itunes:duration>78:38</itunes:duration>
+                <itunes:explicit>true</itunes:explicit>
+                            </item>
+                    <item>
+                <title>268. Молодежь читает - с Рагимом Джафаровым</title>
+                <link>https://otvratitelnye-muzhiki.podster.fm/e/518143/268-molodezh-chitaet-s-ragimom-dzhafarovym</link>
+                <description>Описание убрано.</description>
+                                    <guid isPermaLink="false">a3198c21-c1ef-4903-8f9e-1e3d6dc53f86</guid>
+                                <enclosure url="https://podster.fm/episodes/a3198c21-c1ef-4903-8f9e-1e3d6dc53f86/audio.mp3?media=rss" length="119275008" type="audio/mpeg" />
+                <pubDate>Thu, 29 Oct 2026 22:13:25 +0300</pubDate>
+                                                    <itunes:episode>300</itunes:episode>
+                                                <itunes:episodeType>full</itunes:episodeType>
+                <itunes:summary>Описание убрано.</itunes:summary>
+                <itunes:duration>62:07</itunes:duration>
+                <itunes:explicit>true</itunes:explicit>
+                            </item>
+                    <item>
+                <title>Трейлер: Конец учебного года и длинные игры на лето.  Отвратительные мужики в Строках S2E12</title>
+                <link>https://otvratitelnye-muzhiki.podster.fm/e/355131/treyler-konets-uchebnogo-goda-i-dlinnye-igry-na-leto-otvratitelnye-muzhiki-v-strokah-s2e12</link>
+                <description>Описание убрано.</description>
+                                    <guid isPermaLink="false">9c3c6af0-ac64-4d7b-a59c-1ee1b7ca8107</guid>
+                                <enclosure url="https://podster.fm/episodes/9c3c6af0-ac64-4d7b-a59c-1ee1b7ca8107/audio.mp3?media=rss" length="4972800" type="audio/mpeg" />
+                <pubDate>Sat, 08 Jun 2024 10:51:01 +0300</pubDate>
+                                                    <itunes:episode>267</itunes:episode>
+                                                <itunes:episodeType>trailer</itunes:episodeType>
+                <itunes:summary>Описание убрано.</itunes:summary>
+                <itunes:duration>02:04</itunes:duration>
+                <itunes:explicit>true</itunes:explicit>
+                            </item>
+            </channel>
+</rss>

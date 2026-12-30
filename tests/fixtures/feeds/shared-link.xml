@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/" xmlns:googleplay="http://www.google.com/schemas/play-podcasts/1.0" xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://search.yahoo.com/mrss/" xmlns:podcast="https://podcastindex.org/namespace/1.0">
+  <channel>
+    <atom:link href="https://feeds.simplecast.com/syOvCl_n" rel="self" title="MP3 Audio" type="application/atom+xml"/>
+    <atom:link href="https://simplecast.superfeedr.com" rel="hub" xmlns="http://www.w3.org/2005/Atom"/>
+    <generator>https://simplecast.com</generator>
+    <title>Naked Science</title>
+    <description>Описание убрано.</description>
+    <language>ru-ru</language>
+    <pubDate>Fri, 5 Dec 2025 08:42:28 +0000</pubDate>
+    <lastBuildDate>Fri, 5 Dec 2025 08:42:39 +0000</lastBuildDate>
+    <link>https://naked-science.ru/</link>
+    <itunes:type>episodic</itunes:type>
+    <itunes:summary>Описание убрано.</itunes:summary>
+    <itunes:explicit>false</itunes:explicit>
+    <itunes:new-feed-url>https://feeds.simplecast.com/syOvCl_n</itunes:new-feed-url>
+    <itunes:category text="Science"/>
+    <itunes:category text="Education"/>
+    <itunes:category text="Technology"/>
+    <item>
+      <guid isPermaLink="false">1740e438-b5c4-4657-8fa6-e57b100c6569</guid>
+      <title>Отрастить неотращиваемое: как ученые из России хотят научить человеческий организм регенерировать подобно аксолотлю</title>
+      <description>Описание убрано.</description>
+      <pubDate>Fri, 5 Dec 2025 08:42:28 +0000</pubDate>
+      <link>https://naked-science.ru/</link>
+      <content:encoded>Описание убрано.</content:encoded>
+      <enclosure length="19121675" type="audio/mpeg" url="https://cdn.simplecast.com/audio/bb6a4397-92a6-4db6-ad0d-cababd5ac3e5/episodes/5df33610-afdd-406d-a057-7477fbf46106/audio/0f339854-4c9b-43bb-b2d7-4fd1640be785/default_tc.mp3?aid=rss_feed&amp;feed=syOvCl_n"/>
+      <itunes:title>Отрастить неотращиваемое: как ученые из России хотят научить человеческий организм регенерировать подобно аксолотлю</itunes:title>
+      <itunes:duration>00:19:55</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>305</itunes:episode>
+    </item>
+    <item>
+      <guid isPermaLink="false">e67364ac-04e5-4733-8fbe-483f7b466a29</guid>
+      <title>Атом через 100 лет: как ядерная энергия изменит будущее человечества</title>
+      <description>Описание убрано.</description>
+      <pubDate>Mon, 3 Nov 2025 12:02:12 +0000</pubDate>
+      <link>https://naked-science.ru/</link>
+      <content:encoded>Описание убрано.</content:encoded>
+      <enclosure length="20554021" type="audio/mpeg" url="https://cdn.simplecast.com/audio/bb6a4397-92a6-4db6-ad0d-cababd5ac3e5/episodes/5579ee7c-5220-48c2-afa3-4d7745f5fe1a/audio/64d20553-b4ae-4781-8dcd-fafd2f5f5242/default_tc.mp3?aid=rss_feed&amp;feed=syOvCl_n"/>
+      <itunes:title>Атом через 100 лет: как ядерная энергия изменит будущее человечества</itunes:title>
+      <itunes:duration>00:21:24</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>304</itunes:episode>
+    </item>
+    <item>
+      <guid isPermaLink="false">c8d36aff-c1d4-4168-8bf4-7d39f5133c52</guid>
+      <title>Как Россия стала одним из лидеров квантовой гонки — и что планирует получить в результате</title>
+      <description>Описание убрано.</description>
+      <pubDate>Wed, 22 Oct 2025 05:06:34 +0000</pubDate>
+      <link>https://naked-science.ru/</link>
+      <content:encoded>Описание убрано.</content:encoded>
+      <enclosure length="20141078" type="audio/mpeg" url="https://cdn.simplecast.com/audio/bb6a4397-92a6-4db6-ad0d-cababd5ac3e5/episodes/02904861-3cdb-4e46-aef1-b25ca04d6549/audio/8511d677-9984-44cd-977a-ed7ef16e4452/default_tc.mp3?aid=rss_feed&amp;feed=syOvCl_n"/>
+      <itunes:title>Как Россия стала одним из лидеров квантовой гонки — и что планирует получить в результате</itunes:title>
+      <itunes:duration>00:20:58</itunes:duration>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:explicit>false</itunes:explicit>
+      <itunes:episodeType>full</itunes:episodeType>
+      <itunes:episode>303</itunes:episode>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" xmlns:media="http://search.yahoo.com/mrss/" version="2.0">
+  <channel>
+    <title>Лекции Arzamas</title>
+    <category domain="http://www.dmoz.org">Reference/Education</category>
+    <link>https://arzamas.academy/courses?utm_campaign=episodes_podcast_rss&amp;utm_medium=rss&amp;utm_source=rss_link</link>
+    <description>Описание убрано.</description>
+    <itunes:summary>Описание убрано.</itunes:summary>
+    <itunes:subtitle>Описание убрано.</itunes:subtitle>
+    <language>ru</language>
+    <pubDate>Thu, 12 Nov 2026 11:00:00 +0300</pubDate>
+    <lastBuildDate>Thu, 12 Nov 2026 11:00:00 +0300</lastBuildDate>
+    <itunes:block>no</itunes:block>
+    <itunes:category text="Education"/>
+    <itunes:category text="Society &amp;amp; Culture"/>
+    <item>
+      <title>Рождение Щедрина. Предисловие к курсу «Салтыков против Щедрина: тайная жизнь большого чиновника»</title>
+      <guid>podcast-other-158</guid>
+      <description>Описание убрано.</description>
+      <pubDate>Thu, 12 Nov 2026 10:57:22 +0300</pubDate>
+      <enclosure url="https://cdn-s-video.arzamas.academy/audio/podcast/other/arzamas-other-0158.mp3?secure=u7uNd18XNkk3QHd4ls6NZg==,7258107600&amp;md5=uzbQ3jXVkafMxCOGtOjhaw&amp;expires=7258107600&amp;source=podcast" length="9920640" type="audio/mpeg"/>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:duration>619</itunes:duration>
+      <itunes:order>1794470242</itunes:order>
+    </item>
+    <item>
+      <title>Вековой порядок: труд, семья и община в русской деревне. Лекция из курса «Настоящий домострой: как жили русские крестьяне»</title>
+      <guid>podcast-other-157</guid>
+      <description>Описание убрано.</description>
+      <pubDate>Thu, 29 Oct 2026 10:57:23 +0300</pubDate>
+      <enclosure url="https://cdn-s-video.arzamas.academy/audio/podcast/other/arzamas-other-0157.mp3?secure=Ys9Lv4QksAxAILANXfaC-w==,7258107600&amp;md5=wHDmGrrKC-HiM9ofp7SSFw&amp;expires=7258107600&amp;source=podcast" length="27813504" type="audio/mpeg"/>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:duration>1738</itunes:duration>
+      <itunes:order>1793260643</itunes:order>
+    </item>
+    <item>
+      <title>Вековой порядок: труд, семья и община в русской деревне. Лекция из курса «Настоящий домострой: как жили русские крестьяне»</title>
+      <guid>podcast-other-157</guid>
+      <description>Описание убрано.</description>
+      <pubDate>Thu, 29 Oct 2026 10:57:23 +0300</pubDate>
+      <enclosure url="https://cdn-s-video.arzamas.academy/audio/podcast/other/arzamas-other-0157.mp3?secure=Ys9Lv4QksAxAILANXfaC-w==,7258107600&amp;md5=wHDmGrrKC-HiM9ofp7SSFw&amp;expires=7258107600&amp;source=podcast" length="27813504" type="audio/mpeg"/>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:duration>1738</itunes:duration>
+      <itunes:order>1793260643</itunes:order>
+    </item>
+    <item>
+      <title>Русский театр ХХ века. Лекция 1. Психологический театр. Станиславский, Товстоногов, Ефремов, Эфрос, Васильев (18+)</title>
+      <description>Описание убрано.</description>
+      <pubDate>Tue, 20 Oct 2026 07:59:59 +0300</pubDate>
+      <enclosure url="https://cdn-s-video.arzamas.academy/audio/232/arzamas-232-01_new.mp3?secure=fsQ-HeHOdTe4L5__DOpkWg==,7258107600&amp;md5=Si-IJ2H1kyPiRFHDsYDHNA&amp;expires=7258107600" length="48851328" type="audio/mpeg"/>
+      <link>https://arzamas.academy/courses/232/1</link>
+      <guid>http://arzamas.academy/episodes/4787</guid>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>yes</itunes:explicit>
+      <itunes:duration>3053</itunes:duration>
+      <itunes:order>1792472399</itunes:order>
+    </item>
+    <item>
+      <title>Важное объявление от главного редактора</title>
+      <guid>podcast-announcement-1</guid>
+      <description>Описание убрано.</description>
+      <pubDate>Thu, 30 May 2019 18:59:59 +0300</pubDate>
+      <enclosure url="https://cdn-s-video.arzamas.academy/audio/podcast/announcements/arzamas-announcement-0001.mp3?secure=i6tYPZKCL0HC8JGEB9Mrmg==,7258107600&amp;md5=GSzUIfEkAmfd2oIR9fWb4g&amp;expires=7258107600&amp;source=podcast" length="3303966" type="audio/mpeg"/>
+      <itunes:subtitle>Описание убрано.</itunes:subtitle>
+      <itunes:summary>Описание убрано.</itunes:summary>
+      <itunes:explicit>no</itunes:explicit>
+      <itunes:duration>82</itunes:duration>
+      <itunes:order>1559231999</itunes:order>
+    </item>
+  </channel>
+</rss>

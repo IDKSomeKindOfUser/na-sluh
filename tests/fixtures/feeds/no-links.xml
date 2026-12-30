@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+	<rss xmlns:itunes="http://www.itunes.com/dtds/podcast-1.0.dtd" version="2.0">
+	<channel>
+	<title>Ноль кадров в секунду</title>
+	<link>https://kg-portal.ru/podcasts/games/</link>
+	<language>ru-ru</language>
+	<itunes:subtitle>Описание убрано.</itunes:subtitle>
+	<itunes:summary>Описание убрано.</itunes:summary>
+	<description>Описание убрано.</description>
+	<itunes:explicit>yes</itunes:explicit>
+	<itunes:category text="Games &amp; Hobbies"/>
+	<itunes:category text="Video Games"/>
+		<item>
+		<title>1</title>
+		<itunes:subtitle>Описание убрано.</itunes:subtitle>
+		<itunes:explicit>yes</itunes:explicit>
+		<itunes:summary>Описание убрано.</itunes:summary>
+		<description>Описание убрано.</description>
+		<enclosure url="https://media.kg-portal.ru/games/g/gamingpodcast/trailers/gamingpodcast_audio01_xboxone.mp3" length="133412705" type="audio/mpeg" />
+		<guid>https://media.kg-portal.ru/games/g/gamingpodcast/trailers/gamingpodcast_audio01_xboxone.mp3</guid>
+		<pubDate>Thu, 23 May 2013 00:20:27 +0400</pubDate>
+		<itunes:duration>1:32:38</itunes:duration>
+		</item>
+		<item>
+		<title>2</title>
+		<itunes:subtitle>Описание убрано.</itunes:subtitle>
+		<itunes:explicit>yes</itunes:explicit>
+		<itunes:summary>Описание убрано.</itunes:summary>
+		<description>Описание убрано.</description>
+		<enclosure url="https://media.kg-portal.ru/games/g/gamingpodcast/trailers/gamingpodcast_audio02.mp3" length="132322752" type="audio/mpeg" />
+		<guid>https://media.kg-portal.ru/games/g/gamingpodcast/trailers/gamingpodcast_audio02.mp3</guid>
+		<pubDate>Sun, 09 Jun 2013 19:58:01 +0400</pubDate>
+		<itunes:duration>1:31:53</itunes:duration>
+		</item>
+		<item>
+		<title>Спецвыпуск 1: E3 2013 — Конференция Microsoft</title>
+		<itunes:subtitle>Описание убрано.</itunes:subtitle>
+		<itunes:explicit>yes</itunes:explicit>
+		<itunes:summary>Описание убрано.</itunes:summary>
+		<description>Описание убрано.</description>
+		<enclosure url="https://media.kg-portal.ru/games/g/gamingpodcast/trailers/e3podcast_01.mp3" length="38783616" type="audio/mpeg" />
+		<guid>https://media.kg-portal.ru/games/g/gamingpodcast/trailers/e3podcast_01.mp3</guid>
+		<pubDate>Mon, 10 Jun 2013 23:03:46 +0400</pubDate>
+		<itunes:duration>20:11</itunes:duration>
+		</item>
+	</channel>
+	</rss>
