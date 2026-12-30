@@ -90,25 +90,30 @@ export async function searchCatalog(db: Database, filters: CatalogFilters): Prom
   }
 
   const where = and(...conditions);
-  const [countRow] = await db.select({ total: count() }).from(entries).where(where);
-  const total = countRow?.total ?? 0;
+  const requested = Math.max(1, filters.page);
+  const rowsFor = (page: number) =>
+    db
+      .select(homeEntryColumns)
+      .from(entries)
+      .innerJoin(topics, eq(entries.topicId, topics.id))
+      .where(where)
+      .orderBy(
+        sql`${entries.cover} is null`,
+        sql`${entries.addedOn} desc nulls last`,
+        asc(entries.id),
+      )
+      .limit(PAGE_SIZE)
+      .offset((page - 1) * PAGE_SIZE);
+  const [countRows, requestedRows] = await Promise.all([
+    db.select({ total: count() }).from(entries).where(where),
+    rowsFor(requested),
+  ]);
+  const total = countRows[0]?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const page = Math.min(Math.max(1, filters.page), pages);
+  const page = Math.min(requested, pages);
   if (total === 0) return { entries: [], total: 0, page, pages };
 
-  const rows = await db
-    .select(homeEntryColumns)
-    .from(entries)
-    .innerJoin(topics, eq(entries.topicId, topics.id))
-    .where(where)
-    .orderBy(
-      sql`${entries.cover} is null`,
-      sql`${entries.addedOn} desc nulls last`,
-      asc(entries.id),
-    )
-    .limit(PAGE_SIZE)
-    .offset((page - 1) * PAGE_SIZE);
-
+  const rows = page === requested ? requestedRows : await rowsFor(page);
   const mainLinks = await mainLinksByEntry(
     db,
     rows.map((row) => row.id),

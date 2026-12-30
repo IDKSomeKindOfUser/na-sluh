@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { databaseTarget, isServerAddress } from "./src/db/client";
 
 const isDev = process.env.NODE_ENV === "development";
 
@@ -32,10 +33,48 @@ const nextConfig: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
   serverExternalPackages: ["@electric-sql/pglite"],
+  // PGlite keeps its folder locked to one process, so local builds render in one worker.
+  experimental: isServerAddress(databaseTarget()) ? {} : { cpus: 1 },
+  async rewrites() {
+    return {
+      beforeFiles: [
+        // The bare home page is static. With a choice in the address the server draws that choice.
+        ...["do", "time", "pieces", "pick"].map((key) => ({
+          source: "/",
+          destination: "/with-query/home",
+          has: [{ type: "query" as const, key }],
+        })),
+      ],
+    };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/sitemap.xml", headers: [cacheHeader] },
+      // Next marks the catalogue as uncacheable, but it holds nothing personal. Only documents:
+      // a failed router request answers 200 with the error inside and must not be kept.
+      {
+        source: "/catalog",
+        missing: [{ type: "header", key: "rsc" }],
+        headers: [{ key: "Vercel-CDN-Cache-Control", value: cacheHeader.value }],
+      },
+      {
+        source: "/covers/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=2592000",
+          },
+        ],
+      },
+      {
+        source: "/:icon(icon-192.png|icon-512.png|icon-maskable-512.png|og.png)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+      {
+        source: "/with-query/:path*",
+        headers: [{ key: "X-Robots-Tag", value: "noindex" }],
+      },
     ];
   },
 };

@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { connection } from "next/server";
 import { type CSSProperties, cache } from "react";
 import { publishedEntries } from "@/catalog/home-entries";
-import { entryBySlug, similarEntries } from "@/catalog/queries";
+import { entryBySlug, similarEntries, sitemapEntries } from "@/catalog/queries";
 import { Art } from "@/components/cover";
 import { FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
 import { MarkButtons } from "@/components/mark-buttons";
 import { PageColor } from "@/components/page-color";
+import { PageTransition } from "@/components/page-transition";
 import { PendingLink } from "@/components/pending-link";
 import { RecordBlocks } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
@@ -17,10 +17,17 @@ import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@
 import { ACTIVITIES } from "@/home/recommend";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
 
+export const revalidate = 3600;
+
 const getEntry = cache(async (slug: string) => {
-  await connection();
   return entryBySlug(await sharedDatabase(), slug);
 });
+
+// Links load records ahead only when the build has drawn at least one of them.
+export async function generateStaticParams() {
+  const slugs = await sitemapEntries(await sharedDatabase());
+  return slugs.slice(0, 300).map((slug) => ({ slug }));
+}
 
 export async function generateMetadata({ params }: PageProps<"/item/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -69,13 +76,13 @@ export async function generateMetadata({ params }: PageProps<"/item/[slug]">): P
 
 export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
   const { slug } = await params;
-  const entry = await getEntry(slug);
+  const db = await sharedDatabase();
+  const [entry, all] = await Promise.all([getEntry(slug), publishedEntries(db)]);
   if (entry === null) notFound();
 
   const main = entry.links[0];
   if (main === undefined) notFound();
 
-  const all = await publishedEntries(await sharedDatabase());
   const similar = similarEntries(entry, all);
 
   const bg = entry.color ?? DEFAULT_COLOR;
@@ -95,93 +102,97 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
   const others = entry.links.slice(1);
 
   return (
-    <div
-      className="page"
-      style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
-    >
-      <PageColor color={bg} />
-      <SiteHeader />
-      <main id="main" tabIndex={-1} className="detail">
-        <div className="wrap">
-          <PendingLink href="/catalog" className="back">
-            <BackIcon />
-            Каталог
-          </PendingLink>
-          <article className="feature">
-            <Art entry={entry} linked={false} />
-            <div className={size === "" ? "copy" : `copy ${size}`}>
-              <div className="meta">
-                <SoundIcon />
-                <span>{kindLabel}</span>
-                <span>{entry.topic}</span>
-                {main.durationMinutes !== null ? (
-                  <span>
-                    <span className="nowrap">{formatDuration(main.durationMinutes)}</span>
-                  </span>
+    <PageTransition>
+      <div
+        className="page"
+        style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
+      >
+        <PageColor color={bg} />
+        <SiteHeader />
+        <main id="main" tabIndex={-1} className="detail">
+          <div className="wrap">
+            <PendingLink href="/catalog" className="back">
+              <BackIcon />
+              Каталог
+            </PendingLink>
+            <article className="feature">
+              <Art entry={entry} linked={false} />
+              <div className={size === "" ? "copy" : `copy ${size}`}>
+                <div className="meta">
+                  <SoundIcon />
+                  <span>{kindLabel}</span>
+                  <span>{entry.topic}</span>
+                  {main.durationMinutes !== null ? (
+                    <span>
+                      <span className="nowrap">{formatDuration(main.durationMinutes)}</span>
+                    </span>
+                  ) : null}
+                  {entry.ownerPick ? <span className="owner">Выбор автора</span> : null}
+                </div>
+                <h1>{entry.title}</h1>
+                {showAuthor ? <p className="author">{entry.author}</p> : null}
+                {entry.note !== null && entry.note !== "" ? (
+                  <p className="note">{entry.note}</p>
                 ) : null}
-                {entry.ownerPick ? <span className="owner">Выбор автора</span> : null}
+                {activities.length > 0 ? (
+                  <p className="suited">
+                    Когда слушать
+                    <br />
+                    <strong>{activities.join(" · ")}</strong>
+                  </p>
+                ) : null}
+                <div className="actions">
+                  <a
+                    className="action"
+                    href={main.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${actionWord} · ${main.source} (в новой вкладке)`}
+                  >
+                    {actionWord}
+                    <OutIcon />
+                  </a>
+                </div>
+                <p className="platform">{mainParts.join(" · ")}</p>
+                <MarkButtons slug={entry.slug} />
               </div>
-              <h1>{entry.title}</h1>
-              {showAuthor ? <p className="author">{entry.author}</p> : null}
-              {entry.note !== null && entry.note !== "" ? (
-                <p className="note">{entry.note}</p>
-              ) : null}
-              {activities.length > 0 ? (
-                <p className="suited">
-                  Когда слушать
-                  <br />
-                  <strong>{activities.join(" · ")}</strong>
-                </p>
-              ) : null}
-              <div className="actions">
-                <a
-                  className="action"
-                  href={main.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${actionWord} · ${main.source} (в новой вкладке)`}
-                >
-                  {actionWord}
-                  <OutIcon />
-                </a>
-              </div>
-              <p className="platform">{mainParts.join(" · ")}</p>
-              <MarkButtons slug={entry.slug} />
-            </div>
-          </article>
-          {others.length > 0 ? (
-            <section className="also" aria-labelledby="also-heading">
-              <h2 id="also-heading">Где ещё</h2>
-              <ul>
-                {others.map((link) => {
-                  const parts = [link.source];
-                  const narrator = link.narrator?.trim();
-                  if (narrator) parts.push(`читает ${narrator}`);
-                  return (
-                    <li key={link.url}>
-                      <a href={link.url} target="_blank" rel="noopener noreferrer">
-                        <span>
-                          {parts.join(" · ")}
-                          {link.durationMinutes !== null ? (
-                            <>
-                              {" · "}
-                              <span className="nowrap">{formatDuration(link.durationMinutes)}</span>
-                            </>
-                          ) : null}
-                          {link.paid ? " · платно" : ""}
-                        </span>
-                        <OutIcon />
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </section>
-          ) : null}
-          {entry.kind === "podcast" ? <FreshEpisodes slug={entry.slug} /> : null}
-        </div>
-        {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
-      </main>
-    </div>
+            </article>
+            {others.length > 0 ? (
+              <section className="also" aria-labelledby="also-heading">
+                <h2 id="also-heading">Где ещё</h2>
+                <ul>
+                  {others.map((link) => {
+                    const parts = [link.source];
+                    const narrator = link.narrator?.trim();
+                    if (narrator) parts.push(`читает ${narrator}`);
+                    return (
+                      <li key={link.url}>
+                        <a href={link.url} target="_blank" rel="noopener noreferrer">
+                          <span>
+                            {parts.join(" · ")}
+                            {link.durationMinutes !== null ? (
+                              <>
+                                {" · "}
+                                <span className="nowrap">
+                                  {formatDuration(link.durationMinutes)}
+                                </span>
+                              </>
+                            ) : null}
+                            {link.paid ? " · платно" : ""}
+                          </span>
+                          <OutIcon />
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ) : null}
+            {entry.kind === "podcast" ? <FreshEpisodes slug={entry.slug} /> : null}
+          </div>
+          {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
+        </main>
+      </div>
+    </PageTransition>
   );
 }

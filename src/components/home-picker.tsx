@@ -1,9 +1,9 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import {
   type CSSProperties,
   type ReactNode,
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -15,6 +15,7 @@ import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
 import { parseState, stateHref } from "@/home/state";
 import type { Activity, HomeEntry, HomeState } from "@/home/types";
+import { AddressWatcher } from "./address-watcher";
 import { Art } from "./cover";
 import { HomeControls } from "./home-controls";
 import { OutIcon, ShuffleIcon, SoundIcon } from "./icons";
@@ -31,6 +32,7 @@ import {
   WASH_EASING,
   type WashFront,
 } from "./page-motion";
+import { PageTransition } from "./page-transition";
 import { PendingLink } from "./pending-link";
 import { RecordBlocks } from "./record-blocks";
 
@@ -88,20 +90,33 @@ export function HomePicker({
   initialState: HomeState;
   children?: ReactNode;
 }) {
-  const urlKey = useSearchParams().toString();
   const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
+  const skipWashRef = useRef(false);
   const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
 
-  // The address bar is the truth. useSearchParams only says that something changed:
-  // after our own replaceState it can arrive late, with an address already left behind.
-  // biome-ignore lint/correctness/useExhaustiveDependencies: urlKey is the trigger
+  // Server render and hydration use initialState. If the address already names another state,
+  // take it in a layout effect before the first paint, without starting the colour wash.
+  useLayoutEffect(() => {
+    const actual = parseAddress(window.location.search);
+    if (stateHref(actual) === stateHref(stateRef.current)) return;
+    skipWashRef.current = true;
+    stateRef.current = actual;
+    setState(actual);
+  }, []);
+
   useEffect(() => {
+    skipWashRef.current = false;
+  }, []);
+
+  // The address bar is the truth. AddressWatcher only says that something changed:
+  // after our own replaceState it can arrive late, with an address already left behind.
+  const syncAddress = useCallback(() => {
     const actual = parseAddress(window.location.search);
     if (stateHref(actual) === stateHref(stateRef.current)) return;
     stateRef.current = actual;
     setState(actual);
-  }, [urlKey]);
+  }, []);
 
   const pool = poolFor(entries, state.activity, state.time, state.pieces);
   const pick = currentPick(pool.entries, state.slug);
@@ -149,6 +164,13 @@ export function HomePicker({
 
     if (!changed || !wash) {
       paintDocumentBackground(bg);
+      paintedInkRef.current = ink;
+      return;
+    }
+
+    if (skipWashRef.current) {
+      skipWashRef.current = false;
+      setDocumentBackgroundInstant(bg);
       paintedInkRef.current = ink;
       return;
     }
@@ -369,15 +391,20 @@ export function HomePicker({
   const more = <RecordBlocks key="more" heading={heading} entries={other} />;
 
   return (
-    <div className="page" style={{ "--bg": bg, "--ink": ink } as CSSProperties}>
-      <div className="wash" ref={washRef} aria-hidden="true" />
-      {children}
-      <main id="main" tabIndex={-1} className="home">
-        <span className="sr" aria-live="polite">
-          {pickTitle ?? ""}
-        </span>
-        {phone ? [controls, record, more] : [record, controls, more]}
-      </main>
-    </div>
+    <PageTransition>
+      <div className="page" style={{ "--bg": bg, "--ink": ink } as CSSProperties}>
+        <Suspense fallback={null}>
+          <AddressWatcher onChange={syncAddress} />
+        </Suspense>
+        <div className="wash" ref={washRef} aria-hidden="true" />
+        {children}
+        <main id="main" tabIndex={-1} className="home">
+          <span className="sr" aria-live="polite">
+            {pickTitle ?? ""}
+          </span>
+          {phone ? [controls, record, more] : [record, controls, more]}
+        </main>
+      </div>
+    </PageTransition>
   );
 }

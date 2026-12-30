@@ -9,7 +9,12 @@ export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
         На слух
       </PendingLink>
       <nav aria-label="Разделы">
-        <PendingLink href="/catalog" aria-current={current === "catalog" ? "page" : undefined}>
+        {/* The catalogue is rendered on request, so it is loaded in full ahead of the click. */}
+        <PendingLink
+          href="/catalog"
+          prefetch
+          aria-current={current === "catalog" ? "page" : undefined}
+        >
           <CatalogueIcon />
           Каталог
         </PendingLink>

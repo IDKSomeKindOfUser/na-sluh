@@ -1,3 +1,5 @@
+import { mkdir } from "node:fs/promises";
+import { dirname } from "node:path";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
@@ -23,6 +25,7 @@ const MEMORY = "memory://";
 
 /** Opens a local database and brings its tables up to date. Without a folder it lives in memory. */
 export async function openDatabase(folder = MEMORY) {
+  if (folder !== MEMORY) await mkdir(dirname(folder), { recursive: true });
   const db = drizzlePglite(folder, { schema });
   await closeOnFailure(db, () => migratePglite(db, { migrationsFolder: "drizzle" }));
   return db;
