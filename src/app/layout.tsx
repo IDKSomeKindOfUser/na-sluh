@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
 import { FocusMain } from "@/components/focus-main";
+import { Motion } from "@/components/motion";
 import { OfflineWorker } from "@/components/offline-worker";
 import { PageFade } from "@/components/page-fade";
 import { TransitionOrigin } from "@/components/transition-origin";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/site";
 import "./globals.css";
 import "./transitions.css";
+import "./motion.css";
+import "./logo.css";
+import "./keys.css";
+import "./cards.css";
+import "./marks.css";
+import "./controls.css";
 
 const onest = Onest({
   subsets: ["latin", "cyrillic"],
@@ -58,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <OfflineWorker />
         <TransitionOrigin />
         <PageFade />
+        <Motion />
         {children}
       </body>
     </html>

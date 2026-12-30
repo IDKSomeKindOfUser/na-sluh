@@ -201,18 +201,6 @@ nav a,
   font-weight: 600;
 }
 
-nav a[aria-current],
-.link:hover,
-nav a:hover,
-.back:hover,
-.brand:hover,
-h1 a:hover,
-.block:hover h3 {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.075em;
-}
-
 .home {
   display: flex;
   flex-direction: column;
@@ -1280,12 +1268,6 @@ input::-moz-range-thumb {
   overflow-wrap: anywhere;
 }
 
-.also a:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.075em;
-}
-
 .also a span {
   min-width: 0;
 }
@@ -1483,12 +1465,6 @@ input::-moz-range-thumb {
   max-width: 100%;
   font-weight: 600;
   overflow-wrap: anywhere;
-}
-
-.shelf-link:hover {
-  text-decoration: underline;
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.075em;
 }
 
 .shelf-url {

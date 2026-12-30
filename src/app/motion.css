@@ -1,0 +1,149 @@
+/* One soft spring for the whole site, overshoot about 2.5 %. */
+:root {
+  --spring: linear(
+    0,
+    0.0115,
+    0.0424,
+    0.0879,
+    0.1439,
+    0.2068,
+    0.2739,
+    0.3427,
+    0.4114,
+    0.4784,
+    0.5427,
+    0.6034,
+    0.6599,
+    0.7118,
+    0.7591,
+    0.8016,
+    0.8394,
+    0.8727,
+    0.9017,
+    0.9267,
+    0.948,
+    0.9659,
+    0.9807,
+    0.9928,
+    1.0025,
+    1.01,
+    1.0158,
+    1.0199,
+    1.0227,
+    1.0244,
+    1.0253,
+    1.0253,
+    1.0248,
+    1.0239,
+    1.0226,
+    1.0211,
+    1.0195,
+    1.0178,
+    1.016,
+    1.0143,
+    1
+  );
+  /* The circle of colour. */
+  --wash: cubic-bezier(0.22, 0.62, 0.28, 1);
+}
+
+/* A copy of the control lies over it and is opened by a circle from the pointer. The engine in
+   src/motion/engine.ts adds it while the control is held and removes it afterwards. */
+:is(a, button, [role="option"])[data-held] {
+  position: relative;
+}
+
+.ink {
+  display: inherit;
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  place-items: inherit;
+  flex-direction: inherit;
+  justify-content: inherit;
+  flex-wrap: inherit;
+  grid-template-columns: inherit;
+  gap: inherit;
+  padding: inherit;
+  text-align: inherit;
+  color: var(--ink-text, var(--black));
+  pointer-events: none;
+  user-select: none;
+  clip-path: circle(0px at 50% 50%);
+  transition: clip-path 380ms var(--wash);
+  --air-x: 0.7;
+  --air-y: 0.28;
+}
+
+.ink [data-ink]::before {
+  content: attr(data-ink);
+}
+
+/* Between words an empty span would lose the space that the original text keeps. */
+.ink [data-ink] {
+  white-space: inherit;
+}
+
+.ink-blot {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 22% 12% 18% 14% / 38% 48% 34% 50%;
+  background: var(--blot-color, var(--accent));
+}
+
+h1 .ink {
+  --air-x: 0.3;
+  --air-y: 0.12;
+}
+
+h1 .ink-blot {
+  border-radius: 7% 13% 8% 6% / 26% 14% 25% 19%;
+}
+
+/* The section you are in keeps its colour. */
+nav a[aria-current] {
+  position: relative;
+  z-index: 0;
+  color: var(--black);
+}
+
+nav a[aria-current]::before {
+  content: "";
+  position: absolute;
+  inset: 3px -0.7em;
+  z-index: -1;
+  border-radius: 22% 12% 18% 14% / 38% 48% 34% 50%;
+  background: var(--accent);
+}
+
+nav a[aria-current] .ink {
+  --blot-color: var(--paper);
+}
+
+nav a:focus-visible {
+  outline-color: var(--ink);
+  outline-offset: 12px;
+}
+
+/* A press sinks the control at once and the spring brings it back. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(a, button, [role="option"]):not(.art, .key, .action, .skip) {
+    transition: transform 565ms var(--spring);
+  }
+
+  :is(a, button, [role="option"])[data-down]:not(.art, .key, .action, .skip) {
+    transform: scale(0.952);
+    transition: transform 74ms ease-out;
+  }
+
+  :is(.block, h1 a)[data-down]:not(.art, .key, .action, .skip) {
+    transform: scale(0.985);
+  }
+}
+
+@media (max-width: 740px) {
+  nav a[aria-current]::before {
+    inset-inline: 0;
+  }
+}
