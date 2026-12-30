@@ -75,6 +75,10 @@ function hasDoctype(source: string): boolean {
     // The end is searched after the whole opening mark: "<!-->" does not close a comment.
     const end = source.indexOf(close, start + open.length);
     if (end === -1) return false;
+    // The parser reads quotes inside <? ?> and would end it later than we do, past a DOCTYPE.
+    if (open === "<?" && /["']/.test(source.slice(start, end).replace(/"[^"]*"|'[^']*'/g, ""))) {
+      return true;
+    }
     index = end + close.length;
   }
 }
