@@ -1,4 +1,12 @@
-import { emptyShelf, exportShelf, migrateLegacy, parseShelf, type Shelf } from "./marks";
+import {
+  emptyShelf,
+  exportShelf,
+  migrateLegacy,
+  type OwnLink,
+  parseShelf,
+  type Shelf,
+  type Status,
+} from "./marks";
 
 /** The new storage key. It holds the same text as the export file. */
 export const SHELF_KEY = "nasluh-shelf";
@@ -75,11 +83,64 @@ function sameShelf(a: Shelf, b: Shelf): boolean {
   return sameStatuses(a.marks, b.marks) && sameStatuses(a.pending, b.pending);
 }
 
+function mergeStatusMap(
+  last: Record<string, Status>,
+  local: Record<string, Status>,
+  stored: Record<string, Status>,
+): Record<string, Status> {
+  const result = Object.create(null) as Record<string, Status>;
+  const keys = new Set([...Object.keys(last), ...Object.keys(local), ...Object.keys(stored)]);
+  for (const key of keys) {
+    const lastValue = Object.hasOwn(last, key) ? last[key] : undefined;
+    const localValue = Object.hasOwn(local, key) ? local[key] : undefined;
+    let value: Status | undefined;
+    if (localValue !== lastValue) value = localValue;
+    else if (Object.hasOwn(stored, key)) value = stored[key];
+    if (value !== undefined) result[key] = value;
+  }
+  return result;
+}
+
+function mergeLinkLists(last: OwnLink[], local: OwnLink[], stored: OwnLink[]): OwnLink[] {
+  const lastByUrl = new Map(last.map((link) => [link.url, link]));
+  const localByUrl = new Map(local.map((link) => [link.url, link]));
+  const storedUrls = new Set(stored.map((link) => link.url));
+  const result: OwnLink[] = [];
+  const used = new Set<string>();
+
+  for (const link of stored) {
+    const localTitle = localByUrl.get(link.url)?.title;
+    const lastTitle = lastByUrl.get(link.url)?.title;
+    const title = localTitle !== lastTitle ? localTitle : link.title;
+    if (title !== undefined) {
+      result.push({ url: link.url, title });
+      used.add(link.url);
+    }
+  }
+
+  for (const link of local) {
+    if (used.has(link.url) || storedUrls.has(link.url)) continue;
+    const lastTitle = lastByUrl.get(link.url)?.title;
+    if (lastTitle !== link.title) result.push({ url: link.url, title: link.title });
+  }
+
+  return result;
+}
+
+function mergeShelves(last: Shelf, local: Shelf, stored: Shelf): Shelf {
+  return {
+    marks: mergeStatusMap(last.marks, local.marks, stored.marks),
+    links: mergeLinkLists(last.links, local.links, stored.links),
+    pending: mergeStatusMap(last.pending, local.pending, stored.pending),
+  };
+}
+
 export function createShelfStore(storage: StorageLike | null): ShelfStore {
   const listeners = new Set<() => void>();
   let writeBlocked = storage === null;
   let brokenPending: string | null = null;
   let migration: Promise<void> | null = null;
+  let lastSynced: Shelf = emptyShelf();
 
   function readKey(key: string): ReadResult {
     if (storage === null) return { ok: false };
@@ -118,6 +179,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
     } catch {
       return false;
     }
+    lastSynced = shelf;
     brokenPending = null;
     return true;
   }
@@ -137,6 +199,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
     } else {
       const parsed = parseStored(read.value);
       if (parsed.broken !== null) brokenPending = parsed.broken;
+      lastSynced = parsed.shelf;
       state = { shelf: parsed.shelf, saved: true };
     }
   }
@@ -152,6 +215,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
 
     const parsed = parseStored(read.value);
     brokenPending = parsed.broken;
+    lastSynced = parsed.shelf;
     if (sameShelf(state.shelf, parsed.shelf)) return;
 
     state = { shelf: parsed.shelf, saved: true };
@@ -170,6 +234,18 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
       } else {
         const parsed = parseStored(read.value);
         base = parsed.shelf;
+        lastSynced = base;
+        brokenPending = parsed.broken;
+      }
+    } else if (!state.saved && !writeBlocked) {
+      const read = readKey(SHELF_KEY);
+      if (!read.ok) {
+        blockWrites();
+        canWrite = false;
+      } else {
+        const parsed = parseStored(read.value);
+        base = mergeShelves(lastSynced, state.shelf, parsed.shelf);
+        lastSynced = parsed.shelf;
         brokenPending = parsed.broken;
       }
     }
@@ -193,6 +269,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
         }
         const parsed = parseStored(read.value);
         baseShelf = parsed.shelf;
+        lastSynced = baseShelf;
         brokenPending = parsed.broken;
       }
 
@@ -201,7 +278,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
         blockWrites();
         return;
       }
-      const migrated = migratedRead.value !== null;
+      let migrated = migratedRead.value !== null;
 
       let rawOld: string | null = null;
       if (!migrated) {
@@ -225,6 +302,16 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
         return;
       }
 
+      const migratedAfterRead = readKey(MIGRATED_KEY);
+      if (!migratedAfterRead.ok) {
+        blockWrites();
+        return;
+      }
+      if (migratedAfterRead.value !== null) {
+        migrated = true;
+        rawOld = null;
+      }
+
       let applyBase = state.shelf;
       if (state.saved) {
         const read = readKey(SHELF_KEY);
@@ -234,6 +321,17 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
         }
         const parsed = parseStored(read.value);
         applyBase = parsed.shelf;
+        lastSynced = applyBase;
+        brokenPending = parsed.broken;
+      } else {
+        const read = readKey(SHELF_KEY);
+        if (!read.ok) {
+          blockWrites();
+          return;
+        }
+        const parsed = parseStored(read.value);
+        applyBase = mergeShelves(lastSynced, state.shelf, parsed.shelf);
+        lastSynced = parsed.shelf;
         brokenPending = parsed.broken;
       }
 

@@ -79,7 +79,8 @@ function parseStoredLink(value: unknown): OwnLink | null {
   const parsed = parseHttpUrl(value.url);
   if (parsed === null) return null;
   if (typeof value.title !== "string") return null;
-  return { url: parsed.url, title: value.title };
+  const title = value.title.trim() === "" ? parsed.parsed.hostname : value.title;
+  return { url: parsed.url, title };
 }
 
 function cleanLinks(items: unknown[]): OwnLink[] {

@@ -18,6 +18,8 @@ function applyImport(text: string): boolean {
   updateShelf((shelf) => {
     const result = importShelf(shelf, text);
     if (!result.ok) return shelf;
+    const exported = exportShelf(result.shelf);
+    if (new TextEncoder().encode(exported).length > MAX_FILE_BYTES) return shelf;
     applied = true;
     return result.shelf;
   });
