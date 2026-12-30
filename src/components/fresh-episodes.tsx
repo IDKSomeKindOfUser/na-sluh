@@ -38,7 +38,7 @@ export async function FreshEpisodes({ slug }: { slug: string }) {
   if (episodes.length === 0) return null;
 
   return (
-    <section className="also fresh" aria-labelledby="fresh-heading">
+    <section className="also fresh late-in" aria-labelledby="fresh-heading">
       <h2 id="fresh-heading">Свежие выпуски</h2>
       <ul>
         {episodes.map((episode) => {

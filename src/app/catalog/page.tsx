@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { connection } from "next/server";
 import type { CSSProperties } from "react";
 import { isFilteredCatalog } from "@/catalog/canonical";
 import { catalogHref, parseFilters } from "@/catalog/filters";
 import { catalogTopics, searchCatalog } from "@/catalog/queries";
 import { CatalogControls } from "@/components/catalog-filters";
+import { CatalogPendingProvider } from "@/components/catalog-pending";
+import { CatalogResults } from "@/components/catalog-results";
 import { ArrowIcon, BackIcon } from "@/components/icons";
 import { PageColor } from "@/components/page-color";
+import { PendingLink } from "@/components/pending-link";
 import { RecordPatch } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
@@ -78,38 +80,42 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
       <PageColor color={bg} />
       <SiteHeader current="catalog" />
       <main className="browse">
-        <div className="wrap">
-          <h1>Каталог</h1>
-          <CatalogControls filters={filters} topics={topics} total={result.total} />
-        </div>
-        <h2 className="sr">Результаты</h2>
-        {result.entries.length > 0 ? (
-          <RecordPatch entries={result.entries} />
-        ) : (
-          <div className="empty wrap">
-            <h2>Ничего не найдено</h2>
-            <p>Измените запрос или сбросьте фильтры.</p>
+        <CatalogPendingProvider>
+          <div className="wrap">
+            <h1>Каталог</h1>
+            <CatalogControls filters={filters} topics={topics} total={result.total} />
           </div>
-        )}
-        {result.pages > 1 ? (
-          <nav className="pagination wrap" aria-label="Страницы">
-            {previous !== null ? (
-              <Link className="link" href={previous}>
-                <BackIcon />
-                Назад
-              </Link>
+          <CatalogResults>
+            <h2 className="sr">Результаты</h2>
+            {result.entries.length > 0 ? (
+              <RecordPatch entries={result.entries} />
+            ) : (
+              <div className="empty wrap">
+                <h2>Ничего не найдено</h2>
+                <p>Измените запрос или сбросьте фильтры.</p>
+              </div>
+            )}
+            {result.pages > 1 ? (
+              <nav className="pagination wrap" aria-label="Страницы">
+                {previous !== null ? (
+                  <PendingLink className="link" href={previous}>
+                    <BackIcon />
+                    Назад
+                  </PendingLink>
+                ) : null}
+                <span>
+                  Страница {result.page} из {result.pages}
+                </span>
+                {next !== null ? (
+                  <PendingLink className="link" href={next}>
+                    Дальше
+                    <ArrowIcon />
+                  </PendingLink>
+                ) : null}
+              </nav>
             ) : null}
-            <span>
-              Страница {result.page} из {result.pages}
-            </span>
-            {next !== null ? (
-              <Link className="link" href={next}>
-                Дальше
-                <ArrowIcon />
-              </Link>
-            ) : null}
-          </nav>
-        ) : null}
+          </CatalogResults>
+        </CatalogPendingProvider>
       </main>
     </div>
   );

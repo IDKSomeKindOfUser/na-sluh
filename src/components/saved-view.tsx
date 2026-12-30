@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
 import { KIND_LABELS } from "@/home/format";
@@ -9,6 +8,7 @@ import { filterSaved, type SavedFilters } from "@/marks/filter";
 import type { Status } from "@/marks/marks";
 import { useShelf } from "@/marks/use-shelf";
 import { DownIcon, SearchIcon } from "./icons";
+import { PendingLink } from "./pending-link";
 import { RecordPatch } from "./record-blocks";
 import { ShelfPanel } from "./shelf-panel";
 
@@ -18,11 +18,11 @@ const EMPTY_FILTERS: SavedFilters = { query: "", topic: "", kind: "", sitting: "
 
 function DoneList({ entries }: { entries: HomeEntry[] }) {
   return (
-    <section className="more" aria-labelledby="done-heading">
+    <section className="more late-in" aria-labelledby="done-heading">
       <div className="section-head wrap">
         <h2 id="done-heading">Дослушано</h2>
       </div>
-      <RecordPatch entries={entries} />
+      <RecordPatch entries={entries} className="late-in" />
     </section>
   );
 }
@@ -49,12 +49,12 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
   if (want.length === 0) {
     lists = (
       <>
-        <div className="empty wrap">
+        <div className="empty wrap late-in">
           <h2>Пока ничего не отложено</h2>
           <p>
-            <Link className="link" href="/catalog">
+            <PendingLink className="link" href="/catalog">
               В каталог
-            </Link>
+            </PendingLink>
           </p>
         </div>
         {done.length > 0 ? <DoneList entries={done} /> : null}
@@ -76,7 +76,7 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
 
     lists = (
       <>
-        <div className="wrap">
+        <div className="wrap late-in">
           <form onSubmit={submit}>
             <div className="filters">
               <label>
@@ -159,9 +159,9 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
         </div>
         <h2 className="sr">Результаты</h2>
         {shown.length > 0 ? (
-          <RecordPatch entries={shown} />
+          <RecordPatch entries={shown} className="late-in" />
         ) : (
-          <div className="empty wrap">
+          <div className="empty wrap late-in">
             <h2>Ничего не найдено</h2>
             <p>Измените запрос или сбросьте фильтры.</p>
           </div>

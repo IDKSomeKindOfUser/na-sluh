@@ -1,7 +1,7 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { ArrowIcon } from "@/components/icons";
 import { PageColor } from "@/components/page-color";
+import { PendingLink } from "@/components/pending-link";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 
@@ -17,10 +17,10 @@ export default function NotFound() {
       <SiteHeader />
       <main className="wrap error">
         <h1>Такой записи нет</h1>
-        <Link className="link" href="/catalog">
+        <PendingLink className="link" href="/catalog">
           В каталог
           <ArrowIcon />
-        </Link>
+        </PendingLink>
       </main>
     </div>
   );

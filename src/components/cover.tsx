@@ -1,5 +1,5 @@
-import Link from "next/link";
 import type { HomeEntry } from "@/home/types";
+import { PendingLink } from "./pending-link";
 
 const RAYS = Array.from({ length: 17 }, (_, index) => index * 10);
 const RINGS = [219, 242, 269, 299];
@@ -70,13 +70,13 @@ export function Art({
   );
   if (!linked) return <div className={className}>{content}</div>;
   return (
-    <Link
+    <PendingLink
       className={className}
       href={`/item/${entry.slug}`}
       aria-label={`Подробнее о «${entry.title}»`}
       tabIndex={-1}
     >
       {content}
-    </Link>
+    </PendingLink>
   );
 }

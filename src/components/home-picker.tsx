@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   type CSSProperties,
@@ -19,6 +18,16 @@ import type { Activity, HomeEntry, HomeState } from "@/home/types";
 import { Art } from "./cover";
 import { HomeControls } from "./home-controls";
 import { OutIcon, ShuffleIcon, SoundIcon } from "./icons";
+import {
+  fadeDelayFor,
+  fadeIn,
+  paintDocumentBackground,
+  prefersReducedMotion,
+  setDocumentBackgroundInstant,
+  WASH_DURATION,
+  WASH_EASING,
+} from "./page-motion";
+import { PendingLink } from "./pending-link";
 import { RecordBlocks } from "./record-blocks";
 
 const PHONE_QUERY = "(max-width: 740px)";
@@ -47,9 +56,24 @@ function parseAddress(urlKey: string): HomeState {
   return parseState(params);
 }
 
-export function HomePicker({ entries, children }: { entries: HomeEntry[]; children?: ReactNode }) {
+interface WashLayer {
+  el: HTMLDivElement;
+  bg: string;
+  ink: string;
+  anim: Animation;
+}
+
+export function HomePicker({
+  entries,
+  initialState,
+  children,
+}: {
+  entries: HomeEntry[];
+  initialState: HomeState;
+  children?: ReactNode;
+}) {
   const urlKey = useSearchParams().toString();
-  const [state, setState] = useState<HomeState>(() => parseAddress(urlKey));
+  const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
   const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
 
@@ -75,38 +99,117 @@ export function HomePicker({ entries, children }: { entries: HomeEntry[]; childr
     document.title = pickTitle === null ? "На слух" : `${pickTitle} — На слух`;
   }, [pickTitle]);
 
-  // The new colour spreads in a circle from the cover, over the old one kept on <html>.
+  // The new colour spreads in a circle from the cover. Every change adds a layer
+  // above the old ones, so a rapid click never rolls the screen back to an older colour.
   // A plain layer, not a view transition: that one swallows clicks while it runs.
   const washRef = useRef<HTMLDivElement>(null);
+  const layersRef = useRef<WashLayer[]>([]);
+  const fadeRef = useRef<Animation[]>([]);
   const shownId = useRef(pick?.id);
+  // Ink of the last colour that finished spreading: the one <html> has.
+  const paintedInkRef = useRef<string>(ink);
+
   useLayoutEffect(() => {
-    const paint = () => {
-      document.documentElement.style.backgroundColor = bg;
+    return () => {
+      for (const animation of fadeRef.current) animation.cancel();
+      fadeRef.current = [];
+      const layers = layersRef.current;
+      layersRef.current = [];
+      for (const layer of layers) {
+        layer.anim.onfinish = null;
+        layer.anim.cancel();
+        layer.el.remove();
+      }
     };
+  }, []);
+
+  useLayoutEffect(() => {
     const wash = washRef.current;
     const changed = shownId.current !== pick?.id;
     shownId.current = pick?.id;
-    if (!changed || !wash || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      paint();
+
+    for (const animation of fadeRef.current) animation.cancel();
+    fadeRef.current = [];
+
+    if (!changed || !wash) {
+      paintDocumentBackground(bg);
+      paintedInkRef.current = ink;
       return;
     }
+
+    if (prefersReducedMotion()) {
+      const layers = layersRef.current;
+      layersRef.current = [];
+      for (const layer of layers) {
+        layer.anim.onfinish = null;
+        layer.anim.cancel();
+        layer.el.remove();
+      }
+      setDocumentBackgroundInstant(bg);
+      paintedInkRef.current = ink;
+      return;
+    }
+
+    // Any of these may still be behind the header while the new circle travels.
+    const inksBehind = [paintedInkRef.current, ...layersRef.current.map((layer) => layer.ink)];
+
     const box = document.querySelector(".sleeve")?.getBoundingClientRect();
-    const x = box ? box.left + box.width / 2 : window.innerWidth / 2;
-    const y = box ? box.top + box.height / 2 : 0;
+    const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
+    const cy = box ? box.top + box.height / 2 : 0;
     const radius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y),
+      Math.max(cx, window.innerWidth - cx),
+      Math.max(cy, window.innerHeight - cy),
     );
-    const spread = wash.animate(
+
+    const layerEl = document.createElement("div");
+    layerEl.className = "wash-layer";
+    layerEl.style.backgroundColor = bg;
+    wash.append(layerEl);
+    const spread = layerEl.animate(
       [
-        { clipPath: `circle(0px at ${x}px ${y}px)` },
-        { clipPath: `circle(${radius + 2}px at ${x}px ${y}px)` },
+        { clipPath: `circle(0px at ${cx}px ${cy}px)` },
+        { clipPath: `circle(${radius + 2}px at ${cx}px ${cy}px)` },
       ],
-      { duration: 460, easing: "cubic-bezier(.22,.62,.28,1)" },
+      { duration: WASH_DURATION, easing: WASH_EASING, fill: "forwards" },
     );
-    spread.onfinish = paint;
-    return () => spread.cancel();
-  }, [bg, pick?.id]);
+    const entry: WashLayer = { el: layerEl, bg, ink, anim: spread };
+    layersRef.current.push(entry);
+    spread.onfinish = () => {
+      const layers = layersRef.current;
+      const index = layers.indexOf(entry);
+      if (index === -1) return;
+      setDocumentBackgroundInstant(entry.bg);
+      paintedInkRef.current = entry.ink;
+      const removed = layers.splice(0, index + 1);
+      for (const layer of removed) {
+        layer.anim.onfinish = null;
+        layer.anim.cancel();
+        layer.el.remove();
+      }
+    };
+
+    const targets: Element[] = [];
+    const art = document.querySelector("main .art");
+    if (art !== null) targets.push(art);
+    for (const child of document.querySelectorAll(".feature .copy > :not(.actions)")) {
+      targets.push(child);
+    }
+    const more = document.querySelector("main.home .more");
+    if (more !== null) targets.push(more);
+    const moreHead = more?.querySelector(".section-head") ?? null;
+    if (inksBehind.some((other) => other !== ink)) {
+      const header = document.querySelector("header");
+      if (header !== null) targets.push(header);
+      const controls = document.querySelector(".controls");
+      if (controls !== null) targets.push(controls);
+      const another = document.querySelector(".another");
+      if (another !== null) targets.push(another);
+    }
+    fadeRef.current = fadeIn(targets, (element) => {
+      const measured = element === more && moreHead !== null ? moreHead : element;
+      return fadeDelayFor(measured, cx, cy, radius);
+    });
+  }, [bg, ink, pick?.id]);
 
   const apply = useCallback((next: HomeState) => {
     stateRef.current = next;
@@ -171,7 +274,7 @@ export function HomePicker({ entries, children }: { entries: HomeEntry[]; childr
               ) : null}
             </div>
             <h1>
-              <Link href={`/item/${pick.slug}`}>{pick.title}</Link>
+              <PendingLink href={`/item/${pick.slug}`}>{pick.title}</PendingLink>
             </h1>
             {kindLabel !== null && pick.author.toLowerCase() !== kindLabel.toLowerCase() ? (
               <p className="author">{pick.author}</p>

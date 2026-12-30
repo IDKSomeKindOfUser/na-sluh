@@ -164,12 +164,12 @@ export function ShelfPanel() {
             </button>
           </form>
           {!state.saved ? (
-            <p className="shelf-message" role="alert">
+            <p className="shelf-message late-in" role="alert">
               {UNSAVED_ALERT}
             </p>
           ) : null}
           {notice !== null ? (
-            <p className="shelf-message" role={notice.kind}>
+            <p key={notice.text} className="shelf-message late-in" role={notice.kind}>
               {notice.text}
             </p>
           ) : null}

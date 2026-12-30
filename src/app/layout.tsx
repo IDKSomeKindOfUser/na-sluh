@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
 import { FocusMain } from "@/components/focus-main";
+import { PageFade } from "@/components/page-fade";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/site";
 import "./globals.css";
 
@@ -48,6 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="ru" className={onest.variable}>
       <body>
         <FocusMain />
+        <PageFade />
         {children}
       </body>
     </html>

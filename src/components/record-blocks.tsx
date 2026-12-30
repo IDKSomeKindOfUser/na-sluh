@@ -1,15 +1,15 @@
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { Cover } from "./cover";
 import { ArrowIcon } from "./icons";
+import { PendingLink } from "./pending-link";
 
 function RecordCard({ entry }: { entry: HomeEntry }) {
   const bg = entry.color ?? DEFAULT_COLOR;
   const duration = entry.link.durationMinutes;
   return (
-    <Link
+    <PendingLink
       className="block"
       href={`/item/${entry.slug}`}
       style={{ "--bg": bg, "--ink": inkFor(bg) } as CSSProperties}
@@ -29,13 +29,13 @@ function RecordCard({ entry }: { entry: HomeEntry }) {
           ) : null}
         </p>
       </div>
-    </Link>
+    </PendingLink>
   );
 }
 
-export function RecordPatch({ entries }: { entries: HomeEntry[] }) {
+export function RecordPatch({ entries, className }: { entries: HomeEntry[]; className?: string }) {
   return (
-    <div className="patch">
+    <div className={className === undefined ? "patch" : `patch ${className}`}>
       {entries.map((entry) => (
         <RecordCard key={entry.id} entry={entry} />
       ))}
@@ -48,10 +48,10 @@ export function RecordBlocks({ heading, entries }: { heading: string; entries: H
     <section className="more">
       <div className="section-head wrap">
         <h2>{heading}</h2>
-        <Link className="link" href="/catalog">
+        <PendingLink className="link" href="/catalog">
           Весь каталог
           <ArrowIcon />
-        </Link>
+        </PendingLink>
       </div>
       <RecordPatch entries={entries} />
     </section>

@@ -1,26 +1,26 @@
-import Link from "next/link";
 import { BookmarkIcon, CatalogueIcon, LogoIcon } from "./icons";
+import { PendingLink } from "./pending-link";
 
 export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
   return (
     <header className="row wrap">
-      <Link href="/" className="brand">
+      <PendingLink href="/" className="brand">
         <LogoIcon />
         На слух
-      </Link>
+      </PendingLink>
       <nav aria-label="Разделы">
-        <Link href="/catalog" aria-current={current === "catalog" ? "page" : undefined}>
+        <PendingLink href="/catalog" aria-current={current === "catalog" ? "page" : undefined}>
           <CatalogueIcon />
           Каталог
-        </Link>
-        <Link
+        </PendingLink>
+        <PendingLink
           href="/saved"
           aria-label="Отложенное"
           aria-current={current === "saved" ? "page" : undefined}
         >
           <BookmarkIcon />
           <span className="nav-label">Отложенное</span>
-        </Link>
+        </PendingLink>
       </nav>
     </header>
   );

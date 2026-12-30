@@ -1,0 +1,165 @@
+"use client";
+
+const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
+
+export const QUICK_MS = 150;
+export const FAST_MS = 250;
+export const EASE_OUT = "ease-out";
+export const MOVE_EASING = "cubic-bezier(0.22,1,0.36,1)";
+export const WASH_DURATION = 460;
+export const WASH_EASING = "cubic-bezier(.22,.62,.28,1)";
+
+export function prefersReducedMotion(): boolean {
+  return typeof window !== "undefined" && window.matchMedia(REDUCE_QUERY).matches;
+}
+
+let paintedOnce = false;
+let backgroundTimer: ReturnType<typeof setTimeout> | null = null;
+
+/**
+ * Paints the colour behind the page. The first paint is instant so the server
+ * colour stays put; later page changes tween over 250ms.
+ */
+export function paintDocumentBackground(color: string, options: { instant?: boolean } = {}): void {
+  const root = document.documentElement;
+  const first = !paintedOnce;
+  paintedOnce = true;
+  if (backgroundTimer !== null) {
+    clearTimeout(backgroundTimer);
+    backgroundTimer = null;
+  }
+  if (options.instant === true || first || prefersReducedMotion()) {
+    root.style.transition = "";
+    root.style.backgroundColor = color;
+    return;
+  }
+  root.style.transition = `background-color ${FAST_MS}ms ${EASE_OUT}`;
+  // Let the browser record the old colour with the transition in place.
+  root.getBoundingClientRect();
+  root.style.backgroundColor = color;
+  backgroundTimer = setTimeout(() => {
+    backgroundTimer = null;
+    root.style.transition = "";
+  }, FAST_MS + 30);
+}
+
+export function setDocumentBackgroundInstant(color: string): void {
+  paintDocumentBackground(color, { instant: true });
+}
+
+function cubicValue(u: number, p1: number, p2: number): number {
+  const inv = 1 - u;
+  return 3 * inv * inv * u * p1 + 3 * inv * u * u * p2 + u * u * u;
+}
+
+function cubicDerivative(u: number, p1: number, p2: number): number {
+  const inv = 1 - u;
+  return 3 * inv * inv * p1 + 6 * inv * u * (p2 - p1) + 3 * u * u * (1 - p2);
+}
+
+function bezierAt(x: number, x1: number, y1: number, x2: number, y2: number): number {
+  if (x <= 0) return 0;
+  if (x >= 1) return 1;
+  let u = x;
+  for (let index = 0; index < 8; index++) {
+    const currentX = cubicValue(u, x1, x2) - x;
+    if (Math.abs(currentX) < 1e-5) return cubicValue(u, y1, y2);
+    const slope = cubicDerivative(u, x1, x2);
+    if (Math.abs(slope) < 1e-6) break;
+    u -= currentX / slope;
+  }
+  let low = 0;
+  let high = 1;
+  for (let index = 0; index < 24; index++) {
+    u = (low + high) / 2;
+    if (cubicValue(u, x1, x2) < x) low = u;
+    else high = u;
+  }
+  return cubicValue(u, y1, y2);
+}
+
+export function washProgressAt(ms: number): number {
+  const x = Math.min(1, Math.max(0, ms / WASH_DURATION));
+  return bezierAt(x, 0.22, 0.62, 0.28, 1);
+}
+
+/** Milliseconds until the wash circle reaches a distance from its centre. */
+export function washReachMs(distance: number, radius: number): number {
+  if (radius <= 0) return 0;
+  const ratio = Math.min(1, Math.max(0, distance / radius));
+  if (ratio <= 0) return 0;
+  if (ratio >= 1) return WASH_DURATION;
+  let low = 0;
+  let high = 1;
+  for (let index = 0; index < 22; index++) {
+    const mid = (low + high) / 2;
+    if (bezierAt(mid, 0.22, 0.62, 0.28, 1) < ratio) low = mid;
+    else high = mid;
+  }
+  return ((low + high) / 2) * WASH_DURATION;
+}
+
+/** Share of an ease-out fade that has already passed when opacity reaches 0.3. */
+const EASE_OUT_30 = (() => {
+  let low = 0;
+  let high = 1;
+  for (let index = 0; index < 22; index++) {
+    const mid = (low + high) / 2;
+    if (bezierAt(mid, 0, 0, 0.58, 1) < 0.3) low = mid;
+    else high = mid;
+  }
+  return (low + high) / 2;
+})();
+
+export const FADE_OPACITY_MS = 200;
+export const FADE_THRESHOLD_MS = EASE_OUT_30 * FADE_OPACITY_MS;
+
+function farthestCornerDistance(rect: DOMRect, cx: number, cy: number): number | null {
+  if (rect.width <= 0 || rect.height <= 0) return null;
+  let farthest = 0;
+  for (const x of [rect.left, rect.right]) {
+    for (const y of [rect.top, rect.bottom]) {
+      farthest = Math.max(farthest, Math.hypot(x - cx, y - cy));
+    }
+  }
+  return farthest;
+}
+
+/**
+ * Fade delay for an element: never shows it above 0.3 while the wash circle
+ * has not covered every corner of its box yet. Layout changes can move a
+ * partly hidden block into view, so the whole box counts, not just the part
+ * inside the viewport.
+ */
+export function fadeDelayFor(
+  element: Element,
+  cx: number,
+  cy: number,
+  radius: number,
+  baseDelay = 120,
+): number {
+  const rect = element.getBoundingClientRect();
+  const distance = farthestCornerDistance(rect, cx, cy);
+  if (distance === null) return baseDelay;
+  const reach = washReachMs(distance, radius);
+  return Math.max(baseDelay, Math.round(reach + 16 - FADE_THRESHOLD_MS));
+}
+
+export function fadeIn(
+  elements: Element[],
+  delayFor: (element: Element) => number,
+  duration = FADE_OPACITY_MS,
+): Animation[] {
+  if (prefersReducedMotion()) return [];
+  const animations: Animation[] = [];
+  for (const element of elements) {
+    const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration,
+      delay: delayFor(element),
+      easing: EASE_OUT,
+      fill: "backwards",
+    });
+    animations.push(animation);
+  }
+  return animations;
+}

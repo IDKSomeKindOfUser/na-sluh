@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { type CSSProperties, cache } from "react";
@@ -10,6 +9,7 @@ import { FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
 import { MarkButtons } from "@/components/mark-buttons";
 import { PageColor } from "@/components/page-color";
+import { PendingLink } from "@/components/pending-link";
 import { RecordBlocks } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
@@ -103,10 +103,10 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
       <SiteHeader />
       <main className="detail">
         <div className="wrap">
-          <Link href="/catalog" className="back">
+          <PendingLink href="/catalog" className="back">
             <BackIcon />
             Каталог
-          </Link>
+          </PendingLink>
           <article className="feature">
             <Art entry={entry} linked={false} />
             <div className={size === "" ? "copy" : `copy ${size}`}>

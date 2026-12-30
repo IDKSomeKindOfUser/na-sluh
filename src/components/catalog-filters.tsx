@@ -1,13 +1,23 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { type FormEvent, type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
+import {
+  type FormEvent,
+  type MouseEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { type CatalogFilters, catalogHref, QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
 import type { TopicOption } from "@/catalog/queries";
 import { KIND_LABELS } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
+import { useCatalogPending } from "./catalog-pending";
 import { DownIcon, SearchIcon } from "./icons";
+import { PendingLink } from "./pending-link";
 
 const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
 const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
@@ -47,6 +57,8 @@ function filtersFrom(fields: Fields): CatalogFilters {
 
 export function CatalogControls({ filters, topics, total }: CatalogFiltersProps) {
   const router = useRouter();
+  const [isPending, startTransition] = useTransition();
+  const setCatalogPending = useCatalogPending()?.setPending;
   const [fields, setFields] = useState<Fields>(() => fieldsFrom(filters));
   const fieldsRef = useRef(fields);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -100,6 +112,10 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
 
   useEffect(() => stopTimer, [stopTimer]);
 
+  useLayoutEffect(() => {
+    setCatalogPending?.(isPending);
+  }, [isPending, setCatalogPending]);
+
   const applyNow = useCallback(
     (next: Fields) => {
       stopTimer();
@@ -107,7 +123,9 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
       if (href === latestHrefRef.current) return;
       ownHrefsRef.current.add(href);
       latestHrefRef.current = href;
-      router.replace(href, { scroll: false });
+      startTransition(() => {
+        router.replace(href, { scroll: false });
+      });
     },
     [router, stopTimer],
   );
@@ -137,11 +155,15 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
     }
+    event.preventDefault();
     stopTimer();
     show({ query: "", topic: "", kind: "", sitting: "" });
     if (latestHrefRef.current !== "/catalog") {
       ownHrefsRef.current.add("/catalog");
       latestHrefRef.current = "/catalog";
+      startTransition(() => {
+        router.push("/catalog", { scroll: false });
+      });
     }
   };
 
@@ -225,12 +247,12 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
           </button>
         </noscript>
       </form>
-      <div className="row results">
+      <div className={isPending ? "row results is-pending" : "row results"}>
         {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
         <span role="status">Найдено · {total}</span>
-        <Link className="link" href="/catalog" onClick={reset}>
+        <PendingLink className="link" href="/catalog" onClick={reset}>
           Сбросить фильтры
-        </Link>
+        </PendingLink>
       </div>
     </>
   );
