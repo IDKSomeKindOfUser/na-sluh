@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import { parseBookPage } from "@/books/akniga";
 import { collectBooks, findRecordings, SITEMAP_INDEX_URL } from "@/books/collect";
 import { fetchAknigaPage } from "@/books/fetch";
-import { workKey } from "@/books/match";
+import { slugMayMatch, workKey } from "@/books/match";
 import { removedLinks, removeLink } from "@/books/moderate";
 import { decideBook } from "@/books/rules";
 import { closeDatabase, type Database, openDatabase } from "@/db/client";
@@ -226,4 +226,15 @@ describe("после повторного ревью", () => {
     expect(await db.select().from(links)).toMatchObject([{ hiddenAt: now }]);
     expect(await db.select().from(bookPages)).toMatchObject([{ url: address }]);
   });
+});
+
+test.each([
+  ["86-kuk-glen-chernyy-otryad", "Чёрный Отряд", ["Глен Кук"]],
+  [
+    "strugackie-arkadiy-i-boris-piknik-na-obochine",
+    "Пикник на обочине",
+    ["Аркадий", "Борис Стругацкие"],
+  ],
+])("адрес %s подходит для «%s»", (slug, title, authors) => {
+  expect(slugMayMatch(`${site}/${slug}`, title, authors)).toBe(true);
 });

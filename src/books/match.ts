@@ -97,6 +97,11 @@ function candidatesFor(title: string, authors: string[]): Set<string> {
     candidates.add([...allWords, ...titleWords].join("-"));
     candidates.add([...[...allWords].reverse(), ...titleWords].join("-"));
   }
+  // A shared surname: "Аркадий и Борис Стругацкие" is "strugackie-arkadiy-i-boris" on akniga.
+  const [first, second] = authorWordLists;
+  if (authorWordLists.length === 2 && first?.length === 1 && second?.length === 2) {
+    candidates.add([second[1], first[0], "i", second[0], ...titleWords].join("-"));
+  }
   if (authorWordLists.length === 0 && titleWords.length > 0) {
     candidates.add(titleWords.join("-"));
   }
@@ -120,7 +125,9 @@ export function slugMayMatch(url: string, title: string, authors: string[]): boo
   const slug = slugFromUrl(url);
   if (slug === null) return false;
   const candidates = candidatesFor(title, authors);
-  if (candidates.has(slug)) return true;
-  const withoutNumber = slug.replace(/[-_]\d+$/, "");
-  return withoutNumber !== slug && candidates.has(withoutNumber);
+  // akniga numbers some addresses in front or behind: "86-kuk-...", "...-malchik-2".
+  const bare = slug.replace(/^\d+-/, "");
+  return [slug, bare, slug.replace(/[-_]\d+$/, ""), bare.replace(/[-_]\d+$/, "")].some((form) =>
+    candidates.has(form),
+  );
 }
