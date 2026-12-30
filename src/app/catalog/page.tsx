@@ -20,9 +20,13 @@ const CATALOG_DESCRIPTION =
 export async function generateMetadata({ searchParams }: PageProps<"/catalog">): Promise<Metadata> {
   const params = await searchParams;
   const filtered = ["q", "topic", "kind", "sitting"].some((key) => params[key] !== undefined);
-  const rawPage = typeof params.page === "string" ? params.page : undefined;
-  const page = rawPage !== undefined && /^[1-9][0-9]{0,3}$/.test(rawPage) ? rawPage : null;
-  const canonical = filtered || page === null ? "/catalog" : `/catalog?page=${page}`;
+  const requested = parseFilters(params);
+  // A number past the end shows the last page, so the canonical address names what is shown.
+  const page =
+    !filtered && requested.page > 1
+      ? (await searchCatalog(await sharedDatabase(), requested)).page
+      : 1;
+  const canonical = page > 1 ? `/catalog?page=${page}` : "/catalog";
 
   return {
     title: CATALOG_TITLE,

@@ -293,3 +293,13 @@ export function importShelf(
     },
   };
 }
+
+/** A file larger than this is not loaded. */
+export const MAX_FILE_BYTES = 1024 * 1024;
+/** Links stop short of the file limit, so marks added later still fit into a loadable file. */
+const MARKS_RESERVE_BYTES = 128 * 1024;
+
+export function fitsFile(shelf: Shelf): boolean {
+  const bytes = new TextEncoder().encode(exportShelf(shelf)).length;
+  return bytes <= MAX_FILE_BYTES - MARKS_RESERVE_BYTES;
+}
