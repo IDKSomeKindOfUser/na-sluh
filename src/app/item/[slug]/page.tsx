@@ -7,6 +7,7 @@ import { homeEntries } from "@/catalog/home-entries";
 import { entryBySlug, similarEntries } from "@/catalog/queries";
 import { Art } from "@/components/cover";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
+import { MarkButtons } from "@/components/mark-buttons";
 import { PageColor } from "@/components/page-color";
 import { RecordBlocks } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
@@ -101,6 +102,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                 </a>
               </div>
               <p className="platform">{mainParts.join(" · ")}</p>
+              <MarkButtons slug={entry.slug} />
             </div>
           </article>
           {others.length > 0 ? (

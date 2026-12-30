@@ -1,4 +1,16 @@
-import { and, asc, count, countDistinct, eq, exists, gte, isNull, or, sql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  count,
+  countDistinct,
+  eq,
+  exists,
+  gte,
+  isNotNull,
+  isNull,
+  or,
+  sql,
+} from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { entries, links, sources, topics } from "@/db/schema";
 import { byRecommended } from "@/home/recommend";
@@ -197,6 +209,16 @@ export function similarEntries(
 }
 
 /** Old record titles to new addresses, for moving the marks of the old site. */
-export async function legacySlugs(_db: Database): Promise<Record<string, string>> {
-  return {};
+export async function legacySlugs(db: Database): Promise<Record<string, string>> {
+  const rows = await db
+    .select({ legacyId: entries.legacyId, slug: entries.slug })
+    .from(entries)
+    .where(
+      and(eq(entries.status, "published"), isNotNull(entries.legacyId), visibleLinkExists(db)),
+    );
+  const pairs: [string, string][] = [];
+  for (const row of rows) {
+    if (row.legacyId !== null) pairs.push([row.legacyId, row.slug]);
+  }
+  return Object.fromEntries(pairs);
 }

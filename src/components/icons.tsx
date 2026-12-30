@@ -38,6 +38,23 @@ export function CatalogueIcon() {
   );
 }
 
+export function BookmarkIcon() {
+  return (
+    <svg aria-hidden="true" className="i-bookmark" viewBox="0 0 24 24">
+      <path d="M6 4h12v16l-6-4-6 4Z" />
+    </svg>
+  );
+}
+
+export function DoneIcon() {
+  return (
+    <svg aria-hidden="true" className="i-done" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <path className="check" d="m8 12 3 3 5-6" />
+    </svg>
+  );
+}
+
 export function BackIcon() {
   return (
     <svg aria-hidden="true" className="i-back" viewBox="0 0 24 24">
