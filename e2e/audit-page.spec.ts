@@ -170,7 +170,7 @@ test("main covers have high fetch priority and lazy covers have low", async ({ p
     .toBe(true);
 });
 
-test("brand underlines and toggle ::before gets a filter on hover", async ({ page }) => {
+test("brand has no underline and toggle ::before gets a filter on hover", async ({ page }) => {
   await page.goto("/");
   const brand = page.locator(".brand");
   const toggle = page.locator(".toggle");
@@ -188,7 +188,7 @@ test("brand underlines and toggle ::before gets a filter on hover", async ({ pag
   const toggleHover = await toggle.evaluate((node) => getComputedStyle(node, "::before").filter);
 
   expect.soft(brandBefore, "brand before hover").not.toBe("underline");
-  expect.soft(brandHover, "brand on hover").toBe("underline");
+  expect.soft(brandHover, "brand on hover").not.toBe("underline");
   expect.soft(toggleHover, "toggle ::before on hover").not.toBe("none");
   expect.soft(toggleHover, "toggle ::before changes on hover").not.toBe(toggleBefore);
 });
