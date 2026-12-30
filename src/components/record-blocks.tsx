@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { Cover } from "./cover";
+import { FlyingCover } from "./flying-cover";
 import { ArrowIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
@@ -14,9 +15,11 @@ function RecordCard({ entry }: { entry: HomeEntry }) {
       href={`/item/${entry.slug}`}
       style={{ "--bg": bg, "--ink": inkFor(bg) } as CSSProperties}
     >
-      <div className="thumb">
-        <Cover entry={entry} loading="lazy" />
-      </div>
+      <FlyingCover slug={entry.slug}>
+        <div className="thumb">
+          <Cover entry={entry} loading="lazy" />
+        </div>
+      </FlyingCover>
       <div>
         <h3>{entry.title}</h3>
         <p>

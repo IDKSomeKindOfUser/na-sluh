@@ -1,4 +1,5 @@
 import type { HomeEntry } from "@/home/types";
+import { FlyingCover } from "./flying-cover";
 import { PendingLink } from "./pending-link";
 
 const RAYS = Array.from({ length: 17 }, (_, index) => index * 10);
@@ -70,9 +71,11 @@ export function Art({
         ))}
       </svg>
       <span className="record" />
-      <span className="sleeve">
-        <Cover entry={entry} />
-      </span>
+      <FlyingCover slug={entry.slug}>
+        <span className="sleeve">
+          <Cover entry={entry} />
+        </span>
+      </FlyingCover>
     </>
   );
   if (!linked) return <div className={className}>{content}</div>;

@@ -3,8 +3,10 @@ import { Onest } from "next/font/google";
 import { FocusMain } from "@/components/focus-main";
 import { OfflineWorker } from "@/components/offline-worker";
 import { PageFade } from "@/components/page-fade";
+import { TransitionOrigin } from "@/components/transition-origin";
 import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/site";
 import "./globals.css";
+import "./transitions.css";
 
 const onest = Onest({
   subsets: ["latin", "cyrillic"],
@@ -54,6 +56,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </a>
         <FocusMain />
         <OfflineWorker />
+        <TransitionOrigin />
         <PageFade />
         {children}
       </body>

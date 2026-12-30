@@ -1,0 +1,152 @@
+/* Page transitions: the new page opens in a circle from the click, covers fly between pages. */
+
+/* One soft spring for the whole site, overshoot about 2.5 %. */
+:root {
+  --spring: linear(
+    0,
+    0.0115,
+    0.0424,
+    0.0879,
+    0.1439,
+    0.2068,
+    0.2739,
+    0.3427,
+    0.4114,
+    0.4784,
+    0.5427,
+    0.6034,
+    0.6599,
+    0.7118,
+    0.7591,
+    0.8016,
+    0.8394,
+    0.8727,
+    0.9017,
+    0.9267,
+    0.948,
+    0.9659,
+    0.9807,
+    0.9928,
+    1.0025,
+    1.01,
+    1.0158,
+    1.0199,
+    1.0227,
+    1.0244,
+    1.0253,
+    1.0253,
+    1.0248,
+    1.0239,
+    1.0226,
+    1.0211,
+    1.0195,
+    1.0178,
+    1.016,
+    1.0143,
+    1
+  );
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* The live colour behind the page changes during the transition; keep its snapshots still. */
+::view-transition-group(root) {
+  animation: none;
+  z-index: 0;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+/* Pages: the old snapshot stays as it was seen, the new one opens in a circle over it. */
+::view-transition-group(.page) {
+  animation: none;
+  z-index: 1;
+}
+
+::view-transition-old(.page) {
+  animation: none;
+  opacity: 1;
+  mix-blend-mode: normal;
+}
+
+::view-transition-new(.page) {
+  animation: page-circle 520ms cubic-bezier(0.22, 0.62, 0.28, 1) both;
+  mix-blend-mode: normal;
+}
+
+@keyframes page-circle {
+  from {
+    clip-path: circle(0px at var(--wash-x, 50%) var(--wash-y, 0px));
+  }
+
+  to {
+    clip-path: circle(var(--wash-r, 150vmax) at var(--wash-x, 50%) var(--wash-y, 0px));
+  }
+}
+
+/* Opaque page snapshots while a transition runs; live home keeps its wash layers. */
+.page[style*="view-transition-name"] {
+  background-color: var(--bg, transparent);
+}
+
+/* Shared cover: flies above both pages from the card to its place on the record page. */
+::view-transition-group(.cover) {
+  z-index: 3;
+  animation-duration: 560ms;
+  animation-timing-function: var(--spring);
+  animation-fill-mode: both;
+}
+
+::view-transition-image-pair(.cover) {
+  isolation: isolate;
+}
+
+::view-transition-old(.cover),
+::view-transition-new(.cover) {
+  height: 100%;
+  object-fit: contain;
+  mix-blend-mode: plus-lighter;
+}
+
+::view-transition-old(.cover) {
+  animation: cover-out 160ms ease-out both;
+}
+
+::view-transition-new(.cover) {
+  animation: cover-in 160ms ease-out both;
+}
+
+@keyframes cover-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-image-pair(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must stop every view transition animation */
+    animation: none !important;
+    mix-blend-mode: normal;
+  }
+
+  ::view-transition-old(*) {
+    /* biome-ignore lint/complexity/noImportantStyles: the new page replaces the old one at once */
+    opacity: 0 !important;
+  }
+}
