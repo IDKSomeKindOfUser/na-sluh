@@ -23,3 +23,13 @@ test("размер считается в байтах, а не в символа
   };
   expect(fitsFile(shelf)).toBe(false);
 });
+
+test("файл с отметками поверх полной полки всё ещё загружается обратно", () => {
+  const shelf: Shelf = {
+    ...shelfWithTitle(MAX_FILE_BYTES - 128 * 1024 - 1024),
+    marks: Object.fromEntries(
+      Array.from({ length: 200 }, (_, index) => [`record-number-${index}`, "want" as const]),
+    ),
+  };
+  expect(fitsFile(shelf)).toBe(true);
+});
