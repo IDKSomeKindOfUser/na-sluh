@@ -51,7 +51,21 @@ export function CatalogueIcon() {
 export function BookmarkIcon() {
   return (
     <svg aria-hidden="true" className="i-bookmark" viewBox="0 0 24 24">
-      <path d="M6 4h12v16l-6-4-6 4Z" />
+      <g className="ribbon">
+        <path d="M6 15V4h12v11" />
+        <g className="tail">
+          <path d="M6 15v5l6-4 6 4v-5" />
+        </g>
+        <g className="pour">
+          <path d="M6 4h12v11H6Z" />
+          <g className="tail">
+            <path d="M6 14h12v6l-6-4-6 4Z" />
+          </g>
+        </g>
+      </g>
+      <path className="dash" d="M4 10 1 8" />
+      <path className="dash" d="M20 9l3-2" />
+      <path className="dash" d="M20 13l3 1" />
     </svg>
   );
 }
@@ -59,7 +73,12 @@ export function BookmarkIcon() {
 export function DoneIcon() {
   return (
     <svg aria-hidden="true" className="i-done" viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="9" />
+      <circle className="echo" cx="12" cy="12" r="9" />
+      <circle className="disc" cx="12" cy="12" r="9" />
+      <g className="spin">
+        <circle cx="12" cy="12" r="9" />
+        <path className="glint" d="M7.5 4.2A9 9 0 0 1 13 3.06" />
+      </g>
       <path className="check" d="m8 12 3 3 5-6" />
     </svg>
   );

@@ -6,7 +6,7 @@ import { FlyingCover } from "./flying-cover";
 import { ArrowIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
-function RecordCard({
+export function RecordCard({
   entry,
   neighbour,
   loading,

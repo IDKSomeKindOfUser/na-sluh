@@ -1,1 +1,288 @@
 /* Marks, the shelf and lists that change length. */
+
+/* The two marks: bookmark pours with colour, done draws its check and turns. */
+.marks {
+  --out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.mark-label {
+  display: inline-block;
+}
+
+/* Drawn in two rows: row one is always «ить», row two is always «ено». The other word is
+   painted by ::before from data-other, so textContent and the accessible name stay one word. */
+.drum {
+  position: relative;
+  display: inline-block;
+  height: 1.5em;
+  min-width: 1.78em;
+  overflow: clip;
+  vertical-align: bottom;
+  white-space: nowrap;
+}
+
+.drum-word,
+.drum-ghost {
+  display: inline-block;
+  white-space: nowrap;
+  text-align: left;
+}
+
+.drum-ghost {
+  position: absolute;
+  left: 0;
+  top: 1.5em;
+}
+
+.drum-ghost::before {
+  content: attr(data-other);
+}
+
+.i-bookmark,
+.i-done {
+  overflow: visible;
+}
+
+/* The header keeps the old outline bookmark; the pour layer belongs to the mark button. */
+.i-bookmark .pour {
+  visibility: hidden;
+}
+
+.marks .i-bookmark .pour {
+  visibility: visible;
+}
+
+.i-bookmark .dash,
+.marks .dash {
+  opacity: 0;
+}
+
+.marks .link svg {
+  fill: none;
+}
+
+.marks .link {
+  --mark-fill: var(--accent);
+  --mark-cutout: var(--black);
+}
+
+.marks .ink {
+  --mark-fill: var(--black);
+  --mark-cutout: var(--accent);
+}
+
+.marks :is(.disc, .pour) {
+  fill: var(--mark-fill);
+  stroke: none;
+}
+
+.marks .pour {
+  clip-path: inset(0 0 100%);
+}
+
+.marks [aria-pressed="true"] .pour {
+  clip-path: inset(0);
+}
+
+.marks .disc,
+.marks .echo {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.marks .disc {
+  transform: scale(0);
+}
+
+.marks [aria-pressed="true"] .disc {
+  transform: scale(1);
+}
+
+.marks .echo {
+  opacity: 0;
+  stroke-width: 0.8;
+}
+
+.marks .spin {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.marks .glint {
+  opacity: 0;
+  stroke: var(--bg);
+  stroke-width: 1.2;
+}
+
+.marks .ink .glint {
+  stroke: var(--accent);
+}
+
+.marks .ribbon,
+.marks .tail,
+.marks .dash {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.marks .ribbon,
+.marks .tail {
+  transform-origin: center top;
+}
+
+.marks .check {
+  fill: none;
+  stroke: var(--mark-cutout);
+  stroke-width: 2.2;
+  stroke-dasharray: 13;
+  stroke-dashoffset: 13;
+}
+
+.marks [aria-pressed="true"] .check {
+  stroke-dashoffset: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marks-live .pour {
+    transition: clip-path 215ms ease-in;
+  }
+
+  .marks-live [aria-pressed="true"] .pour {
+    transition: clip-path 340ms var(--wash);
+  }
+
+  .marks-live .disc {
+    transition: transform 200ms var(--out) 110ms;
+  }
+
+  .marks-live [aria-pressed="true"] .disc {
+    transition: transform 260ms var(--out);
+  }
+
+  .marks-live .check {
+    transition: stroke-dashoffset 150ms ease-in;
+  }
+
+  .marks-live [aria-pressed="true"] .check {
+    transition: stroke-dashoffset 330ms var(--out) 215ms;
+  }
+}
+
+/* Lists that get shorter: height folds, rows fade and slide. */
+.fold {
+  display: flow-root;
+}
+
+.fold[data-fold="closed"] {
+  opacity: 0;
+  transform: translateY(-14px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .fold {
+    transition:
+      opacity 300ms ease-out 90ms,
+      transform 440ms cubic-bezier(0.4, 0, 0.15, 1);
+  }
+
+  .fold[data-fold="closed"] {
+    transition:
+      opacity 300ms ease-out,
+      transform 440ms cubic-bezier(0.4, 0, 0.15, 1);
+  }
+}
+
+.saved-patch {
+  position: relative;
+}
+
+/* Saved cards keep their last-of-type layout while a leaving ghost sits after them. */
+.saved-patch .block:last-of-type:nth-child(6n + 1),
+.saved-patch .block:only-of-type {
+  grid-column: 1 / -1;
+}
+
+.saved-patch .block:last-of-type:nth-child(6n + 2) {
+  grid-row: span 2;
+}
+
+.saved-patch .block:last-of-type:nth-child(6n + 4) {
+  grid-column: 1 / -1;
+}
+
+.saved-patch .block:last-of-type:nth-child(6n + 5) {
+  grid-column: span 4;
+}
+
+@media (max-width: 740px) {
+  .saved-patch .block:nth-child(3n + 2):not(:last-of-type) .thumb {
+    height: clamp(120px, 40vw, 165px);
+  }
+
+  .saved-patch .block:nth-child(3n + 2):not(:last-of-type) img {
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .saved-patch .block:nth-child(3n + 2):not(:last-of-type) .missing {
+    height: 100%;
+  }
+
+  .saved-patch .block:last-of-type:nth-child(3n + 2) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    gap: 6%;
+  }
+
+  .saved-patch .block:last-of-type:nth-child(3n + 2) .thumb {
+    width: min(39%, 172px);
+    height: auto;
+  }
+
+  .saved-patch .block:last-of-type:nth-child(3n + 2) img {
+    height: auto;
+    object-fit: contain;
+  }
+}
+
+.fold-ghost {
+  display: flex;
+  align-items: center;
+  isolation: isolate;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.fold-ghost .thumb img {
+  max-height: var(--ghost-img-max, 176px);
+}
+
+.shelf-list {
+  position: relative;
+}
+
+.shelf-list > .shelf-item {
+  position: relative;
+}
+
+.shelf-list .shelf-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 18px;
+  min-width: 0;
+  padding-block: 10px;
+  border-top: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.shelf-list > li:last-child .shelf-row {
+  border-bottom: 1px solid color-mix(in srgb, currentColor 32%, transparent);
+}
+
+.shelf-list .shelf-row.shelf-ghost {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}

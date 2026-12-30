@@ -1,6 +1,13 @@
 "use client";
 
-import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
+import {
+  type ChangeEvent,
+  type FormEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   addLink,
   canAddLink,
@@ -14,12 +21,18 @@ import {
   restoreLink,
 } from "@/marks/marks";
 import { updateShelf, useShelf } from "@/marks/use-shelf";
+import { reducedMotion } from "@/motion/engine";
+import { OUT } from "@/motion/moves";
+import { keepScreenStill } from "@/motion/still";
+import { Fold, usePresenceList } from "./fold";
 
 const UNSAVED_ALERT = "Браузер не даёт сохранять отметки. Они пропадут после закрытия вкладки.";
 const FILE_ERROR = "Файл не подошёл. Отметки не изменены.";
 const SHELF_FULL_ALERT = "Полка заполнена. Уберите часть ссылок.";
 const DUPLICATE_ALERT = "Такая ссылка уже есть";
 const ADDRESS_ALERT_ID = "shelf-address-alert";
+const REMOVE_MS = 355;
+const RESTORE_MS = 480;
 
 interface Notice {
   kind: "status" | "alert";
@@ -45,6 +58,10 @@ type FocusTarget = { kind: "undo"; url: string } | { kind: "row"; url: string };
 
 type Row = { kind: "link"; link: OwnLink } | { kind: "removed"; url: string; entry: RemovedLink };
 
+function rowKey(row: Row): string {
+  return row.kind === "link" ? row.link.url : row.url;
+}
+
 function applyImport(text: string): boolean {
   let applied = false;
   updateShelf((shelf) => {
@@ -57,6 +74,87 @@ function applyImport(text: string): boolean {
   return applied;
 }
 
+interface ShelfRowProps {
+  row: Row;
+  removeRef: (url: string, node: HTMLButtonElement | null) => void;
+  undoRef: (url: string, node: HTMLButtonElement | null) => void;
+  onRemove: (url: string) => void;
+  onRestore: (url: string) => void;
+}
+
+function ShelfRow({ row, removeRef, undoRef, onRemove, onRestore }: ShelfRowProps) {
+  const rowRef = useRef<HTMLDivElement>(null);
+  const previousKind = useRef(row.kind);
+
+  useLayoutEffect(() => {
+    const element = rowRef.current;
+    const previous = previousKind.current;
+    previousKind.current = row.kind;
+    if (element === null || previous === row.kind || reducedMotion()) return;
+    let animation: Animation;
+    if (row.kind === "removed") {
+      animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
+        duration: 220,
+        delay: 120,
+        easing: "ease-out",
+        fill: "backwards",
+      });
+    } else {
+      animation = element.animate(
+        [
+          { transform: "translateX(-100%)", opacity: 0 },
+          { transform: "translateX(0)", opacity: 1 },
+        ],
+        { duration: RESTORE_MS, easing: OUT, fill: "backwards" },
+      );
+    }
+    return () => animation.cancel();
+  }, [row.kind]);
+
+  if (row.kind === "removed") {
+    return (
+      <div
+        ref={rowRef}
+        className="shelf-row"
+        style={row.entry.height > 0 ? { minHeight: row.entry.height } : undefined}
+      >
+        <span>Ссылка убрана.</span>
+        <button
+          key="undo"
+          type="button"
+          className="link"
+          aria-label={`Вернуть «${row.entry.link.title}»`}
+          ref={(node) => undoRef(row.url, node)}
+          onClick={() => onRestore(row.url)}
+        >
+          Вернуть
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div ref={rowRef} className="shelf-row">
+      <div className="shelf-main">
+        <a className="shelf-link" href={row.link.url} target="_blank" rel="noopener noreferrer">
+          {row.link.title}
+        </a>
+        <span className="shelf-url">{row.link.url}</span>
+      </div>
+      <button
+        key="remove"
+        type="button"
+        className="link"
+        aria-label={`Убрать «${row.link.title}»`}
+        ref={(node) => removeRef(row.link.url, node)}
+        onClick={() => onRemove(row.link.url)}
+      >
+        Убрать
+      </button>
+    </div>
+  );
+}
+
 export function ShelfPanel() {
   const state = useShelf();
   const [url, setUrl] = useState("");
@@ -64,13 +162,35 @@ export function ShelfPanel() {
   const [notice, setNotice] = useState<Notice | null>(null);
   const [removedRows, setRemovedRows] = useState<RemovedRows | null>(null);
   const [latestRemovedUrl, setLatestRemovedUrl] = useState<string | null>(null);
-  const [restoredUrl, setRestoredUrl] = useState<string | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
   const loadSeq = useRef(0);
   const urlInputRef = useRef<HTMLInputElement>(null);
   const undoButtonsRef = useRef(new Map<string, HTMLButtonElement>());
   const removeButtonsRef = useRef(new Map<string, HTMLButtonElement>());
   const links = state === null ? [] : state.shelf.links;
+
+  const liveByUrl = new Map(links.map((link) => [link.url, link]));
+  const removedMap = removedRows?.removed ?? null;
+  const rows: Row[] = [];
+  const placed = new Set<string>();
+  for (const itemUrl of removedRows?.order ?? links.map((link) => link.url)) {
+    const link = liveByUrl.get(itemUrl);
+    if (link !== undefined) {
+      rows.push({ kind: "link", link });
+      placed.add(itemUrl);
+      continue;
+    }
+    const entry = removedMap?.get(itemUrl);
+    if (entry !== undefined) {
+      rows.push({ kind: "removed", url: itemUrl, entry });
+      placed.add(itemUrl);
+    }
+  }
+  for (const link of links) {
+    if (!placed.has(link.url)) rows.push({ kind: "link", link });
+  }
+  const rowsByKey = new Map(rows.map((row) => [rowKey(row), row]));
+  const { entries: rowEntries, dismiss: dismissRow } = usePresenceList(rows, rowKey);
 
   useEffect(() => {
     if (focusTarget === null) return;
@@ -86,26 +206,6 @@ export function ShelfPanel() {
 
   const addressAlert =
     notice !== null && !notice.cleared && notice.source === "address" && notice.kind === "alert";
-  const liveByUrl = new Map(links.map((link) => [link.url, link]));
-  const removedMap = removedRows?.removed ?? null;
-  const rows: Row[] = [];
-  const placed = new Set<string>();
-  for (const url of removedRows?.order ?? links.map((link) => link.url)) {
-    const link = liveByUrl.get(url);
-    if (link !== undefined) {
-      rows.push({ kind: "link", link });
-      placed.add(url);
-      continue;
-    }
-    const entry = removedMap?.get(url);
-    if (entry !== undefined) {
-      rows.push({ kind: "removed", url, entry });
-      placed.add(url);
-    }
-  }
-  for (const link of links) {
-    if (!placed.has(link.url)) rows.push({ kind: "link", link });
-  }
   const latestRemoved =
     latestRemovedUrl !== null && !liveByUrl.has(latestRemovedUrl)
       ? (removedMap?.get(latestRemovedUrl) ?? null)
@@ -114,6 +214,7 @@ export function ShelfPanel() {
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    keepScreenStill();
     let outcome: string = "ok";
     updateShelf((shelf) => {
       const result = addLink(shelf, { url, title });
@@ -155,9 +256,28 @@ export function ShelfPanel() {
   };
 
   const remove = (target: string) => {
+    keepScreenStill();
     const link = links.find((item) => item.url === target);
     const row = removeButtonsRef.current.get(target)?.closest("li");
     const height = row?.getBoundingClientRect().height ?? 0;
+    if (row !== null && row !== undefined && !reducedMotion()) {
+      const face = row.querySelector<HTMLElement>(".shelf-row:not(.shelf-ghost)");
+      if (face !== null) {
+        const ghost = face.cloneNode(true) as HTMLElement;
+        ghost.classList.add("shelf-ghost");
+        ghost.setAttribute("aria-hidden", "true");
+        for (const ink of ghost.querySelectorAll(".ink")) ink.remove();
+        row.append(ghost);
+        const animation = ghost.animate(
+          [
+            { transform: "none", opacity: 1 },
+            { transform: "translateX(-100%)", opacity: 0 },
+          ],
+          { duration: REMOVE_MS, easing: OUT, fill: "forwards" },
+        );
+        animation.addEventListener("finish", () => ghost.remove());
+      }
+    }
     updateShelf((shelf) => removeLink(shelf, target));
     if (link === undefined) return;
     setRemovedRows((current) => {
@@ -171,8 +291,8 @@ export function ShelfPanel() {
       }
       if (!known.has(link.url)) order.push(link.url);
       const removed = new Map(current?.removed ?? []);
-      for (const url of [...removed.keys()]) {
-        if (links.some((item) => item.url === url)) removed.delete(url);
+      for (const itemUrl of [...removed.keys()]) {
+        if (links.some((item) => item.url === itemUrl)) removed.delete(itemUrl);
       }
       removed.set(link.url, { link, height });
       return { order, removed };
@@ -183,14 +303,19 @@ export function ShelfPanel() {
         : current,
     );
     setLatestRemovedUrl(link.url);
-    setRestoredUrl(null);
     setFocusTarget({ kind: "undo", url: link.url });
   };
 
-  const restore = (url: string) => {
+  const restore = (urlToRestore: string) => {
     if (removedRows === null) return;
-    const entry = removedRows.removed.get(url);
+    const entry = removedRows.removed.get(urlToRestore);
     if (entry === undefined) return;
+    keepScreenStill();
+    undoButtonsRef.current
+      .get(urlToRestore)
+      ?.closest("li")
+      ?.querySelector(".shelf-ghost")
+      ?.remove();
     const { link } = entry;
     let index = 0;
     let found = false;
@@ -231,7 +356,6 @@ export function ShelfPanel() {
     });
     setLatestRemovedUrl((current) => (current === link.url ? null : current));
     setNotice((current) => (current !== null && current.source === "restore" ? null : current));
-    setRestoredUrl(link.url);
     setFocusTarget({ kind: "row", url: link.url });
   };
 
@@ -255,6 +379,7 @@ export function ShelfPanel() {
 
     const seq = ++loadSeq.current;
     if (file.size > MAX_FILE_BYTES) {
+      keepScreenStill();
       setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
       return;
     }
@@ -262,6 +387,7 @@ export function ShelfPanel() {
     void file.text().then(
       (text) => {
         if (loadSeq.current !== seq) return;
+        keepScreenStill();
         if (!importShelf(emptyShelf(), text).ok) {
           setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
           return;
@@ -276,6 +402,7 @@ export function ShelfPanel() {
       },
       () => {
         if (loadSeq.current !== seq) return;
+        keepScreenStill();
         setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
       },
     );
@@ -306,7 +433,10 @@ export function ShelfPanel() {
                   aria-describedby={addressAlert ? ADDRESS_ALERT_ID : undefined}
                   onChange={(event) => {
                     setUrl(event.target.value);
-                    if (notice !== null && notice.source === "address") setNotice(null);
+                    if (notice !== null && notice.source === "address") {
+                      keepScreenStill();
+                      setNotice(null);
+                    }
                   }}
                 />
               </span>
@@ -329,76 +459,55 @@ export function ShelfPanel() {
               <span className="cap">Добавить</span>
             </button>
           </form>
-          {!state.saved ? (
-            <p className="shelf-message late-in" role="alert">
-              {UNSAVED_ALERT}
-            </p>
-          ) : null}
-          {notice !== null ? (
-            <p
-              key={notice.cleared ? `cleared:${notice.text}` : notice.text}
-              id={notice.source === "address" ? ADDRESS_ALERT_ID : undefined}
-              className="shelf-message late-in"
-              role={notice.cleared ? undefined : notice.kind}
-              style={notice.cleared ? { visibility: "hidden" } : undefined}
-            >
-              {notice.text}
-            </p>
-          ) : null}
-          {rows.length > 0 ? (
+          <Fold className="fold-message" open={!state.saved} grow={false}>
+            {!state.saved ? (
+              <p className="shelf-message" role="alert">
+                {UNSAVED_ALERT}
+              </p>
+            ) : null}
+          </Fold>
+          <Fold className="fold-message" open={notice !== null} grow={false}>
+            {notice !== null ? (
+              <p
+                key={notice.cleared ? `cleared:${notice.text}` : notice.text}
+                id={notice.source === "address" ? ADDRESS_ALERT_ID : undefined}
+                className="shelf-message"
+                role={notice.cleared ? undefined : notice.kind}
+                style={notice.cleared ? { visibility: "hidden" } : undefined}
+              >
+                {notice.text}
+              </p>
+            ) : null}
+          </Fold>
+          {rowEntries.length > 0 ? (
             <ul className="shelf-list">
-              {rows.map((row) =>
-                row.kind === "link" ? (
-                  <li
-                    key={`link:${row.link.url}`}
-                    className={restoredUrl === row.link.url ? "late-in" : undefined}
+              {rowEntries.map((entry) => {
+                const row = entry.leaving ? entry.item : (rowsByKey.get(entry.key) ?? entry.item);
+                return (
+                  <Fold
+                    as="li"
+                    key={entry.key}
+                    open={!entry.leaving}
+                    fresh={entry.fresh}
+                    className="shelf-item"
+                    onExited={() => dismissRow(entry.key)}
                   >
-                    <div className="shelf-main">
-                      <a
-                        className="shelf-link"
-                        href={row.link.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        {row.link.title}
-                      </a>
-                      <span className="shelf-url">{row.link.url}</span>
-                    </div>
-                    <button
-                      type="button"
-                      className="link"
-                      aria-label={`Убрать «${row.link.title}»`}
-                      ref={(node) => {
-                        if (node === null) removeButtonsRef.current.delete(row.link.url);
-                        else removeButtonsRef.current.set(row.link.url, node);
+                    <ShelfRow
+                      row={row}
+                      removeRef={(linkUrl, node) => {
+                        if (node === null) removeButtonsRef.current.delete(linkUrl);
+                        else removeButtonsRef.current.set(linkUrl, node);
                       }}
-                      onClick={() => remove(row.link.url)}
-                    >
-                      Убрать
-                    </button>
-                  </li>
-                ) : (
-                  <li
-                    key={`removed:${row.url}`}
-                    className="late-in"
-                    style={{ minHeight: row.entry.height }}
-                  >
-                    <span>Ссылка убрана.</span>
-                    <button
-                      type="button"
-                      className="link"
-                      aria-label={`Вернуть «${row.entry.link.title}»`}
-                      ref={(node) => {
-                        if (node === null) undoButtonsRef.current.delete(row.url);
-                        else undoButtonsRef.current.set(row.url, node);
+                      undoRef={(linkUrl, node) => {
+                        if (node === null) undoButtonsRef.current.delete(linkUrl);
+                        else undoButtonsRef.current.set(linkUrl, node);
                       }}
-                      onClick={() => restore(row.url)}
-                    >
-                      Вернуть
-                    </button>
-                  </li>
-                ),
-              )}
+                      onRemove={remove}
+                      onRestore={restore}
+                    />
+                  </Fold>
+                );
+              })}
             </ul>
           ) : null}
           {/* biome-ignore lint/a11y/useSemanticElements: a status next to the list keeps the list intact */}
