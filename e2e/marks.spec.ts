@@ -473,14 +473,14 @@ test("saved page shows filters with labels and options, lists want and done and 
     SITTING_LABELS.parts,
   ]);
 
-  await expectCards(page, [want, done]);
+  await expectCards(page, [want, on, done, no]);
   const doneHeading = page.getByRole("heading", { level: 2, name: "Дослушано" });
   await expect(doneHeading).toBeVisible();
-  await expect(page.getByText(on.title, { exact: true })).toHaveCount(0);
-  await expect(page.getByText(no.title, { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "Слушаю" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Не зашло" })).toBeVisible();
   const wantBox = await cards(page).first().boundingBox();
   const doneBox = await doneHeading.boundingBox();
-  const doneCardBox = await cards(page).last().boundingBox();
+  const doneCardBox = await cards(page).nth(2).boundingBox();
   expect(wantBox?.y ?? 0).toBeLessThan(doneBox?.y ?? 0);
   expect(doneBox?.y ?? 0).toBeLessThan(doneCardBox?.y ?? 0);
 });
@@ -589,10 +589,10 @@ test("legacy marks move into the shelf once and on/no stay in storage but not on
     });
   expect(await page.evaluate((key) => localStorage.getItem(key), LEGACY_KEY)).toBe(oldText);
   expect(await page.evaluate((key) => localStorage.getItem(key), MIGRATED_KEY)).not.toBeNull();
-  await expectCards(page, [want, done]);
+  await expectCards(page, [want, on, done, no]);
   await expect(page.getByRole("heading", { level: 2, name: "Дослушано" })).toBeVisible();
-  await expect(page.getByText(on.title, { exact: true })).toHaveCount(0);
-  await expect(page.getByText(no.title, { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 2, name: "Слушаю" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "Не зашло" })).toBeVisible();
 
   await page.goto(`/item/${want.slug}`);
   await expectMarkState(page, true, false);

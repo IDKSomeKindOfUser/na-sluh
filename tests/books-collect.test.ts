@@ -337,7 +337,7 @@ test("две записи одной книги за один запуск и с
     {
       slug: "ezh",
       title: "«Ёж»",
-      author: "Иванов Иван, Сидоров Семён",
+      author: "Иван Иванов, Семён Сидоров",
       status: "published",
       activities: [],
       addedOn: "2026-02-01",
@@ -345,7 +345,7 @@ test("две записи одной книги за один запуск и с
     {
       slug: "ezh-petrov-petr-3",
       title: "еж",
-      author: "Петров Пётр",
+      author: "Пётр Петров",
       status: "review",
       activities: [],
       addedOn: "2026-02-01",
