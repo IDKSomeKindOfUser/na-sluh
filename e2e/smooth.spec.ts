@@ -150,3 +150,19 @@ test("a card that melts never comes back for a frame", async ({ page }) => {
   }
   expect(melted).toBeGreaterThan(0);
 });
+
+test("a control dragged away is let go even where the browser sends no pointercancel", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  // Safari: pointerdown, dragstart, dragend and nothing else.
+  const down = await page.locator(".brand").evaluate((brand) => {
+    const init = { bubbles: true, isPrimary: true, button: 0, pointerType: "mouse" };
+    brand.dispatchEvent(new PointerEvent("pointerdown", init));
+    const pressed = brand.hasAttribute("data-down");
+    brand.dispatchEvent(new DragEvent("dragstart", { bubbles: true }));
+    return [pressed, brand.hasAttribute("data-down")];
+  });
+  expect(down).toEqual([true, false]);
+});

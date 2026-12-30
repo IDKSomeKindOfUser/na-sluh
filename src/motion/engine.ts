@@ -309,6 +309,8 @@ export function startEngine(gestures: readonly Gesture[]): () => void {
   });
   on("pointerup", release);
   on("pointercancel", release);
+  // Safari starts to drag a pressed link and never says that the press is over.
+  on("dragstart", release);
   on("keydown", (event) => {
     if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
     const el = controlOf(event.target);
