@@ -38,11 +38,11 @@ function savedQuery(filters: SavedFilters): string {
   return params.toString();
 }
 
-function DoneList({ entries }: { entries: HomeEntry[] }) {
+function MarkSection({ id, title, entries }: { id: string; title: string; entries: HomeEntry[] }) {
   return (
-    <section className="more late-in" aria-labelledby="done-heading">
+    <section className="more late-in" aria-labelledby={id}>
       <div className="section-head wrap">
-        <h2 id="done-heading">Дослушано</h2>
+        <h2 id={id}>{title}</h2>
       </div>
       <RecordPatch entries={entries} className="late-in" />
     </section>
@@ -75,14 +75,26 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
   const marks = state.shelf.marks;
   const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
   const want: HomeEntry[] = [];
+  const on: HomeEntry[] = [];
   const done: HomeEntry[] = [];
+  const no: HomeEntry[] = [];
   for (const slug of Object.keys(marks).reverse()) {
     const entry = bySlug.get(slug);
     if (entry === undefined) continue;
     const status: Status | undefined = marks[slug];
     if (status === "want") want.push(entry);
+    else if (status === "on") on.push(entry);
     else if (status === "done") done.push(entry);
+    else if (status === "no") no.push(entry);
   }
+
+  const oldSections = (
+    <>
+      {on.length > 0 ? <MarkSection id="on-heading" title="Слушаю" entries={on} /> : null}
+      {done.length > 0 ? <MarkSection id="done-heading" title="Дослушано" entries={done} /> : null}
+      {no.length > 0 ? <MarkSection id="no-heading" title="Не зашло" entries={no} /> : null}
+    </>
+  );
 
   let lists: ReactNode;
   if (want.length === 0) {
@@ -96,7 +108,7 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
             </PendingLink>
           </p>
         </div>
-        {done.length > 0 ? <DoneList entries={done} /> : null}
+        {oldSections}
       </>
     );
   } else {
@@ -223,7 +235,7 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
             <p>Измените запрос или сбросьте фильтры.</p>
           </div>
         )}
-        {done.length > 0 ? <DoneList entries={done} /> : null}
+        {oldSections}
       </>
     );
   }

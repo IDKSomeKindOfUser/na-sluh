@@ -16,11 +16,54 @@ export function prefersReducedMotion(): boolean {
 let paintedOnce = false;
 let backgroundTimer: ReturnType<typeof setTimeout> | null = null;
 
+const THEME_META_SELECTOR = 'meta[name="theme-color"]';
+const THEME_META_OPTIONS: MutationObserverInit = {
+  childList: true,
+  subtree: true,
+  attributes: true,
+  attributeFilter: ["name", "content"],
+};
+
+let shownThemeColor: string | null = null;
+let themeMetaObserver: MutationObserver | null = null;
+let ownedThemeMeta: HTMLMetaElement | null = null;
+
+function writeThemeColor(): void {
+  if (shownThemeColor === null || typeof document === "undefined") return;
+  themeMetaObserver?.disconnect();
+  const metas = Array.from(document.querySelectorAll<HTMLMetaElement>(THEME_META_SELECTOR));
+  let meta = metas.find((item) => item !== ownedThemeMeta) ?? metas[0];
+  if (meta === undefined) {
+    meta = document.createElement("meta");
+    meta.name = "theme-color";
+    ownedThemeMeta = meta;
+    document.head.append(meta);
+  } else if (ownedThemeMeta !== null && ownedThemeMeta !== meta) {
+    ownedThemeMeta.remove();
+    ownedThemeMeta = null;
+  }
+  if (meta.getAttribute("content") !== shownThemeColor) {
+    meta.setAttribute("content", shownThemeColor);
+  }
+  themeMetaObserver?.observe(document.head, THEME_META_OPTIONS);
+}
+
+/** Next re-renders the viewport meta on navigation, so put the painted colour back. */
+function syncThemeColor(color: string): void {
+  shownThemeColor = color;
+  if (typeof document === "undefined") return;
+  if (themeMetaObserver === null && typeof MutationObserver !== "undefined") {
+    themeMetaObserver = new MutationObserver(() => writeThemeColor());
+  }
+  writeThemeColor();
+}
+
 /**
  * Paints the colour behind the page. The first paint is instant so the server
  * colour stays put; later page changes tween over 250ms.
  */
 export function paintDocumentBackground(color: string, options: { instant?: boolean } = {}): void {
+  syncThemeColor(color);
   const root = document.documentElement;
   const first = !paintedOnce;
   paintedOnce = true;

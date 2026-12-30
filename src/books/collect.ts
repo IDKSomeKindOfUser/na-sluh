@@ -12,6 +12,7 @@ import {
   type SitemapPage,
 } from "./akniga";
 import { slugMayMatch, workKey } from "./match";
+import { displayAuthors } from "./names";
 import { decideBook } from "./rules";
 
 /** Downloads a sitemap or a page. It throws when it cannot be read. */
@@ -400,8 +401,9 @@ async function processCollectPage(
     reason = "same_title";
   }
 
-  const author = page.authors.join(", ");
-  const slug = chooseSlug(page.title, author, state.slugs);
+  const displayedAuthors = displayAuthors(page.authors);
+  const author = displayedAuthors.join(", ");
+  const slug = chooseSlug(page.title, page.authors.join(", "), state.slugs);
   const outcome: BookPageOutcome = status === "published" ? "added" : "review";
   const entryId = await db.transaction(async (tx) => {
     // The row is claimed first: a blocked address gets no book at all.
@@ -434,7 +436,7 @@ async function processCollectPage(
     status,
     title: page.title,
     author,
-    authors: [...page.authors],
+    authors: displayedAuthors,
     slug,
   };
   state.slugs.add(slug);
