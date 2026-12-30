@@ -33,3 +33,13 @@ test("файл с отметками поверх полной полки всё
   };
   expect(fitsFile(shelf)).toBe(true);
 });
+
+test("файл, забитый отметками, не принимается: новые отметки не должны упереться в предел", () => {
+  const shelf: Shelf = {
+    ...emptyShelf(),
+    marks: Object.fromEntries(
+      Array.from({ length: 4000 }, (_, index) => [`record-number-${index}`, "want" as const]),
+    ),
+  };
+  expect(fitsFile(shelf)).toBe(false);
+});

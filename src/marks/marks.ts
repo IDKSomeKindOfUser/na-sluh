@@ -305,5 +305,9 @@ function fileBytes(shelf: Shelf): number {
 
 export function fitsFile(shelf: Shelf): boolean {
   const linkBytes = fileBytes({ ...emptyShelf(), links: shelf.links });
-  return linkBytes <= MAX_FILE_BYTES - MARKS_RESERVE_BYTES && fileBytes(shelf) <= MAX_FILE_BYTES;
+  // Marks take half of the reserve at most: the other half is for the ones added afterwards.
+  return (
+    linkBytes <= MAX_FILE_BYTES - MARKS_RESERVE_BYTES &&
+    fileBytes(shelf) - linkBytes <= MARKS_RESERVE_BYTES / 2
+  );
 }
