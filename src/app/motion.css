@@ -160,6 +160,6 @@ nav a:focus-visible {
 
 @media (max-width: 740px) {
   nav a[aria-current]::before {
-    inset-inline: 0;
+    inset-inline: -0.45em;
   }
 }

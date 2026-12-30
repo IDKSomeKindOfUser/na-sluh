@@ -6,7 +6,15 @@ import { FlyingCover } from "./flying-cover";
 import { ArrowIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
-function RecordCard({ entry, neighbour }: { entry: HomeEntry; neighbour: HomeEntry }) {
+function RecordCard({
+  entry,
+  neighbour,
+  loading,
+}: {
+  entry: HomeEntry;
+  neighbour: HomeEntry;
+  loading: "lazy" | "eager";
+}) {
   const bg = entry.color ?? DEFAULT_COLOR;
   const next = neighbour.color ?? DEFAULT_COLOR;
   const duration = entry.link.durationMinutes;
@@ -21,7 +29,7 @@ function RecordCard({ entry, neighbour }: { entry: HomeEntry; neighbour: HomeEnt
           <span className="record" aria-hidden="true">
             <span className="disc" />
           </span>
-          <Cover entry={entry} loading="lazy" />
+          <Cover entry={entry} loading={loading} />
         </div>
       </FlyingCover>
       <div>
@@ -40,7 +48,16 @@ function RecordCard({ entry, neighbour }: { entry: HomeEntry; neighbour: HomeEnt
   );
 }
 
-export function RecordPatch({ entries, className }: { entries: HomeEntry[]; className?: string }) {
+/** `seen` is how many cards the first screen shows: their covers do not wait for the layout. */
+export function RecordPatch({
+  entries,
+  className,
+  seen = 0,
+}: {
+  entries: HomeEntry[];
+  className?: string;
+  seen?: number;
+}) {
   return (
     <div className={className === undefined ? "patch" : `patch ${className}`}>
       {entries.map((entry, index) => (
@@ -48,6 +65,7 @@ export function RecordPatch({ entries, className }: { entries: HomeEntry[]; clas
           key={entry.id}
           entry={entry}
           neighbour={entries[(index + 1) % entries.length] ?? entry}
+          loading={index < seen ? "eager" : "lazy"}
         />
       ))}
     </div>

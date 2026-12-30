@@ -124,7 +124,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
             <CatalogResults>
               <h2 className="sr">Результаты</h2>
               {result.entries.length > 0 ? (
-                <RecordPatch entries={result.entries} />
+                <RecordPatch entries={result.entries} seen={3} />
               ) : (
                 <div className="empty wrap">
                   <h2>Ничего не найдено</h2>

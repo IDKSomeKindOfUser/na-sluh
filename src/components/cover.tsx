@@ -41,7 +41,8 @@ export function Cover({
       height={height}
       alt=""
       loading={loading}
-      fetchPriority={loading === "lazy" ? "low" : "high"}
+      // Only the one large cover of a page names no loading: it goes ahead of everything else.
+      fetchPriority={loading === undefined ? "high" : "low"}
     />
   );
 }
