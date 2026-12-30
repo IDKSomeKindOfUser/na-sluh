@@ -6,6 +6,7 @@ import { type CSSProperties, cache } from "react";
 import { homeEntries } from "@/catalog/home-entries";
 import { entryBySlug, similarEntries } from "@/catalog/queries";
 import { Art } from "@/components/cover";
+import { FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
 import { MarkButtons } from "@/components/mark-buttons";
 import { PageColor } from "@/components/page-color";
@@ -168,6 +169,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
               </ul>
             </section>
           ) : null}
+          {entry.kind === "podcast" ? <FreshEpisodes slug={entry.slug} /> : null}
         </div>
         {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
       </main>

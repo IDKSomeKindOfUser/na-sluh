@@ -37,6 +37,10 @@ export function formatDuration(minutes: number): string {
   return `${hours} ч ${rest} мин`;
 }
 
+export function formatEpisodeDuration(seconds: number): string {
+  return formatDuration(Math.max(1, Math.round(seconds / 60)));
+}
+
 export function titleSize(title: string): "" | "long" | "longer" {
   const words = title.split(" ");
   if (title.length > 25 || words.some((word) => word.length > 12)) return "longer";

@@ -16,7 +16,9 @@
     "e2e": "playwright test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "tsx scripts/migrate.ts",
-    "db:import": "tsx scripts/import-legacy.ts"
+    "db:import": "tsx scripts/import-legacy.ts",
+    "collect": "tsx scripts/collect.ts",
+    "queue": "tsx scripts/queue.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",

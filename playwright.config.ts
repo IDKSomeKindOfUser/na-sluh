@@ -14,7 +14,8 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "npm run db:import && npm run build && npm run start -- -p 3100",
+    command:
+      "npm run db:import && npx tsx e2e/seed-episodes.ts && npm run build && npm run start -- -p 3100",
     url: baseURL,
     env: { DATABASE_URL: ".data/e2e" },
     reuseExistingServer: false,

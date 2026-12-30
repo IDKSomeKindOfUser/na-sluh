@@ -967,6 +967,25 @@ input::-moz-range-thumb {
   min-width: 0;
 }
 
+.fresh {
+  margin-top: 12px;
+}
+
+.fresh a > span {
+  flex: 1;
+}
+
+.fresh-title,
+.fresh-meta {
+  display: block;
+}
+
+.fresh-meta {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
 .pagination {
   display: flex;
   align-items: center;
