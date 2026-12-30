@@ -249,7 +249,7 @@ export function removeLink(shelf: Shelf, url: string): Shelf {
   };
 }
 
-/** Puts a removed link back at its old place if the shelf can still take it. */
+/** Puts a removed link back at its old place if the shelf still fits into a file. */
 export function restoreLink(shelf: Shelf, link: OwnLink, index: number): Shelf {
   const parsed = parseHttpUrl(link.url);
   if (parsed === null) return shelf;
@@ -265,7 +265,7 @@ export function restoreLink(shelf: Shelf, link: OwnLink, index: number): Shelf {
     links,
     pending: copyStatuses(shelf.pending),
   };
-  return canAddLink(next) ? next : shelf;
+  return canRestore(next) ? next : shelf;
 }
 
 export function exportShelf(shelf: Shelf): string {
