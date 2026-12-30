@@ -16,8 +16,9 @@ import type { TopicOption } from "@/catalog/queries";
 import { KIND_LABELS } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
 import { useCatalogPending } from "./catalog-pending";
-import { DownIcon, SearchIcon } from "./icons";
+import { SearchIcon } from "./icons";
 import { PendingLink } from "./pending-link";
+import { SelectField } from "./select-field";
 
 const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
 const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
@@ -187,60 +188,36 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
               <SearchIcon />
             </span>
           </label>
-          <label>
-            Тема
-            <span className="field">
-              <select
-                name="topic"
-                value={fields.topic}
-                onChange={(event) => changeSelect({ topic: event.target.value })}
-              >
-                <option value="">Все темы</option>
-                {topics.map((topic) => (
-                  <option key={topic.id} value={topic.id}>
-                    {topic.name}
-                  </option>
-                ))}
-              </select>
-              <DownIcon />
-            </span>
-          </label>
-          <label>
-            Формат
-            <span className="field">
-              <select
-                name="kind"
-                value={fields.kind}
-                onChange={(event) => changeSelect({ kind: event.target.value as Kind | "" })}
-              >
-                <option value="">Все форматы</option>
-                {KINDS.map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <DownIcon />
-            </span>
-          </label>
-          <label>
-            Сколько времени
-            <span className="field">
-              <select
-                name="sitting"
-                value={fields.sitting}
-                onChange={(event) => changeSelect({ sitting: event.target.value as Sitting | "" })}
-              >
-                <option value="">Любое</option>
-                {SITTINGS.map(([id, label]) => (
-                  <option key={id} value={id}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-              <DownIcon />
-            </span>
-          </label>
+          <SelectField
+            name="topic"
+            label="Тема"
+            value={fields.topic}
+            options={[
+              { value: "", label: "Все темы" },
+              ...topics.map((topic) => ({ value: topic.id, label: topic.name })),
+            ]}
+            onChange={(next) => changeSelect({ topic: next })}
+          />
+          <SelectField
+            name="kind"
+            label="Формат"
+            value={fields.kind}
+            options={[
+              { value: "", label: "Все форматы" },
+              ...KINDS.map(([id, label]) => ({ value: id, label })),
+            ]}
+            onChange={(next) => changeSelect({ kind: next as Kind | "" })}
+          />
+          <SelectField
+            name="sitting"
+            label="Сколько времени"
+            value={fields.sitting}
+            options={[
+              { value: "", label: "Любое" },
+              ...SITTINGS.map(([id, label]) => ({ value: id, label })),
+            ]}
+            onChange={(next) => changeSelect({ sitting: next as Sitting | "" })}
+          />
         </div>
         <noscript>
           <button type="submit" className="action">
