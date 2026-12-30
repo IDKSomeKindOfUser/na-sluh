@@ -195,3 +195,8 @@ export function similarEntries(
     .slice(0, 3)
     .map(({ entry }) => entry);
 }
+
+/** Old record titles to new addresses, for moving the marks of the old site. */
+export async function legacySlugs(_db: Database): Promise<Record<string, string>> {
+  return {};
+}
