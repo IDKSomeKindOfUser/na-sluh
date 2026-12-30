@@ -23,4 +23,6 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
       - run: node tools/check.js index.html | tee /tmp/check.txt && grep -q "^problems 0$" /tmp/check.txt
