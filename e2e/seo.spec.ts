@@ -44,7 +44,20 @@ test("home has canonical, link preview and theme tags", async ({ page }) => {
     "content",
     "summary_large_image",
   );
-  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#086775");
+  // The panel colour follows the record on screen, so it is compared with the painted background.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const probe = document.createElement("span");
+        probe.style.color =
+          document.querySelector('meta[name="theme-color"]')?.getAttribute("content") ?? "";
+        document.body.append(probe);
+        const theme = getComputedStyle(probe).color;
+        probe.remove();
+        return theme === getComputedStyle(document.documentElement).backgroundColor;
+      }),
+    )
+    .toBe(true);
   await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute("href", "/icon-192.png");
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute(
     "href",
