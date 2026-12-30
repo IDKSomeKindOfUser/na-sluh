@@ -16,7 +16,7 @@ function MarkLabel({ text }: { text: string }) {
     if (prefersReducedMotion()) return;
     const element = ref.current;
     if (element === null) return;
-    const animation = element.animate([{ opacity: 0 }, { opacity: 1 }], {
+    const animation = element.animate([{ opacity: 0.35 }, { opacity: 1 }], {
       duration: QUICK_MS,
       easing: "ease-out",
     });

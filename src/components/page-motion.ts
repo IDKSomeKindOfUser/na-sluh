@@ -163,3 +163,51 @@ export function fadeIn(
   }
   return animations;
 }
+
+export interface WashFront {
+  /** Its animation: the elapsed time is read from it, so both stay on one clock. */
+  circle: Animation;
+  cx: number;
+  cy: number;
+  radius: number;
+  ink: string;
+}
+
+/**
+ * Keeps the old ink on text that stays on screen until a circle of the other ink
+ * reaches it, so it never has to be hidden. `washes` go from the bottom layer up.
+ */
+export function holdInk(
+  element: Element,
+  washes: WashFront[],
+  paintedInk: string,
+): Animation | null {
+  if (prefersReducedMotion()) return null;
+  const rect = element.getBoundingClientRect();
+  const x = rect.left + rect.width / 2;
+  const y = rect.top + rect.height / 2;
+  const reach = washes.map((wash) => ({
+    at:
+      washReachMs(Math.hypot(x - wash.cx, y - wash.cy), wash.radius) -
+      Number(wash.circle.currentTime ?? 0),
+    ink: wash.ink,
+  }));
+  const inkAt = (time: number) =>
+    reach.reduce((ink, wash) => (wash.at <= time ? wash.ink : ink), paintedInk);
+
+  const steps = [{ at: 0, ink: inkAt(0) }];
+  for (const at of reach.map((wash) => wash.at).sort((a, b) => a - b)) {
+    if (at > 0 && inkAt(at) !== steps.at(-1)?.ink) steps.push({ at, ink: inkAt(at) });
+  }
+  const last = steps.at(-1);
+  if (last === undefined || steps.length < 2) return null;
+  return element.animate(
+    steps.map((step) => ({
+      offset: step.at / last.at,
+      color: step.ink,
+      "--ink": step.ink,
+      easing: "steps(1, end)",
+    })),
+    { duration: last.at },
+  );
+}

@@ -13,9 +13,10 @@ export function PageFade() {
     if (shown.current === pathname) return;
     shown.current = pathname;
     if (prefersReducedMotion()) return;
-    const page = document.querySelector(".page");
+    // The header stays solid and the content never starts from nothing: no empty frame.
+    const page = document.querySelector(".page main");
     if (page === null) return;
-    const animation = page.animate([{ opacity: 0 }, { opacity: 1 }], {
+    const animation = page.animate([{ opacity: 0.3 }, { opacity: 1 }], {
       duration: FAST_MS,
       easing: "ease-out",
     });

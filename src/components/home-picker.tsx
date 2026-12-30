@@ -21,11 +21,15 @@ import { OutIcon, ShuffleIcon, SoundIcon } from "./icons";
 import {
   fadeDelayFor,
   fadeIn,
+  holdInk,
+  MOVE_EASING,
   paintDocumentBackground,
   prefersReducedMotion,
+  QUICK_MS,
   setDocumentBackgroundInstant,
   WASH_DURATION,
   WASH_EASING,
+  type WashFront,
 } from "./page-motion";
 import { PendingLink } from "./pending-link";
 import { RecordBlocks } from "./record-blocks";
@@ -60,8 +64,20 @@ interface WashLayer {
   el: HTMLDivElement;
   bg: string;
   ink: string;
+  front: WashFront;
   anim: Animation;
 }
+
+// Text that stays on screen through a record change: it swaps ink as the circle passes.
+const STAYING_TEXT = [
+  "header a",
+  ".controls h2",
+  ".controls .duration",
+  ".controls .toggle",
+  ".controls .ends span",
+  ".controls .ticks",
+  ".actions .another",
+].join(", ");
 
 export function HomePicker({
   entries,
@@ -150,9 +166,6 @@ export function HomePicker({
       return;
     }
 
-    // Any of these may still be behind the header while the new circle travels.
-    const inksBehind = [paintedInkRef.current, ...layersRef.current.map((layer) => layer.ink)];
-
     const box = document.querySelector(".sleeve")?.getBoundingClientRect();
     const cx = box ? box.left + box.width / 2 : window.innerWidth / 2;
     const cy = box ? box.top + box.height / 2 : 0;
@@ -172,7 +185,8 @@ export function HomePicker({
       ],
       { duration: WASH_DURATION, easing: WASH_EASING, fill: "forwards" },
     );
-    const entry: WashLayer = { el: layerEl, bg, ink, anim: spread };
+    const front = { circle: spread, cx, cy, radius: radius + 2, ink };
+    const entry: WashLayer = { el: layerEl, bg, ink, front, anim: spread };
     layersRef.current.push(entry);
     spread.onfinish = () => {
       const layers = layersRef.current;
@@ -197,22 +211,39 @@ export function HomePicker({
     const more = document.querySelector("main.home .more");
     if (more !== null) targets.push(more);
     const moreHead = more?.querySelector(".section-head") ?? null;
-    if (inksBehind.some((other) => other !== ink)) {
-      const header = document.querySelector("header");
-      if (header !== null) targets.push(header);
-      const controls = document.querySelector(".controls");
-      if (controls !== null) targets.push(controls);
-      const another = document.querySelector(".another");
-      if (another !== null) targets.push(another);
-    }
     fadeRef.current = fadeIn(targets, (element) => {
       const measured = element === more && moreHead !== null ? moreHead : element;
       return fadeDelayFor(measured, cx, cy, radius);
     });
+
+    const fronts = layersRef.current.map((layer) => layer.front);
+    for (const element of document.querySelectorAll(STAYING_TEXT)) {
+      const held = holdInk(element, fronts, paintedInkRef.current);
+      if (held !== null) fadeRef.current.push(held);
+    }
   }, [bg, ink, pick?.id]);
+
+  // The buttons under the title slide to their new place when its height changes.
+  const actionsFromRef = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const from = actionsFromRef.current;
+    actionsFromRef.current = null;
+    const actions = document.querySelector(".feature .actions");
+    if (from === null || actions === null || prefersReducedMotion()) return;
+    for (const animation of actions.getAnimations()) animation.cancel();
+    const shift = from - actions.getBoundingClientRect().top;
+    if (Math.abs(shift) < 1) return;
+    actions.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
+      duration: QUICK_MS,
+      easing: MOVE_EASING,
+    });
+  });
 
   const apply = useCallback((next: HomeState) => {
     stateRef.current = next;
+    // Read before the change; includes a slide still running, so it continues from there.
+    actionsFromRef.current =
+      document.querySelector(".feature .actions")?.getBoundingClientRect().top ?? null;
     // Together, so the address never names a record that is not on the screen.
     window.history.replaceState(null, "", stateHref(next));
     setState(next);
