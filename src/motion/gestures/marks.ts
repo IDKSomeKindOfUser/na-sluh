@@ -17,32 +17,39 @@ function dip(): void {
   parts(savedNav, ".i-bookmark", (el) => kick(el, { y: 4, sy: 0.1 }, 640));
 }
 
+/** How far a word is moved by the roll that is still running. */
+function rolledBy(el: Element): number | null {
+  if (moving(el)?.playState !== "running") return null;
+  return new DOMMatrixReadOnly(getComputedStyle(el).transform).m42;
+}
+
+/**
+ * The two words stand one row apart and roll as one drum. The texts have already changed places,
+ * so a press in the middle of a roll gives each word the spot where its text is now.
+ */
 function rollLabel(button: Element, on: boolean): void {
-  parts(button, ".drum-word", (el) => {
-    if (on) {
-      move(el, [{ transform: "translateY(100%)" }, { transform: "none" }], {
-        duration: DRUM_ON_MS,
-        easing: springOf(el),
-      });
-    } else {
-      move(el, [{ transform: "translateY(-100%)" }, { transform: "none" }], {
-        duration: DRUM_OFF_MS,
-        easing: OUT,
-      });
-    }
-  });
-  parts(button, ".drum-ghost", (el) => {
-    if (on) {
-      move(el, [{ transform: "translateY(-100%)" }, { transform: "translateY(-200%)" }], {
-        duration: DRUM_ON_MS,
-        easing: springOf(el),
-      });
-    } else {
-      move(el, [{ transform: "translateY(-100%)" }, { transform: "translateY(0)" }], {
-        duration: DRUM_OFF_MS,
-        easing: OUT,
-      });
-    }
+  parts(button, ".drum", (drum) => {
+    const word = drum.querySelector<HTMLElement>(".drum-word");
+    const ghost = drum.querySelector<HTMLElement>(".drum-ghost");
+    if (word === null || ghost === null) return;
+    const row = ghost.offsetTop;
+    const wordBy = rolledBy(word);
+    const ghostBy = rolledBy(ghost);
+    const wordFrom = ghostBy === null ? (on ? row : -row) : row + ghostBy;
+    const ghostFrom = wordBy === null ? -row : wordBy - row;
+    moving(word)?.cancel();
+    moving(ghost)?.cancel();
+    const timing = on
+      ? { duration: DRUM_ON_MS, easing: springOf(word) }
+      : { duration: DRUM_OFF_MS, easing: OUT };
+    const roll = (el: Element, from: number, to: number) =>
+      move(
+        el,
+        [{ transform: `translateY(${from}px)` }, { transform: `translateY(${to}px)` }],
+        timing,
+      );
+    roll(word, wordFrom, 0);
+    roll(ghost, ghostFrom, on ? -2 * row : 0);
   });
 }
 

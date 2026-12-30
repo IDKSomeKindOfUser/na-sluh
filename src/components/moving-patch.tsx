@@ -11,6 +11,9 @@ import { RecordCard } from "./record-blocks";
 /** The old look of a card that changes its size is gone before the new one appears. */
 const MELT_MS = 150;
 
+/** By then the moving cover has left the place of the new text. */
+const COVER_CLEAR_MS = 230;
+
 interface GhostStyle {
   left: number;
   top: number;
@@ -32,6 +35,8 @@ interface GhostStyle {
   textAlign?: string;
   padding?: string;
   gap?: string;
+  /** The picture itself. */
+  cover?: Box;
 }
 
 interface Box {
@@ -44,7 +49,7 @@ interface Box {
 interface GhostEntry extends GhostStyle {
   key: string;
   entry: HomeEntry;
-  /** The card stays but changes its size: its old look goes to the new place and melts there. */
+  /** The card stays but changes its size: its old text goes to the new place and melts there. */
   into?: Box;
 }
 
@@ -60,6 +65,45 @@ function slugOf(element: Element): string {
   return href.startsWith("/item/") ? href.slice("/item/".length) : "";
 }
 
+/** Where the pictures of the cards are, counted from the corner of the mosaic. */
+function coversOf(root: DOMRect, cards: Map<string, HTMLElement>): Map<string, Box> {
+  const covers = new Map<string, Box>();
+  for (const [slug, element] of cards) {
+    const rect = element
+      .querySelector(":scope > .thumb :is(img, .missing)")
+      ?.getBoundingClientRect();
+    if (rect === undefined || rect.width === 0) continue;
+    const { width, height } = rect;
+    covers.set(slug, { left: rect.left - root.left, top: rect.top - root.top, width, height });
+  }
+  return covers;
+}
+
+/** The cover of a card that changes its size goes to its new place and never fades. */
+function carryCover(root: DOMRect, element: HTMLElement, from: Box): Animation | undefined {
+  const thumb = element.querySelector<HTMLElement>(":scope > .thumb");
+  const now = coversOf(root, new Map([["", element]])).get("");
+  if (thumb === null || now === undefined) return undefined;
+  const scale = from.width / now.width;
+  const frame = thumb.getBoundingClientRect();
+  // The thumb grows from its own centre, and the picture may stand off it.
+  const shift = (start: "left" | "top", size: "width" | "height") => {
+    const centre = frame[start] - root[start] + frame[size] / 2;
+    const off = now[start] + now[size] / 2 - centre;
+    return from[start] + from[size] / 2 - centre - off * scale;
+  };
+  return thumb.animate(
+    [
+      {
+        translate: `${shift("left", "width")}px ${shift("top", "height")}px`,
+        scale: `${scale}`,
+      },
+      { translate: "0px 0px", scale: "1" },
+    ],
+    { duration: FOLD_MS, easing: FOLD_EASING },
+  );
+}
+
 function GhostCard({ ghost }: { ghost: GhostEntry }) {
   const { entry } = ghost;
   const bg = entry.color ?? DEFAULT_COLOR;
@@ -70,9 +114,10 @@ function GhostCard({ ghost }: { ghost: GhostEntry }) {
   style.top = `${ghost.top}px`;
   style.width = `${ghost.width}px`;
   style.height = `${ghost.height}px`;
-  style.zIndex = 2;
+  style.zIndex = ghost.into === undefined ? 2 : 4;
   style.pointerEvents = "none";
-  style.background = "var(--bg)";
+  // Under a text that melts lies the card itself, with its cover.
+  if (ghost.into === undefined) style.background = "var(--bg)";
   style.color = "var(--ink)";
   if (ghost.flexDirection !== undefined) {
     style.flexDirection = ghost.flexDirection as CSSProperties["flexDirection"];
@@ -94,7 +139,13 @@ function GhostCard({ ghost }: { ghost: GhostEntry }) {
       style={style}
       aria-hidden="true"
     >
-      <div className="thumb" style={ghost.thumb === undefined ? undefined : { width: ghost.thumb }}>
+      <div
+        className="thumb"
+        style={{
+          width: ghost.thumb,
+          visibility: ghost.into === undefined ? undefined : "hidden",
+        }}
+      >
         <Cover entry={entry} loading="eager" />
       </div>
       <div>
@@ -134,6 +185,7 @@ function takeSnapshot(
   entries: HomeEntry[],
   cards: Map<string, HTMLElement>,
   naturalRects: Map<string, DOMRect>,
+  covers: Map<string, Box>,
   height?: number,
 ): PatchSnapshot {
   const rootRect = root.getBoundingClientRect();
@@ -177,6 +229,7 @@ function takeSnapshot(
       textAlign: cardStyle.textAlign,
       padding: cardStyle.padding,
       gap: cardStyle.gap,
+      cover: covers.get(slug),
     });
   }
   return {
@@ -237,12 +290,14 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
       firstRef.current = false;
       const naturalRects = new Map<string, DOMRect>();
       for (const [slug, element] of cards) naturalRects.set(slug, element.getBoundingClientRect());
-      snapshotRef.current = takeSnapshot(root, currentEntries, cards, naturalRects);
+      const covers = coversOf(root.getBoundingClientRect(), cards);
+      snapshotRef.current = takeSnapshot(root, currentEntries, cards, naturalRects, covers);
       return;
     }
 
     const heightRunning = heightAnimRef.current?.playState === "running";
     const fromHeight = heightRunning ? root.getBoundingClientRect().height : previous.height;
+    const paintedCovers = coversOf(root.getBoundingClientRect(), cards);
     const before = new Map<string, { rect: DOMRect; opacity: number; animated: boolean }>();
     for (const [slug, element] of cards) {
       if (!previous.entries.has(slug)) continue;
@@ -270,11 +325,19 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
     const naturalRootRect = root.getBoundingClientRect();
     const naturalRects = new Map<string, DOMRect>();
     for (const [slug, element] of cards) naturalRects.set(slug, element.getBoundingClientRect());
+    const naturalCovers = coversOf(naturalRootRect, cards);
     const toHeight = naturalRootRect.height;
 
     if (reduced) {
       setGhosts((current) => (current.length === 0 ? current : []));
-      snapshotRef.current = takeSnapshot(root, currentEntries, cards, naturalRects, toHeight);
+      snapshotRef.current = takeSnapshot(
+        root,
+        currentEntries,
+        cards,
+        naturalRects,
+        naturalCovers,
+        toHeight,
+      );
       return;
     }
 
@@ -327,8 +390,9 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
           const top = nextRect.top - naturalRootRect.top;
           const dx = oldLeft - left;
           const dy = oldTop - top;
-          const from: Keyframe = { transform: `translate(${dx}px, ${dy}px)` };
-          const to: Keyframe = { transform: "none" };
+          // It goes over the cards that leave: two fading titles never meet.
+          const from: Keyframe = { transform: `translate(${dx}px, ${dy}px)`, zIndex: 3 };
+          const to: Keyframe = { transform: "none", zIndex: 3 };
           const resized = Math.abs(oldWidth - width) > 1 || Math.abs(oldHeight - height) > 1;
           if (resized) {
             // The margins give back the difference, so the neighbours keep their places.
@@ -337,14 +401,12 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
               height: `${oldHeight}px`,
               marginRight: `${width - oldWidth}px`,
               marginBottom: `${height - oldHeight}px`,
-              zIndex: 1,
             });
             Object.assign(to, {
               width: `${width}px`,
               height: `${height}px`,
               marginRight: "0px",
               marginBottom: "0px",
-              zIndex: 1,
             });
             const entry = previous.entries.get(slug);
             if (entry !== undefined) {
@@ -361,12 +423,12 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
             }
           }
           if (resized) {
-            // The old look melts first, then the new one appears: two titles never mix.
-            for (const part of element.children) {
+            // The old text melts first, then the new one appears: two titles never mix.
+            for (const part of element.querySelectorAll(":scope > :not(.thumb)")) {
               animations.push(
                 part.animate([{ opacity: 0 }, { opacity: 1 }], {
-                  duration: 220,
-                  delay: MELT_MS * 0.7,
+                  duration: 200,
+                  delay: COVER_CLEAR_MS,
                   easing: "ease-out",
                   fill: "backwards",
                 }),
@@ -377,6 +439,11 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
             animations.push(
               element.animate([from, to], { duration: FOLD_MS, easing: FOLD_EASING }),
             );
+          }
+          const cover = earlier.animated ? paintedCovers.get(slug) : previousLayout.cover;
+          if (resized && cover !== undefined) {
+            const carried = carryCover(naturalRootRect, element, cover);
+            if (carried !== undefined) animations.push(carried);
           }
           if (earlier.opacity < 0.98) {
             animations.push(
@@ -444,7 +511,14 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
         : next;
     });
 
-    snapshotRef.current = takeSnapshot(root, currentEntries, cards, naturalRects, toHeight);
+    snapshotRef.current = takeSnapshot(
+      root,
+      currentEntries,
+      cards,
+      naturalRects,
+      naturalCovers,
+      toHeight,
+    );
   }, [signature]);
 
   useLayoutEffect(() => {
@@ -506,11 +580,13 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
       if (moves.some((animation) => animation.playState === "running")) return;
       const cards = new Map<string, HTMLElement>();
       const rects = new Map<string, DOMRect>();
+      const corner = root.getBoundingClientRect();
       for (const element of root.querySelectorAll<HTMLElement>(":scope > .block")) {
         cards.set(slugOf(element), element);
         rects.set(slugOf(element), element.getBoundingClientRect());
       }
-      snapshotRef.current = takeSnapshot(root, entriesRef.current, cards, rects);
+      const covers = coversOf(corner, cards);
+      snapshotRef.current = takeSnapshot(root, entriesRef.current, cards, rects, covers);
     });
     observer.observe(root);
     return () => observer.disconnect();

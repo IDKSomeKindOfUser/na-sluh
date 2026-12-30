@@ -17,6 +17,7 @@ async function watch<T>(page: Page, ms: number, look: string, act: () => Promise
       const probe = window as unknown as Probe;
       probe.frames = new Promise((resolve) => {
         const begun = performance.now();
+        said.push(say());
         const step = () => {
           said.push(say());
           if (performance.now() - begun < Number(time)) requestAnimationFrame(step);
@@ -165,4 +166,122 @@ test("a control dragged away is let go even where the browser sends no pointerca
     return [pressed, brand.hasAttribute("data-down")];
   });
   expect(down).toEqual([true, false]);
+});
+
+test("the controls slide when the new record is taller or shorter", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForLoadState("networkidle");
+  let moved = 0;
+  const presses = [1, null, null, 2, null, null, 3, 0].map((index) =>
+    index === null ? page.locator(".another") : page.locator(".key").nth(index),
+  );
+  for (const [order, button] of presses.entries()) {
+    const tops = await watch<number>(
+      page,
+      900,
+      `() => document.querySelector("main .controls").getBoundingClientRect().top + window.scrollY`,
+      () => button.evaluate((el: HTMLElement) => el.click()),
+    );
+    const way = Math.abs((tops.at(-1) ?? 0) - (tops[0] ?? 0));
+    if (way < 8) continue;
+    moved += 1;
+    const steps = tops.slice(1).map((top, i) => Math.abs(top - (tops[i] ?? top)));
+    expect(Math.max(...steps), `press ${order}: ${way}px`).toBeLessThan(way * 0.8);
+  }
+  const phone = (page.viewportSize()?.width ?? 0) <= 740;
+  if (!phone) expect(moved).toBeGreaterThan(0);
+});
+
+test("two quick presses never mix the letters of the mark", async ({ page }) => {
+  await page.goto("/item/podlodka");
+  await page.waitForLoadState("networkidle");
+  const mark = page.locator(".marks .mark-want");
+  const frames = await watch<{ word: string; top: number; apart: number }>(
+    page,
+    1100,
+    `() => {
+      const drum = document.querySelector(".marks .mark-want .drum");
+      const word = drum.querySelector(".drum-word");
+      const top = word.getBoundingClientRect().top;
+      const ghost = drum.querySelector(".drum-ghost").getBoundingClientRect().top;
+      const row = drum.querySelector(".drum-ghost").offsetTop;
+      const rolls = word.getAnimations().length > 0;
+      const from = drum.getBoundingClientRect().top;
+      return { word: word.textContent, top: (top - from) / row, apart: rolls ? Math.abs(ghost - top) / row : 1 };
+    }`,
+    async () => {
+      await mark.evaluate((el: HTMLElement) => {
+        el.click();
+        setTimeout(() => el.click(), 130);
+      });
+    },
+  );
+  expect(new Set(frames.map((frame) => frame.word)).size).toBe(2);
+  for (const { apart } of frames) expect(apart).toBeGreaterThan(0.9);
+  // The word that comes back starts where its letters already are, not from a full row away.
+  const second = frames.findLastIndex((frame, i) => frame.word !== frames[i - 1]?.word && i > 0);
+  expect(Math.abs(frames[second]?.top ?? 1)).toBeLessThan(0.9);
+});
+
+test("every option of a filter fits its list on a phone", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 780 });
+  await page.goto("/catalog");
+  await page.waitForLoadState("networkidle");
+  for (const name of ["topic", "kind", "sitting"]) {
+    await page.locator(`select[name="${name}"]`).click();
+    const list = page.getByRole("listbox");
+    await expect(list).toBeVisible();
+    const seen = await list.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return {
+        inside: box.left >= 0 && box.right <= window.innerWidth,
+        spills: [...el.querySelectorAll('[role="option"]')]
+          .filter((option) => option.scrollWidth > option.clientWidth)
+          .map((option) => option.textContent),
+      };
+    });
+    expect(seen, name).toEqual({ inside: true, spills: [] });
+    await page.keyboard.press("Escape");
+    await expect(list).toHaveCount(0);
+  }
+});
+
+test("a card that changes its size keeps its cover in sight", async ({ page }) => {
+  await page.goto("/catalog");
+  await page.waitForLoadState("networkidle");
+  const look = `() => Object.fromEntries(
+    [...document.querySelectorAll(".catalog-results .block")].map((card) => {
+      const picture = card.querySelector(".thumb :is(img, .missing)");
+      let seen = 1;
+      for (let el = picture; el && el !== card.parentElement; el = el.parentElement) {
+        seen *= Number(getComputedStyle(el).opacity);
+      }
+      const box = picture.getBoundingClientRect();
+      const x = box.left + box.width / 2 + window.scrollX;
+      const y = box.top + box.height / 2 + window.scrollY;
+      return [card.getAttribute("href"), { seen, x, y, size: card.offsetWidth + card.offsetHeight }];
+    }),
+  )`;
+  type Look = Record<string, { seen: number; x: number; y: number; size: number }>;
+  const start = (await page.evaluate(`(${look})()`)) as Look;
+  const frames = await watch<Look>(page, 1500, look, () =>
+    page.locator('select[name="topic"]').evaluate((select: HTMLSelectElement) => {
+      select.value = [...select.options].find((option) => option.text === "Игры")?.value ?? "";
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+    }),
+  );
+  const end = frames.at(-1) ?? {};
+  const first = frames.find((frame) => Object.keys(end).every((href) => href in frame)) ?? {};
+  let resized = 0;
+  for (const href of Object.keys(start).filter((key) => key in end)) {
+    // Covers are only dimmed to 0.55 while the server answers.
+    for (const frame of frames) expect(frame[href]?.seen ?? 1, href).toBeGreaterThan(0.5);
+    const [was, now, will] = [start[href], first[href], end[href]];
+    if (!was || !now || !will || Math.abs(was.size - will.size) < 4) continue;
+    resized += 1;
+    const way = Math.hypot(will.x - was.x, will.y - was.y);
+    expect(Math.hypot(now.x - was.x, now.y - was.y), href).toBeLessThanOrEqual(way * 0.6 + 2);
+  }
+  // On a phone the cards of this filter keep their sizes.
+  if ((page.viewportSize()?.width ?? 0) > 740) expect(resized).toBeGreaterThan(0);
 });

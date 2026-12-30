@@ -32,6 +32,7 @@ type Phase = "closed" | "open" | "closing";
 
 interface Placement {
   up: boolean;
+  end: boolean;
   top: number;
   bottom: number;
   maxHeight: number;
@@ -74,6 +75,7 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
   const [keyboardMode, setKeyboardMode] = useState(false);
   const [placement, setPlacement] = useState<Placement>({
     up: false,
+    end: false,
     top: 0,
     bottom: 0,
     maxHeight: 380,
@@ -115,6 +117,7 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
       const maxHeight = Math.max(0, Math.min(380, up ? roomAbove : roomBelow));
       setPlacement({
         up,
+        end: wrapRect.left + wrapRect.right > window.innerWidth,
         top: selectRect.bottom - wrapRect.top + GAP,
         bottom: wrapRect.bottom - selectRect.top + GAP,
         maxHeight,
@@ -420,6 +423,7 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
           tabIndex={-1}
           data-state={phase}
           data-up={placement.up ? "true" : undefined}
+          data-end={placement.end ? "true" : undefined}
           style={{
             top: placement.up ? undefined : placement.top,
             bottom: placement.up ? placement.bottom : undefined,

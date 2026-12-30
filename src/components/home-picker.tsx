@@ -137,7 +137,10 @@ function takeScreen(): Leaving[] {
   return taken;
 }
 
-/** How long the buttons slide to their new height. */
+/** What stays on the screen and moves when the new record is taller or shorter. */
+const SLIDING = [`${FEATURE} .actions`, "main.home .controls"];
+
+/** How long it moves to its new height. */
 const MOVE_MS = 260;
 
 const WASH_TIMING = { duration: WASH_DURATION, easing: WASH_EASING };
@@ -168,6 +171,17 @@ function openPart(part: Element, cx: number, cy: number, radius: number) {
   const at = part.matches(".art") ? "50% 50%" : `${cx - box.left}px ${cy - box.top}px`;
   const frames = [0, radius].map((r) => ({ clipPath: `circle(${r}px at ${at})` }));
   circles.add(part.animate(frames, WASH_TIMING));
+}
+
+/** How far from the centre the circle must come before a sliding part may move. */
+function slideReach(part: Element, shift: number, cx: number, cy: number): number {
+  const box = (part.matches(".actions") ? part.firstElementChild : part)?.getBoundingClientRect();
+  if (box === undefined) return 0;
+  const near = Math.max(box.left - cx, 0, cx - box.right);
+  const far = Math.max(cx - box.left, box.right - cx);
+  // The wide block going up waits for the circle to cover the old text along its whole edge.
+  const across = shift > 0 && part.matches(".controls") ? far : near;
+  return Math.hypot(across, box.top - cy);
 }
 
 /** Where the circle starts: the centre of the cover. */
@@ -379,39 +393,47 @@ export function HomePicker({
     for (const piece of old) {
       if (piece.el.matches(".feature")) continue;
       layBelow(piece, wash);
+      piece.el.querySelector(":scope > .link")?.remove();
       melt(piece.el, piece.el.matches(".patch") ? WASH_DURATION : FAST_MS);
     }
     openPart(list, cx, cy, radius);
-    document
-      .querySelector(HEADING)
-      ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: FAST_MS, easing: "ease-in-out" });
+    // One title at a time: the new one waits until the old one is gone. The link does not change.
+    document.querySelector(`${HEADING} h2`)?.animate([{ opacity: 0 }, { opacity: 1 }], {
+      duration: FAST_MS,
+      delay: FAST_MS,
+      easing: "ease-in-out",
+      fill: "backwards",
+    });
   }, [listed]);
 
-  // The buttons under the title slide to their new place when its height changes.
-  const actionsFromRef = useRef<number | null>(null);
-  const slideRef = useRef<Animation | null>(null);
+  // The buttons under the title and the controls slide to their new places when its height changes.
+  const slidingFromRef = useRef<(number | undefined)[] | null>(null);
+  const slidesRef = useRef<Animation[]>([]);
   useLayoutEffect(() => {
-    const from = actionsFromRef.current;
-    actionsFromRef.current = null;
-    const actions = document.querySelector(`${FEATURE} .actions`);
-    if (from === null || actions === null || prefersReducedMotion()) return;
-    slideRef.current?.cancel();
-    const shift = from - actions.getBoundingClientRect().top;
-    if (Math.abs(shift) < 1) return;
-    // They start when the circle is near: earlier they would lie over the old text.
+    const from = slidingFromRef.current;
+    slidingFromRef.current = null;
+    if (from === null || prefersReducedMotion()) return;
+    for (const slide of slidesRef.current) slide.cancel();
+    slidesRef.current = [];
     const { cx, cy, radius } = washCircle();
-    const box = actions.firstElementChild?.getBoundingClientRect();
-    const away = box === undefined ? 0 : Math.hypot(box.right - cx, box.top - cy);
     const running = layersRef.current.at(-1)?.anim.playState === "running";
-    slideRef.current = actions.animate(
-      [{ transform: `translateY(${shift}px)` }, { transform: "none" }],
-      {
-        duration: MOVE_MS,
-        delay: running ? Math.max(0, washReachMs(away, radius) - 30) : 0,
-        easing: MOVE_EASING,
-        fill: "backwards",
-      },
-    );
+    SLIDING.forEach((selector, index) => {
+      const part = document.querySelector(selector);
+      const top = from[index];
+      if (part === null || top === undefined) return;
+      const shift = top - part.getBoundingClientRect().top;
+      if (Math.abs(shift) < 1) return;
+      // They start when the circle is near: earlier they would lie over the old text.
+      const reach = washReachMs(slideReach(part, shift, cx, cy), radius);
+      slidesRef.current.push(
+        part.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
+          duration: MOVE_MS,
+          delay: running ? Math.max(0, reach - 30) : 0,
+          easing: MOVE_EASING,
+          fill: "backwards",
+        }),
+      );
+    });
   });
 
   const apply = useCallback((next: HomeState) => {
@@ -419,8 +441,9 @@ export function HomePicker({
     keepScreenStill();
     leavingRef.current = takeScreen();
     // Read before the change; includes a slide still running, so it continues from there.
-    actionsFromRef.current =
-      document.querySelector(`${FEATURE} .actions`)?.getBoundingClientRect().top ?? null;
+    slidingFromRef.current = SLIDING.map(
+      (selector) => document.querySelector(selector)?.getBoundingClientRect().top,
+    );
     // Together, so the address never names a record that is not on the screen.
     window.history.replaceState(null, "", stateHref(next));
     setState(next);
@@ -508,12 +531,15 @@ export function HomePicker({
                   </svg>
                 </span>
               </a>
-              {pool.entries.length >= 2 ? (
-                <button type="button" className="link another" onClick={chooseAnother}>
-                  <ShuffleIcon />
-                  Другое
-                </button>
-              ) : null}
+              <button
+                type="button"
+                className="link another"
+                data-none={pool.entries.length < 2 || undefined}
+                onClick={chooseAnother}
+              >
+                <ShuffleIcon />
+                Другое
+              </button>
             </div>
             <p className="platform">
               {pick.link.source}

@@ -15,8 +15,10 @@
   position: absolute;
   left: 0;
   z-index: 100;
-  width: 100%;
+  /* On a phone the field can be narrower than its longest option. */
+  width: max-content;
   min-width: 100%;
+  max-width: calc(100vw - 2 * var(--gap));
   max-height: 380px;
   margin: 0;
   padding: 4px;
@@ -34,6 +36,11 @@
   clip-path: inset(-12px -12px -16px -12px);
   transform-origin: top;
   transform: none;
+}
+
+.options[data-end="true"] {
+  left: auto;
+  right: 0;
 }
 
 .options[data-up="true"] {
