@@ -21,10 +21,14 @@ const PARTICLES = new Set([
   "цу",
   "аф",
   "гам",
+  // Первые слова двойных фамилий: "Конан Дойл", "Гарсиа Маркес".
+  "конан",
+  "гарсиа",
+  "варгас",
 ]);
 
 const PATRONYMIC = /(?:ович|евич|ёвич|ич|овна|евна|ёвна|ична|ишна)$/u;
-const INITIAL = /^\p{L}{1,2}\.$/u;
+const INITIAL = /^(?:\p{L}{1,2}\.)+$/u;
 
 function isParticle(word: string): boolean {
   return PARTICLES.has(word.toLowerCase());
