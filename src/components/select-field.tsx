@@ -11,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { reducedMotion } from "@/motion/engine";
 import { move, OUT } from "@/motion/moves";
 import { DownIcon } from "./icons";
 
@@ -49,12 +50,6 @@ const CLOSE_EASING = "cubic-bezier(.4, 0, .2, 1)";
 const OPEN_CLIP = "inset(-12px -12px -16px -12px)";
 const TYPEAHEAD_MS = 500;
 const OPTION_HEIGHT = 44;
-
-function reducedMotion(): boolean {
-  return (
-    typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches
-  );
-}
 
 export function SelectField({ name, label, value, options, onChange }: SelectFieldProps) {
   const rawId = useId();
@@ -397,6 +392,9 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
             ref={selectRef}
             name={name}
             value={value}
+            aria-haspopup="listbox"
+            aria-expanded={open}
+            aria-controls={phase !== "closed" ? listId : undefined}
             onChange={(event) => onChange(event.target.value)}
             onPointerDown={onSelectPointerDown}
             onMouseDown={onSelectMouseDown}
@@ -439,7 +437,6 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
                 id={optionId(index)}
                 role="option"
                 aria-selected={selected}
-                className={selected ? "is-selected" : undefined}
                 data-active={index === activeIndex ? "true" : undefined}
                 data-key={index === activeIndex && keyboardMode ? "true" : undefined}
                 onPointerEnter={(event) => {

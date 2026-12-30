@@ -133,7 +133,6 @@
   stroke-dashoffset: 20;
 }
 
-.options .is-selected .option-check path,
 .options [aria-selected="true"] .option-check path {
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 120ms ease-out;
@@ -392,5 +391,47 @@
     top: 3px;
     width: 24px;
     height: 32px;
+  }
+}
+
+@media (forced-colors: active) {
+  .toggle .switch {
+    border-color: ButtonText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .toggle .switch::before,
+  .toggle .ink .switch::before {
+    background: Canvas;
+  }
+
+  .toggle .ball {
+    box-sizing: border-box;
+    border: 2px solid ButtonText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .toggle .ball::after {
+    background: transparent;
+  }
+
+  .toggle[aria-pressed="true"] .ball {
+    border-color: ButtonText;
+    background: Highlight;
+  }
+
+  .knob .pin {
+    border-color: ButtonText;
+    background: Canvas;
+    box-shadow: none;
+  }
+
+  .knob .pin::before {
+    background: ButtonText;
+    box-shadow:
+      -5px 0 ButtonText,
+      5px 0 ButtonText;
   }
 }

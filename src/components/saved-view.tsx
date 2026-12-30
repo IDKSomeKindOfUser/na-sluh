@@ -64,13 +64,11 @@ interface GhostEntry extends GhostStyle {
   entry: HomeEntry;
 }
 
-interface CardLayout extends GhostStyle {}
-
 interface PatchSnapshot {
   order: string[];
   height: number;
   entries: Map<string, HomeEntry>;
-  rects: Map<string, CardLayout>;
+  rects: Map<string, GhostStyle>;
 }
 
 function slugOf(element: Element): string {
@@ -153,7 +151,7 @@ function takeSnapshot(
   const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
   const order: string[] = [];
   const entryMap = new Map<string, HomeEntry>();
-  const rects = new Map<string, CardLayout>();
+  const rects = new Map<string, GhostStyle>();
   for (const [slug, element] of cards) {
     const entry = bySlug.get(slug);
     const rect = naturalRects.get(slug);
@@ -226,6 +224,18 @@ function SavedPatch({ entries }: { entries: HomeEntry[] }) {
     for (const element of root.querySelectorAll<HTMLElement>(":scope > .block:not(.fold-ghost)")) {
       const slug = slugOf(element);
       if (slug !== "") cards.set(slug, element);
+    }
+    const ghostPainted = new Map<string, { left: number; top: number; opacity: number }>();
+    for (const element of root.querySelectorAll<HTMLElement>(":scope > .fold-ghost")) {
+      const key = element.getAttribute("data-ghost-key") ?? "";
+      if (key === "") continue;
+      const rect = element.getBoundingClientRect();
+      const opacity = Number.parseFloat(getComputedStyle(element).opacity);
+      ghostPainted.set(key, {
+        left: rect.left,
+        top: rect.top,
+        opacity: Number.isFinite(opacity) ? opacity : 0,
+      });
     }
     const previous = snapshotRef.current;
     const reduced = reducedMotion();
@@ -346,20 +356,43 @@ function SavedPatch({ entries }: { entries: HomeEntry[] }) {
           }
         }
       } else {
-        animations.push(
-          element.animate([{ opacity: 0 }, { opacity: 1 }], {
-            duration: FOLD_FADE_MS,
-            delay: FOLD_OPACITY_DELAY_MS,
-            easing: "ease-out",
-            fill: "backwards",
-          }),
-        );
-        animations.push(
-          element.animate(
-            [{ transform: `translateY(-${FOLD_SHIFT_PX}px)` }, { transform: "none" }],
-            { duration: FOLD_MS, easing: FOLD_EASING },
-          ),
-        );
+        const painted = ghostPainted.get(slug);
+        if (painted !== undefined) {
+          const nextRect = naturalRects.get(slug);
+          const dx = nextRect === undefined ? 0 : painted.left - nextRect.left;
+          const dy = nextRect === undefined ? 0 : painted.top - nextRect.top;
+          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+            animations.push(
+              element.animate(
+                [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
+                { duration: FOLD_MS, easing: FOLD_EASING },
+              ),
+            );
+          }
+          if (painted.opacity < 1) {
+            animations.push(
+              element.animate([{ opacity: painted.opacity }, { opacity: 1 }], {
+                duration: FOLD_FADE_MS,
+                easing: "ease-out",
+              }),
+            );
+          }
+        } else {
+          animations.push(
+            element.animate([{ opacity: 0 }, { opacity: 1 }], {
+              duration: FOLD_FADE_MS,
+              delay: FOLD_OPACITY_DELAY_MS,
+              easing: "ease-out",
+              fill: "backwards",
+            }),
+          );
+          animations.push(
+            element.animate(
+              [{ transform: `translateY(-${FOLD_SHIFT_PX}px)` }, { transform: "none" }],
+              { duration: FOLD_MS, easing: FOLD_EASING },
+            ),
+          );
+        }
       }
       if (animations.length > 0) cardAnimsRef.current.set(slug, animations);
     }
@@ -564,7 +597,11 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
 
   return (
     <>
-      <Fold open={wantOpen} className="fold-branch">
+      <Fold
+        open={wantOpen}
+        className="fold-branch"
+        onLoseFocus={() => document.getElementById("main")?.focus({ preventScroll: true })}
+      >
         <div className="wrap">
           <form onSubmit={submit}>
             <div className="filters">

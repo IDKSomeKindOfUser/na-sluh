@@ -29,6 +29,8 @@ interface FoldProps extends Omit<HTMLAttributes<HTMLElement>, "children" | "clas
   /** False: a message takes its full height at once and only fades in; closing still folds. */
   grow?: boolean;
   onExited?: () => void;
+  /** Called on closing when focus is inside, so it can move to something that stays. */
+  onLoseFocus?: () => void;
   children?: ReactNode;
 }
 
@@ -44,6 +46,7 @@ export function Fold({
   fresh = false,
   grow = true,
   onExited,
+  onLoseFocus,
   children,
   ...rest
 }: FoldProps) {
@@ -56,6 +59,8 @@ export function Fold({
   openRef.current = open;
   const exitedRef = useRef(onExited);
   exitedRef.current = onExited;
+  const loseFocusRef = useRef(onLoseFocus);
+  loseFocusRef.current = onLoseFocus;
   const lastChildrenRef = useRef<ReactNode>(children);
   if (open && children !== null && children !== undefined) lastChildrenRef.current = children;
 
@@ -87,6 +92,9 @@ export function Fold({
     if (!open) {
       if (el === null || !present) return;
       keepScreenStill(false);
+      const active = document.activeElement;
+      el.inert = true;
+      if (active !== null && el.contains(active)) loseFocusRef.current?.();
       const from = el.getBoundingClientRect().height;
       stop();
       if (reduced || from <= 0.5) {
@@ -115,6 +123,7 @@ export function Fold({
 
     const node = el;
     if (node === null) return;
+    node.inert = false;
     const reversed = animationRef.current?.playState === "running";
     const from = reversed ? node.getBoundingClientRect().height : 0;
     stop();
@@ -186,6 +195,64 @@ export interface PresenceEntry<T> {
 }
 
 /**
+ * Merges wanted live rows with leaving rows. Live rows follow `items`; a leaving row stays
+ * next to its last former live neighbour. Returns `entries` itself when nothing changed.
+ */
+export function mergePresence<T>(
+  entries: PresenceEntry<T>[],
+  items: T[],
+  keyOf: (item: T) => string,
+  lastItems: ReadonlyMap<string, T>,
+): PresenceEntry<T>[] {
+  const live = new Set(items.map(keyOf));
+  const previousByKey = new Map<string, PresenceEntry<T>>();
+  const leavingAfter = new Map<string, PresenceEntry<T>[]>();
+  const leading: PresenceEntry<T>[] = [];
+  let anchor: string | null = null;
+
+  for (const entry of entries) {
+    if (live.has(entry.key)) {
+      previousByKey.set(entry.key, entry);
+      anchor = entry.key;
+      continue;
+    }
+    const item = lastItems.get(entry.key) ?? entry.item;
+    const leaving =
+      entry.leaving && entry.item === item ? entry : { ...entry, item, leaving: true };
+    if (anchor === null) {
+      leading.push(leaving);
+    } else {
+      const list = leavingAfter.get(anchor);
+      if (list === undefined) leavingAfter.set(anchor, [leaving]);
+      else list.push(leaving);
+    }
+  }
+
+  const next: PresenceEntry<T>[] = [...leading];
+  for (const item of items) {
+    const key = keyOf(item);
+    const previous = previousByKey.get(key);
+    let entry: PresenceEntry<T>;
+    if (previous === undefined) {
+      entry = { key, item, leaving: false, fresh: true };
+    } else if (previous.leaving || previous.item !== item) {
+      entry = { key, item, leaving: false, fresh: previous.fresh };
+    } else {
+      entry = previous;
+    }
+    next.push(entry);
+    const leaving = leavingAfter.get(key);
+    if (leaving !== undefined) next.push(...leaving);
+  }
+
+  if (next.length !== entries.length) return next;
+  for (let index = 0; index < next.length; index += 1) {
+    if (next[index] !== entries[index]) return next;
+  }
+  return entries;
+}
+
+/**
  * Keeps removed rows mounted while their Fold closes. Rows that return before the end
  * are reused in place, so Fold turns them around from the current height.
  */
@@ -197,47 +264,28 @@ export function usePresenceList<T>(
     items.map((item) => ({ key: keyOf(item), item, leaving: false, fresh: false })),
   );
   const lastItemsRef = useRef(new Map<string, T>());
-  const byKey = new Map<string, T>();
   for (const item of items) {
-    const key = keyOf(item);
-    byKey.set(key, item);
-    lastItemsRef.current.set(key, item);
+    lastItemsRef.current.set(keyOf(item), item);
   }
-  const activeKeys = entries.filter((entry) => !entry.leaving).map((entry) => entry.key);
-  const desiredKeys = items.map(keyOf);
-  const changed =
-    activeKeys.length !== desiredKeys.length ||
-    activeKeys.some((key, index) => key !== desiredKeys[index]) ||
-    entries.some((entry) => entry.leaving && byKey.has(entry.key));
-
-  let rendered = entries;
-  if (changed) {
-    const next: PresenceEntry<T>[] = [];
-    const seen = new Set<string>();
-    for (const entry of entries) {
-      const item = byKey.get(entry.key);
-      if (item !== undefined) {
-        next.push({ key: entry.key, item, leaving: false, fresh: entry.fresh });
-        seen.add(entry.key);
-      } else {
-        next.push({
-          ...entry,
-          item: lastItemsRef.current.get(entry.key) ?? entry.item,
-          leaving: true,
-        });
-      }
-    }
-    for (const item of items) {
-      const key = keyOf(item);
-      if (seen.has(key)) continue;
-      seen.add(key);
-      next.push({ key, item, leaving: false, fresh: true });
-    }
-    rendered = next;
-    setEntries(next);
-  }
+  const merged = mergePresence(entries, items, keyOf, lastItemsRef.current);
+  const shapeChanged =
+    merged.length !== entries.length ||
+    merged.some((entry, index) => {
+      const previous = entries[index];
+      return (
+        previous === undefined ||
+        previous.key !== entry.key ||
+        previous.leaving !== entry.leaving ||
+        previous.fresh !== entry.fresh
+      );
+    });
+  if (shapeChanged) setEntries(merged);
   const dismiss = useCallback((key: string) => {
-    setEntries((current) => current.filter((entry) => !(entry.key === key && entry.leaving)));
+    lastItemsRef.current.delete(key);
+    setEntries((current) => {
+      const next = current.filter((entry) => !(entry.key === key && entry.leaving));
+      return next.length === current.length ? current : next;
+    });
   }, []);
-  return { entries: rendered, dismiss };
+  return { entries: merged, dismiss };
 }

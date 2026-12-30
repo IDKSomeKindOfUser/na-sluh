@@ -2,8 +2,6 @@ import { reducedMotion } from "./engine";
 
 /** Soft arrival without overshoot. */
 export const OUT = "cubic-bezier(.22, 1, .36, 1)";
-/** Even start and stop, for things that open and close the same way. */
-export const EVEN = "cubic-bezier(.4, 0, .15, 1)";
 
 const running = new WeakMap<Element, Animation>();
 

@@ -3,6 +3,7 @@
 import {
   type ChangeEvent,
   type FormEvent,
+  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -33,6 +34,13 @@ const DUPLICATE_ALERT = "Такая ссылка уже есть";
 const ADDRESS_ALERT_ID = "shelf-address-alert";
 const REMOVE_MS = 355;
 const RESTORE_MS = 480;
+const MIN_RESTORE_MS = 180;
+
+interface RestoreStart {
+  transform: string;
+  opacity: number;
+  duration: number;
+}
 
 interface Notice {
   kind: "status" | "alert";
@@ -74,18 +82,41 @@ function applyImport(text: string): boolean {
   return applied;
 }
 
+function translateXOf(transform: string): number {
+  const matrix = /^matrix\(([^)]+)\)$/.exec(transform);
+  if (matrix !== null) {
+    const parts = (matrix[1] ?? "").split(",").map((part) => Number.parseFloat(part.trim()));
+    if (parts.length === 6 && parts.every(Number.isFinite)) return parts[4] ?? 0;
+  }
+  const matrix3d = /^matrix3d\(([^)]+)\)$/.exec(transform);
+  if (matrix3d !== null) {
+    const parts = (matrix3d[1] ?? "").split(",").map((part) => Number.parseFloat(part.trim()));
+    if (parts.length === 16 && parts.every(Number.isFinite)) return parts[12] ?? 0;
+  }
+  return 0;
+}
+
 interface ShelfRowProps {
   row: Row;
   removeRef: (url: string, node: HTMLButtonElement | null) => void;
   undoRef: (url: string, node: HTMLButtonElement | null) => void;
+  takeRestoreStart: (url: string) => RestoreStart | null;
   onRemove: (url: string) => void;
   onRestore: (url: string) => void;
 }
 
-function ShelfRow({ row, removeRef, undoRef, onRemove, onRestore }: ShelfRowProps) {
+function ShelfRow({
+  row,
+  removeRef,
+  undoRef,
+  takeRestoreStart,
+  onRemove,
+  onRestore,
+}: ShelfRowProps) {
   const rowRef = useRef<HTMLDivElement>(null);
   const previousKind = useRef(row.kind);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a change of row kind starts the animation
   useLayoutEffect(() => {
     const element = rowRef.current;
     const previous = previousKind.current;
@@ -100,12 +131,13 @@ function ShelfRow({ row, removeRef, undoRef, onRemove, onRestore }: ShelfRowProp
         fill: "backwards",
       });
     } else {
+      const start = takeRestoreStart(row.link.url);
       animation = element.animate(
         [
-          { transform: "translateX(-100%)", opacity: 0 },
+          { transform: start?.transform ?? "translateX(-100%)", opacity: start?.opacity ?? 0 },
           { transform: "translateX(0)", opacity: 1 },
         ],
-        { duration: RESTORE_MS, easing: OUT, fill: "backwards" },
+        { duration: start?.duration ?? RESTORE_MS, easing: OUT, fill: "backwards" },
       );
     }
     return () => animation.cancel();
@@ -167,6 +199,12 @@ export function ShelfPanel() {
   const urlInputRef = useRef<HTMLInputElement>(null);
   const undoButtonsRef = useRef(new Map<string, HTMLButtonElement>());
   const removeButtonsRef = useRef(new Map<string, HTMLButtonElement>());
+  const restoreStartsRef = useRef(new Map<string, RestoreStart>());
+  const takeRestoreStart = useCallback((url: string): RestoreStart | null => {
+    const start = restoreStartsRef.current.get(url) ?? null;
+    restoreStartsRef.current.delete(url);
+    return start;
+  }, []);
   const links = state === null ? [] : state.shelf.links;
 
   const liveByUrl = new Map(links.map((link) => [link.url, link]));
@@ -266,6 +304,7 @@ export function ShelfPanel() {
         const ghost = face.cloneNode(true) as HTMLElement;
         ghost.classList.add("shelf-ghost");
         ghost.setAttribute("aria-hidden", "true");
+        ghost.inert = true;
         for (const ink of ghost.querySelectorAll(".ink")) ink.remove();
         row.append(ghost);
         const animation = ghost.animate(
@@ -311,11 +350,24 @@ export function ShelfPanel() {
     const entry = removedRows.removed.get(urlToRestore);
     if (entry === undefined) return;
     keepScreenStill();
-    undoButtonsRef.current
+    const ghost = undoButtonsRef.current
       .get(urlToRestore)
       ?.closest("li")
-      ?.querySelector(".shelf-ghost")
-      ?.remove();
+      ?.querySelector<HTMLElement>(".shelf-ghost");
+    if (ghost !== null && ghost !== undefined) {
+      const style = getComputedStyle(ghost);
+      const progress = Math.min(
+        1,
+        Math.abs(translateXOf(style.transform)) / Math.max(1, ghost.offsetWidth),
+      );
+      const opacity = Number.parseFloat(style.opacity);
+      restoreStartsRef.current.set(urlToRestore, {
+        transform: style.transform,
+        opacity: Number.isFinite(opacity) ? opacity : 0,
+        duration: Math.max(MIN_RESTORE_MS, Math.round(RESTORE_MS * progress)),
+      });
+      ghost.remove();
+    }
     const { link } = entry;
     let index = 0;
     let found = false;
@@ -343,6 +395,7 @@ export function ShelfPanel() {
     });
 
     if (outcome === "full") {
+      restoreStartsRef.current.delete(urlToRestore);
       setNotice({ kind: "alert", text: SHELF_FULL_ALERT, source: "restore" });
       return;
     }
@@ -502,6 +555,7 @@ export function ShelfPanel() {
                         if (node === null) undoButtonsRef.current.delete(linkUrl);
                         else undoButtonsRef.current.set(linkUrl, node);
                       }}
+                      takeRestoreStart={takeRestoreStart}
                       onRemove={remove}
                       onRestore={restore}
                     />

@@ -13,6 +13,7 @@ import { KeyCap } from "./cap";
 
 const STOP_COUNT = TIME_LABELS.length - 1;
 const STOPS = Array.from({ length: TIME_LABELS.length }, (_, index) => index);
+const TOUCH_SLOP = 6;
 
 interface HomeControlsProps {
   activity: Activity;
@@ -40,6 +41,12 @@ export function HomeControls({
   const ticksRef = useRef<HTMLDivElement>(null);
   const amountRef = useRef<HTMLSpanElement>(null);
   const dragRef = useRef<number | null>(null);
+  const touchRef = useRef<{
+    startX: number;
+    startY: number;
+    startTime: number;
+    horizontal: boolean;
+  } | null>(null);
   const pendingTimeRef = useRef(time);
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null);
 
@@ -83,17 +90,62 @@ export function HomeControls({
     dragRef.current = event.pointerId;
     pendingTimeRef.current = time;
     scaleRef.current?.classList.add("is-dragging");
+    if (event.pointerType === "touch") {
+      touchRef.current = {
+        startX: event.clientX,
+        startY: event.clientY,
+        startTime: time,
+        horizontal: false,
+      };
+      return;
+    }
+    touchRef.current = null;
     scrub(event.clientX);
   };
 
   const moveDrag = (event: ReactPointerEvent<HTMLInputElement>) => {
     if (dragRef.current !== event.pointerId) return;
+    const touch = touchRef.current;
+    if (touch === null) {
+      scrub(event.clientX);
+      return;
+    }
+    if (!touch.horizontal) {
+      const dx = event.clientX - touch.startX;
+      const dy = event.clientY - touch.startY;
+      if (Math.abs(dx) <= TOUCH_SLOP || Math.abs(dx) <= Math.abs(dy)) return;
+      touch.horizontal = true;
+    }
     scrub(event.clientX);
   };
 
   const endDrag = (event: ReactPointerEvent<HTMLInputElement>, applyPointer: boolean) => {
     if (dragRef.current !== event.pointerId) return;
-    const nearest = applyPointer ? scrub(event.clientX) : pendingTimeRef.current;
+    const touch = touchRef.current;
+    touchRef.current = null;
+    let nearest: number;
+    if (touch !== null) {
+      let commit = applyPointer;
+      if (commit && !touch.horizontal) {
+        const dx = event.clientX - touch.startX;
+        const dy = event.clientY - touch.startY;
+        if (Math.abs(dx) > TOUCH_SLOP && Math.abs(dx) > Math.abs(dy)) {
+          touch.horizontal = true;
+        } else if (Math.hypot(dx, dy) > TOUCH_SLOP) {
+          commit = false;
+        }
+      }
+      if (!commit) {
+        if (touch.horizontal) applyTime(touch.startTime);
+        dragRef.current = null;
+        scaleRef.current?.classList.remove("is-dragging");
+        knobRef.current?.style.removeProperty("--pos");
+        return;
+      }
+      nearest = scrub(event.clientX);
+    } else {
+      nearest = applyPointer ? scrub(event.clientX) : pendingTimeRef.current;
+    }
     dragRef.current = null;
     scaleRef.current?.classList.remove("is-dragging");
     knobRef.current?.style.removeProperty("--pos");
@@ -101,6 +153,8 @@ export function HomeControls({
   };
 
   const changeTime = (event: ChangeEvent<HTMLInputElement>) => {
+    // Under a finger the browser moves the slider at once; the drag above decides instead.
+    if (dragRef.current !== null) return;
     const next = Number(event.target.value);
     applyTime(next);
     answerTick(next);
