@@ -1,0 +1,16 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+}
+
+body {
+  background: #086775;
+  color: #fff9e9;
+  font-family: var(--font-onest), system-ui, sans-serif;
+}

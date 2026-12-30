@@ -10,10 +10,17 @@
 
 Идёт переход на Next.js и базу данных. Пока новый сайт не готов, старый `index.html` должен работать.
 
+Новый сайт лежит рядом, Node 24:
+
+- `src/app/`: страницы. `src/db/`: подключение к базе и схема. `tests/`: проверки.
+- Перед коммитом: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`.
+- Без `DATABASE_URL` база локальная, PGlite в `.data/`. `npm run db:migrate` создаёт таблицы.
+- `package.json` без `"type": "module"`: скрипты в `tools/` написаны на `require`.
+
 ## Где что записано
 
 - [PRODUCT.md](PRODUCT.md): для кого сайт и что он делает.
-- [DESIGN.md](DESIGN.md): вид текущего сайта. Новый дизайн выбирается по макетам, после выбора файл перепишем.
+- [DESIGN.md](DESIGN.md): вид нового сайта, направление «Цвет».
 - [docs/decisions.md](docs/decisions.md): решения и причины.
 
 ## Правила
