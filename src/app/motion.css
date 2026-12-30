@@ -49,7 +49,7 @@
 
 /* A copy of the control lies over it and is opened by a circle from the pointer. The engine in
    src/motion/engine.ts adds it while the control is held and removes it afterwards. */
-:is(a, button, [role="option"])[data-held] {
+:is(a, button, label, [role="option"])[data-held] {
   position: relative;
 }
 
@@ -99,6 +99,22 @@ h1 .ink {
 
 h1 .ink-blot {
   border-radius: 7% 13% 8% 6% / 26% 14% 25% 19%;
+}
+
+/* Without motion there is no copy: the colour lies under the words of the control itself. */
+@media (prefers-reduced-motion: reduce) {
+  [data-held] {
+    isolation: isolate;
+    color: var(--ink-text, var(--black));
+  }
+
+  .ink {
+    z-index: -1;
+  }
+
+  [data-held] > .cap {
+    isolation: isolate;
+  }
 }
 
 /* The section you are in keeps its colour. */

@@ -11,7 +11,8 @@ export interface Gesture {
   origin?(el: HTMLElement): Element | null;
 }
 
-const CONTROLS = "a[href], button, [role='option']";
+// A file button is a label around its input, so the label is the control.
+const CONTROLS = "a[href], button, [role='option'], label.action";
 const still = matchMediaSafe("(prefers-reduced-motion: reduce)");
 
 function matchMediaSafe(query: string): { matches: boolean } {
@@ -38,6 +39,11 @@ function wanted(name: string): boolean {
   return !DROPPED.has(name) && !name.startsWith("aria-") && !name.startsWith("data-test");
 }
 
+/** React names a flying cover in its style; a second element with that name stops the transition. */
+function valueFor(name: string, value: string): string {
+  return name === "style" ? value.replace(/view-transition-(name|class):[^;]*;?/g, "") : value;
+}
+
 function copyNode(node: Node): Node | null {
   if (node instanceof Text) {
     const span = document.createElement("span");
@@ -46,7 +52,10 @@ function copyNode(node: Node): Node | null {
   }
   if (!(node instanceof Element)) return null;
   const copy = node.cloneNode(false) as Element;
-  for (const { name } of [...copy.attributes]) if (!wanted(name)) copy.removeAttribute(name);
+  for (const { name, value } of [...copy.attributes]) {
+    if (!wanted(name)) copy.removeAttribute(name);
+    else if (name === "style") copy.setAttribute(name, valueFor(name, value));
+  }
   for (const child of node.childNodes) {
     const inner = copyNode(child);
     if (inner !== null) copy.append(inner);
@@ -73,7 +82,8 @@ function sync(from: Element, to: Element, skip: Element): void {
       !(copy instanceof HTMLElement && copy.dataset.ink !== undefined)
     ) {
       for (const { name, value } of source.attributes) {
-        if (wanted(name) && copy.getAttribute(name) !== value) copy.setAttribute(name, value);
+        const next = valueFor(name, value);
+        if (wanted(name) && copy.getAttribute(name) !== next) copy.setAttribute(name, next);
       }
       sync(source, copy, skip);
     } else {
@@ -127,6 +137,8 @@ function measure({ face, ink, blot }: Layer): void {
 }
 
 function createLayer(el: HTMLElement): Layer | null {
+  // Controls that React has taken off the page never get to close their circle.
+  for (const old of [...layers.keys()]) if (!old.isConnected) removeLayer(old);
   if (getComputedStyle(el).display === "inline") return null;
   const face = el.querySelector<HTMLElement>(":scope > .cap") ?? el;
   const ink = document.createElement(el.matches("a, .block") ? "div" : "span");
@@ -135,7 +147,9 @@ function createLayer(el: HTMLElement): Layer | null {
   const blot = document.createElement("span");
   blot.className = "ink-blot";
   ink.append(blot);
-  for (const child of face.childNodes) {
+  // Without motion the colour simply lies under the control's own words, see motion.css.
+  const plain = still.matches;
+  for (const child of plain ? [] : face.childNodes) {
     const copy = copyNode(child);
     if (copy !== null) ink.append(copy);
   }
@@ -147,7 +161,9 @@ function createLayer(el: HTMLElement): Layer | null {
     watch: new MutationObserver((records) => {
       if (records.every((record) => ink.contains(record.target))) return;
       if (records.every((record) => record.target === face && record.type === "attributes")) return;
-      sync(face, ink, ink);
+      // React clears the whole face when its only text changes.
+      if (ink.parentNode !== face) face.append(ink);
+      if (!plain) sync(face, ink, ink);
       measure(layer);
       layer.watch.takeRecords();
     }),
@@ -197,14 +213,19 @@ function paint(el: HTMLElement, entering: boolean, point: Point | null): void {
       ) / scale,
     ) + 6;
   const at = `${((px - box.left) / scale).toFixed(1)}px ${((py - box.top) / scale).toFixed(1)}px`;
-  const moving = ink.getAnimations().some((animation) => animation instanceof CSSTransition);
-  if (!moving) {
+  if (!circling(ink)) {
     ink.style.transitionProperty = "none";
     ink.style.clipPath = `circle(${entering ? 0 : r}px at ${at})`;
     void getComputedStyle(ink).clipPath;
     ink.style.removeProperty("transition-property");
   }
   ink.style.clipPath = `circle(${entering ? r : 0}px at ${at})`;
+  // A tap shorter than a frame leaves nothing to close, so no transitionend would come.
+  if (!entering && !circling(ink)) removeLayer(el);
+}
+
+function circling(ink: HTMLElement): boolean {
+  return ink.getAnimations().some((animation) => animation instanceof CSSTransition);
 }
 
 interface Point {
@@ -228,6 +249,7 @@ export function startEngine(gestures: readonly Gesture[]): () => void {
     HTMLElement | null
   >;
   let down: HTMLElement | null = null;
+  let labelled = Number.NEGATIVE_INFINITY;
 
   const each = (el: HTMLElement, run: (gesture: Gesture) => void) => {
     for (const gesture of gestures) if (el.matches(gesture.selector)) run(gesture);
@@ -288,20 +310,25 @@ export function startEngine(gestures: readonly Gesture[]): () => void {
   on("keydown", (event) => {
     if (event.repeat || (event.key !== "Enter" && event.key !== " ")) return;
     const el = controlOf(event.target);
-    if (el !== null && (event.key === "Enter" || el.matches("button"))) press(el, event);
+    if (el !== null && (event.key === "Enter" || el.matches("button, label"))) press(el, event);
   });
   on("keyup", release);
   on("focusin", (event) => {
-    const el = controlOf(event.target);
-    hold("focus", el?.matches(":focus-visible") ? el : null, event);
+    const seen = event.target instanceof Element && event.target.matches(":focus-visible");
+    hold("focus", seen ? controlOf(event.target) : null, event);
   });
   on("focusout", (event) => {
     hold("focus", null, event);
-    if (down !== null && down === event.target) release(event);
+    if (down !== null && down === controlOf(event.target)) release(event);
   });
   on("click", (event) => {
     const el = controlOf(event.target);
     if (el === null || still.matches) return;
+    // A click on a label is followed by a click on its input: one press, one gesture.
+    if (el.matches("label")) {
+      if (event.timeStamp - labelled < 100) return;
+      labelled = event.timeStamp;
+    }
     // React applies the new state in its own microtask, queued before this one.
     queueMicrotask(() => each(el, (gesture) => gesture.press?.(el)));
   });
