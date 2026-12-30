@@ -1,1 +1,302 @@
-/* Activity keys and the main button. */
+/* Activity keys and the main button: the bed stays still, the face travels. */
+.page :is(.key, .action) {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  justify-content: stretch;
+  gap: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  transform: none;
+  isolation: isolate;
+}
+
+.page :is(.key, .action):focus-visible {
+  outline: 3px solid white;
+  box-shadow: 0 0 0 8px var(--black);
+}
+
+.key {
+  --travel: 5px;
+}
+
+.action {
+  --travel: 4px;
+  color: var(--black);
+  font-size: 1.1875rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  border-radius: 14px;
+  min-height: 60px;
+}
+
+.action svg {
+  stroke-width: 2.3;
+}
+
+.page :is(.key, .action)::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0 calc(-1 * var(--travel) - 2px);
+  border-radius: inherit;
+  background: #c5bca7;
+  border: 2px solid var(--black);
+  box-shadow: 0 4px 6px #0002;
+}
+
+.page .action::before {
+  background: var(--black);
+  bottom: -4px;
+}
+
+.page :is(.key, .action) > .cap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.1em;
+  padding: 12px 26px;
+  border: 2px solid var(--black);
+  border-radius: inherit;
+  background: var(--accent);
+  transition: transform 594ms var(--spring);
+}
+
+.page .key > .cap {
+  flex-direction: column;
+  gap: 5px;
+  padding: 0;
+  background: var(--paper);
+}
+
+.page .key[aria-pressed="true"] > .cap {
+  transform: translateY(var(--travel));
+}
+
+.page .key[aria-pressed="true"] > .cap > svg .paint {
+  fill: var(--accent);
+}
+
+.page :is(.key, .action)[data-down] > .cap {
+  transform: translateY(var(--travel)) scale(0.982);
+  transition: transform 76ms ease-out;
+}
+
+.page .key[data-down] > .cap {
+  transform: translateY(calc(var(--travel) + 2px)) scale(0.978);
+}
+
+/* The press sinks the face at once; the spring brings it back. */
+
+.page :is(.key, .action) .ink {
+  --blot: face;
+  --blot-color: color-mix(in srgb, var(--accent) 68%, var(--paper));
+  border-radius: calc(1em - 3px);
+}
+
+.page :is(.key, .action) .ink-blot {
+  border-radius: inherit;
+}
+
+.page .key[aria-pressed="false"] .ink {
+  --blot-color: color-mix(in srgb, var(--accent) 52%, var(--paper));
+}
+
+.page .key .ink {
+  transition:
+    clip-path 380ms var(--wash),
+    opacity 180ms ease-out;
+}
+
+.page .key[data-chosen] .ink {
+  opacity: 0;
+}
+
+.page .key .ink .paint {
+  fill: var(--paper);
+}
+
+/* The chosen key keeps its colour on a layer that opens from the press point. */
+.page .key .flood {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: inherit;
+  padding: inherit;
+  border-radius: calc(1em - 3px);
+  background: var(--accent);
+  box-shadow: inset 0 3px #0002;
+  color: var(--black);
+  pointer-events: none;
+  user-select: none;
+  --flood-x: 50%;
+  --flood-y: 50%;
+  --flood-r: 150%;
+  clip-path: circle(0px at var(--flood-x) var(--flood-y));
+  transition: clip-path 440ms var(--wash);
+}
+
+.page .key[aria-pressed="true"] .flood {
+  clip-path: circle(var(--flood-r) at var(--flood-x) var(--flood-y));
+}
+
+.page .key .flood .paint {
+  fill: var(--paper);
+}
+
+.page .key .click-ring {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.page .key svg {
+  overflow: visible;
+}
+
+.page .key svg :is(rect, path, g) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.page .key svg [transform] {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.page .key .trigger {
+  transform-origin: center top;
+}
+
+/* Actions: the arrow leaves through one edge and returns through the other. */
+.page .action :is(.i-out, .i-arrow, .i-back, .i-done, .i-shuffle) {
+  overflow: visible;
+}
+
+.page .action .sound {
+  position: absolute;
+  top: -5%;
+  left: 97%;
+  width: 40px;
+  height: 110%;
+  color: var(--ink);
+  overflow: visible;
+}
+
+.page .action .sound path {
+  opacity: 0;
+}
+
+/* Files on the shelf: the tape runs along the bottom and the check draws in. */
+.page .file-actions .cap {
+  overflow: clip;
+}
+
+.page .file-actions .cap > svg {
+  position: absolute;
+  right: 4px;
+  z-index: 2;
+  width: 20px;
+}
+
+.page .file-button:focus-within {
+  outline: 3px solid white;
+  outline-offset: 4px;
+  box-shadow: 0 0 0 8px var(--black);
+}
+
+.page .action .tape {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: var(--black);
+  transform: scaleX(0);
+}
+
+.page .action .tape,
+.page .action .check {
+  z-index: 2;
+}
+
+.page .action .check {
+  --length: 23;
+  fill: none;
+  stroke-dasharray: var(--length);
+  stroke-dashoffset: var(--length);
+}
+
+/* The engine's copy carries the same parts; these live in the face itself. */
+.page .ink .flood,
+.page .ink .tape,
+.page .ink .check,
+.page .ink .check-icon,
+.page .ink .sound {
+  display: none;
+}
+
+.browse form.shelf-form .action .cap {
+  padding-inline: 28px;
+}
+
+@media (max-width: 960px) {
+  .action {
+    font-size: 1.0625rem;
+    min-height: 54px;
+  }
+
+  .page .action > .cap {
+    gap: 0.7em;
+    padding-inline: 18px;
+  }
+}
+
+@media (max-width: 740px) {
+  .page .key {
+    --travel: 3px;
+  }
+
+  .page .key > .cap {
+    gap: 3px;
+    border-width: 1.5px;
+  }
+
+  .page .key .ink,
+  .page .key .flood {
+    border-radius: 10px;
+  }
+
+  .page .file-actions .cap > svg {
+    width: 17px;
+  }
+}
+
+@media (max-width: 370px) {
+  .action {
+    font-size: 1rem;
+  }
+
+  .page .action > .cap {
+    padding-inline: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page :is(.key, .action)[data-down] > .cap,
+  .page .key[aria-pressed="true"] > .cap {
+    transform: none;
+  }
+
+  .page .key[aria-pressed="true"] > .cap {
+    background: var(--accent);
+  }
+
+  .page .key[aria-pressed="true"] > .cap > svg .paint {
+    fill: var(--paper);
+  }
+}

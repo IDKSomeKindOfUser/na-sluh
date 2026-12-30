@@ -326,7 +326,7 @@ export function ShelfPanel() {
               </span>
             </label>
             <button type="submit" className="action">
-              Добавить
+              <span className="cap">Добавить</span>
             </button>
           </form>
           {!state.saved ? (
@@ -414,10 +414,16 @@ export function ShelfPanel() {
         <div className="wrap">
           <div className="file-actions">
             <button type="button" className="action" onClick={download}>
-              Скачать файл
+              <span className="cap">
+                Скачать файл
+                <span className="tape" aria-hidden="true" />
+                <svg className="check-icon" aria-hidden="true" viewBox="0 0 24 24">
+                  <path className="check" d="m5 12 5 5 9-11" />
+                </svg>
+              </span>
             </button>
             <label className="action file-button">
-              Загрузить из файла
+              <span className="cap">Загрузить из файла</span>
               <input
                 type="file"
                 accept=".json,application/json"

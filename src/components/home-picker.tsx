@@ -355,8 +355,14 @@ export function HomePicker({
                 rel="noopener noreferrer"
                 aria-label={`${actionWord} · ${pick.link.source} (в новой вкладке)`}
               >
-                {actionWord}
-                <OutIcon />
+                <span className="cap">
+                  {actionWord}
+                  <OutIcon />
+                  <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
+                    <path d="M6 13Q18 28 6 43" />
+                    <path d="M12 5Q30 28 12 51" />
+                  </svg>
+                </span>
               </a>
               {pool.entries.length >= 2 ? (
                 <button type="button" className="link another" onClick={chooseAnother}>

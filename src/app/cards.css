@@ -1,1 +1,171 @@
 /* Record cards, the sleeve and text links with arrows. */
+
+/* Record cards: the blot covers the whole card in the colour of the next record. */
+.block {
+  overflow: clip;
+}
+
+.block > .thumb {
+  position: relative;
+  z-index: 2;
+}
+
+.thumb {
+  position: relative;
+  isolation: isolate;
+}
+
+.thumb img {
+  position: relative;
+}
+
+.block .ink {
+  --blot: face;
+  --blot-color: var(--neighbour-accent, #ffa16e);
+  transition-duration: 460ms;
+}
+
+.block .ink-blot {
+  border-radius: 0;
+}
+
+.block .ink .thumb {
+  visibility: hidden;
+  /* biome-ignore lint/complexity/noImportantStyles: the copy must not repeat the cover's view-transition-name */
+  view-transition-name: none !important;
+}
+
+.art .ink .sleeve {
+  /* biome-ignore lint/complexity/noImportantStyles: the copy must not repeat the cover's view-transition-name */
+  view-transition-name: none !important;
+}
+
+.block .ink > div {
+  min-width: 0;
+}
+
+.block .ink > div:last-child {
+  overflow-wrap: anywhere;
+}
+
+@supports (color: hsl(from red h s l)) {
+  .block {
+    --neighbour-accent: hsl(from var(--neighbour) calc(h + 190) 96 72);
+  }
+}
+
+/* The record itself: plain CSS, no filter, hidden at rest until the card is held. */
+.record .disc {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px #ffffff38;
+  background:
+    conic-gradient(
+      from 25deg,
+      transparent,
+      #ffffff35 26deg,
+      transparent 56deg 110deg,
+      #ffffff25 138deg,
+      transparent 156deg 220deg,
+      #ffffff18 238deg,
+      transparent 266deg
+    ),
+    repeating-radial-gradient(circle, #141416 0 2px, #2b2b2d 2.5px 3px, #101012 3.5px 5px);
+}
+
+.thumb .record {
+  inset: auto;
+  left: 3%;
+  top: 50%;
+  translate: 0 -50%;
+  width: 94%;
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow: none;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.thumb .record .disc {
+  box-shadow: inset 0 0 0 1px #ffffff38;
+}
+
+.thumb .record::after {
+  border-width: 2px;
+}
+
+/* The sleeve on the home page has no circle: only the record and the press answer. */
+.art .ink {
+  display: none;
+}
+
+/* Arrow icons and the two lanes of «Другое». */
+.i-out,
+.i-arrow,
+.i-back,
+.i-shuffle {
+  overflow: visible;
+}
+
+.i-shuffle .lane {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.i-catalogue rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Row links: the blot covers the row with about 12 px of air at the sides. */
+.also .ink {
+  inset: -4px -12px;
+  padding: 4px 12px;
+  --blot: face;
+}
+
+.also .ink-blot {
+  border-radius: 1.4% 2% 2.4% 1.8% / 38% 50% 32% 40%;
+}
+
+.fresh a .ink > span {
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .thumb img {
+    transition: transform 460ms var(--wash);
+  }
+
+  .art .sleeve {
+    transition: transform 609ms var(--spring);
+  }
+
+  .art[data-down] .sleeve {
+    transform: scale(0.96);
+    transition: transform 74ms ease-out;
+  }
+
+  .art[data-held] .record {
+    transform: translateX(14%) rotate(118deg);
+  }
+
+  .thumb .record {
+    transition:
+      transform 480ms var(--wash),
+      opacity 160ms ease-in 320ms;
+  }
+
+  .block[data-held] > .thumb .record {
+    opacity: 1;
+    transform: translate(16%, -21%) rotate(98deg);
+    transition:
+      transform 480ms var(--wash),
+      opacity 120ms ease-out;
+  }
+
+  .block[data-held] > .thumb img {
+    transform: rotate(-5deg) translateX(-3%);
+  }
+}

@@ -70,7 +70,9 @@ export function Art({
           <circle key={radius} cx="300" cy="300" r={radius} />
         ))}
       </svg>
-      <span className="record" />
+      <span className="record">
+        <span className="disc" />
+      </span>
       <FlyingCover slug={entry.slug}>
         <span className="sleeve">
           <Cover entry={entry} />

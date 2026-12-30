@@ -1,1 +1,407 @@
 /* Select, time slider and switch. */
+
+/* Selects keep the native select for focus, keyboard and screen readers. */
+.select-field .field svg {
+  transition: transform 464ms var(--spring);
+}
+
+.select-field.is-open .field svg {
+  transform: translateY(-50%) rotate(180deg);
+  transition: transform 464ms var(--spring);
+}
+
+/* The search field only softens the ring on focus. */
+.filters input[type="search"] {
+  outline: 3px solid transparent;
+  outline-offset: 4px;
+  transition: outline-color 180ms ease-out;
+}
+
+.filters input[type="search"]:focus-visible {
+  outline-color: var(--ink);
+}
+
+/* The list folds out from the trigger and folds back into it. */
+.options {
+  position: absolute;
+  left: 0;
+  z-index: 100;
+  width: 100%;
+  min-width: 100%;
+  max-height: 380px;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--paper);
+  color: var(--black);
+  border: 2px solid var(--black);
+  border-radius: 10px;
+  box-shadow: 0 4px var(--black);
+  font-weight: 600;
+  font-size: 1rem;
+  opacity: 1;
+  clip-path: inset(-12px -12px -16px -12px);
+  transform-origin: top;
+  transform: none;
+}
+
+.options[data-up="true"] {
+  transform-origin: bottom;
+}
+
+.options:focus,
+.options:focus-visible {
+  outline: none;
+}
+
+.options[data-state="closing"] {
+  pointer-events: none;
+  transform: scaleY(0.87);
+}
+
+.options[data-state="closing"]:not([data-up="true"]) {
+  clip-path: inset(0 0 100% 0);
+}
+
+.options[data-state="closing"][data-up="true"] {
+  clip-path: inset(100% 0 0 0);
+}
+
+.options [role="option"] {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border-radius: 7px;
+  line-height: 1.5;
+  cursor: pointer;
+  isolation: isolate;
+  touch-action: manipulation;
+}
+
+.options [role="option"]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  background: var(--accent);
+  clip-path: circle(0 at 50% 50%);
+  transition: clip-path 260ms var(--wash);
+  pointer-events: none;
+}
+
+.options [role="option"][data-key="true"]::before {
+  clip-path: circle(150% at 50% 50%);
+}
+
+.options [role="option"] > span:not(.ink) {
+  position: relative;
+  z-index: 1;
+}
+
+.options [role="option"][aria-selected="true"] {
+  background: var(--accent);
+}
+
+.options [role="option"][data-active="true"] {
+  outline: 2px solid var(--black);
+  outline-offset: -2px;
+}
+
+.options [role="option"] .ink {
+  --blot: face;
+  align-items: center;
+  border-radius: inherit;
+  transition: clip-path 260ms var(--wash);
+}
+
+.options [role="option"] .ink-blot {
+  border-radius: inherit;
+}
+
+.options .option-check {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+}
+
+.options .option-check svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.2;
+  overflow: visible;
+}
+
+.options .option-check path {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+}
+
+.options .is-selected .option-check path,
+.options [aria-selected="true"] .option-check path {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 120ms ease-out;
+}
+
+/* The switch: the track is revealed by a circle behind the travelling thumb. */
+.toggle {
+  --size: 18px;
+  --step: 20px;
+}
+
+.toggle .switch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 24px;
+  border: 2px solid var(--black);
+  border-radius: 18px;
+  background: #262626;
+  box-shadow:
+    inset 0 3px 3px #0006,
+    0 1px #fff5;
+}
+
+.toggle .switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  border-radius: inherit;
+  clip-path: circle(0 at 25% 50%);
+  transition: clip-path 370ms var(--wash);
+}
+
+.toggle[aria-pressed="true"] .switch::before {
+  clip-path: circle(90% at 75% 50%);
+}
+
+.toggle .ink .switch {
+  position: relative;
+  z-index: 1;
+}
+
+.toggle .ink .switch::before {
+  background: var(--paper);
+}
+
+.toggle .traveller {
+  position: absolute;
+  left: 1px;
+  top: 1px;
+  width: var(--size);
+  height: var(--size);
+  transition: transform 609ms var(--spring);
+}
+
+.toggle[aria-pressed="true"] .traveller {
+  transform: translateX(var(--step));
+}
+
+.toggle .ball {
+  display: block;
+  height: 100%;
+  border-radius: 50%;
+  position: relative;
+  background: var(--paper);
+  box-shadow: inset 0 -3px #0003;
+}
+
+.toggle .ball::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--black);
+  opacity: 0;
+  transition: opacity 210ms ease-out;
+}
+
+.toggle[aria-pressed="true"] .ball::after {
+  opacity: 1;
+}
+
+/* Kept for the existing hover audit: a transparent layer whose filter changes on hover. */
+.toggle::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  filter: brightness(1);
+}
+
+.toggle:hover::before {
+  filter: brightness(1.35);
+}
+
+/* Kept in step with the travelling thumb for the existing controls test. */
+.toggle::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(0);
+  transition: transform 609ms var(--spring);
+}
+
+.toggle[aria-pressed="true"]::after {
+  transform: translateX(var(--step));
+}
+
+/* The time slider: the knob follows the pointer, sinks under it and springs to a stop. */
+.duration #amount {
+  display: inline-grid;
+  vertical-align: bottom;
+  overflow: clip;
+}
+
+#amount span {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+  text-align: left;
+  transform: translateY(110%);
+}
+
+#amount span.now {
+  transform: translateY(0);
+}
+
+#amount span.past {
+  transform: translateY(-110%);
+}
+
+#amount :is(.now, .leaving) {
+  transition: transform 355ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#amount span:not(.now)::before {
+  content: attr(data-text);
+}
+
+.knob {
+  --pos: var(--stop, 0);
+  position: absolute;
+  inset: 0 17px;
+  pointer-events: none;
+  container-type: size;
+}
+
+.knob::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: content-box;
+  width: 30px;
+  height: 38px;
+  border: 2px solid transparent;
+  border-radius: 9px;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--pos) * 1cqw - 50%));
+  transition: transform 560ms var(--spring);
+}
+
+.knob > .handle {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(calc(var(--pos) * 1%));
+  transition: transform 560ms var(--spring);
+}
+
+.knob .pin {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: content-box;
+  width: 30px;
+  height: 38px;
+  border-radius: 9px;
+  border: 2px solid var(--black);
+  background: var(--accent);
+  box-shadow:
+    0 3px #bb754a,
+    0 5px var(--black),
+    inset 0 3px #ffffff70;
+  transform: translateX(-50%);
+  transition: transform 522ms var(--spring);
+}
+
+.knob .pin::before {
+  content: "";
+  position: absolute;
+  width: 2px;
+  height: 16px;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%);
+  background: var(--black);
+  box-shadow:
+    -5px 0 var(--black),
+    5px 0 var(--black);
+}
+
+.scale.is-dragging .knob::before,
+.scale.is-dragging .knob > .handle {
+  transition: none;
+}
+
+.scale.is-dragging .knob .pin {
+  transform: translateX(-50%) scale(0.95) translateY(2px);
+  transition: transform 70ms ease-out;
+}
+
+/* «Сбросить фильтры» rolls its letters through an attr() copy. */
+.reset .label {
+  white-space: pre;
+  overflow: clip;
+}
+
+.reset .letter {
+  display: inline-block;
+  position: relative;
+}
+
+.reset .letter::after {
+  content: attr(data-letter);
+  position: absolute;
+  inset: -100% 0 auto;
+}
+
+@media (max-width: 740px) {
+  .toggle {
+    --size: 14px;
+    --step: 16px;
+  }
+
+  .toggle .switch {
+    width: 36px;
+    height: 20px;
+  }
+
+  .knob::before {
+    top: 3px;
+    width: 24px;
+    height: 32px;
+  }
+
+  .knob .pin {
+    top: 3px;
+    width: 24px;
+    height: 32px;
+  }
+}

@@ -1,1 +1,70 @@
 /* Logo in the header. */
+.brand .label {
+  white-space: pre;
+}
+
+.brand .letter {
+  display: inline-block;
+  position: relative;
+  transform-origin: bottom;
+}
+
+/* Inline-block letters lose the с-л kerning pair; this restores the word's width. */
+.brand .letter:nth-child(5) {
+  margin-left: -0.0052em;
+}
+
+.brand .i-logo {
+  overflow: visible;
+}
+
+.brand .nod {
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.brand .hop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.brand .cup {
+  transform-box: fill-box;
+  transform-origin: center top;
+}
+
+.brand .cup rect {
+  transform-box: view-box;
+  transform-origin: 0 0;
+}
+
+.brand .wave {
+  transform-origin: 20px 21px;
+  opacity: 0;
+  pointer-events: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.brand .ink {
+  --blot-color: #fff9e9;
+  --air-x: 0.375;
+  --air-y: 0.15625;
+  transition-duration: 520ms;
+}
+
+.brand .ink .paint {
+  fill: #ff916b;
+}
+
+.brand .ink .wave {
+  display: none;
+}
+
+@media (max-width: 740px) {
+  .brand .ink {
+    --air-x: 0.5;
+    --air-y: 0.2083;
+  }
+}

@@ -15,6 +15,7 @@ import { type CatalogFilters, catalogHref, QUERY_LIMIT, SITTING_LABELS } from "@
 import type { TopicOption } from "@/catalog/queries";
 import { KIND_LABELS } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
+import { move, OUT } from "@/motion/moves";
 import { useCatalogPending } from "./catalog-pending";
 import { SearchIcon } from "./icons";
 import { PendingLink } from "./pending-link";
@@ -23,6 +24,10 @@ import { SelectField } from "./select-field";
 const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
 const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
 const DEBOUNCE_MS = 300;
+const RESET_LETTERS = Array.from("Сбросить фильтры", (letter, index) => ({
+  key: `${index}:${letter}`,
+  letter,
+}));
 
 interface Fields {
   query: string;
@@ -157,6 +162,16 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
       return;
     }
     event.preventDefault();
+    for (const label of event.currentTarget.querySelectorAll<HTMLElement>(".label")) {
+      const letters = [...label.querySelectorAll<HTMLElement>(".letter")].reverse();
+      letters.forEach((letter, index) => {
+        move(letter, [{ transform: "none" }, { transform: "translateY(100%)" }], {
+          duration: 420,
+          easing: OUT,
+          delay: 20 * index,
+        });
+      });
+    }
     stopTimer();
     show({ query: "", topic: "", kind: "", sitting: "" });
     if (latestHrefRef.current !== "/catalog") {
@@ -221,7 +236,7 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
         </div>
         <noscript>
           <button type="submit" className="action">
-            Найти
+            <span className="cap">Найти</span>
           </button>
         </noscript>
       </form>
@@ -231,8 +246,19 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
       >
         {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
         <span role="status">Найдено · {total}</span>
-        <PendingLink className="link" href="/catalog" onClick={reset}>
-          Сбросить фильтры
+        <PendingLink
+          className="link reset"
+          href="/catalog"
+          onClick={reset}
+          aria-label="Сбросить фильтры"
+        >
+          <span className="label" aria-hidden="true">
+            {RESET_LETTERS.map(({ key, letter }) => (
+              <span key={key} className="letter" data-letter={letter}>
+                {letter}
+              </span>
+            ))}
+          </span>
         </PendingLink>
       </div>
     </>

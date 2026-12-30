@@ -22,7 +22,7 @@ export default function ErrorPage({
       <main id="main" tabIndex={-1} className="wrap error">
         <h1>Что-то пошло не так. Обновите страницу чуть позже.</h1>
         <button type="button" className="action" onClick={() => retry()}>
-          Обновить
+          <span className="cap">Обновить</span>
         </button>
       </main>
     </div>

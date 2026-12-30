@@ -6,17 +6,21 @@ import { FlyingCover } from "./flying-cover";
 import { ArrowIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
-function RecordCard({ entry }: { entry: HomeEntry }) {
+function RecordCard({ entry, neighbour }: { entry: HomeEntry; neighbour: HomeEntry }) {
   const bg = entry.color ?? DEFAULT_COLOR;
+  const next = neighbour.color ?? DEFAULT_COLOR;
   const duration = entry.link.durationMinutes;
   return (
     <PendingLink
       className="block"
       href={`/item/${entry.slug}`}
-      style={{ "--bg": bg, "--ink": inkFor(bg) } as CSSProperties}
+      style={{ "--bg": bg, "--ink": inkFor(bg), "--neighbour": next } as CSSProperties}
     >
       <FlyingCover slug={entry.slug}>
         <div className="thumb">
+          <span className="record" aria-hidden="true">
+            <span className="disc" />
+          </span>
           <Cover entry={entry} loading="lazy" />
         </div>
       </FlyingCover>
@@ -39,8 +43,12 @@ function RecordCard({ entry }: { entry: HomeEntry }) {
 export function RecordPatch({ entries, className }: { entries: HomeEntry[]; className?: string }) {
   return (
     <div className={className === undefined ? "patch" : `patch ${className}`}>
-      {entries.map((entry) => (
-        <RecordCard key={entry.id} entry={entry} />
+      {entries.map((entry, index) => (
+        <RecordCard
+          key={entry.id}
+          entry={entry}
+          neighbour={entries[(index + 1) % entries.length] ?? entry}
+        />
       ))}
     </div>
   );

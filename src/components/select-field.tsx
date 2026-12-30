@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   type PointerEvent as ReactPointerEvent,
@@ -12,6 +11,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { move, OUT } from "@/motion/moves";
 import { DownIcon } from "./icons";
 
 export interface SelectFieldOption {
@@ -27,7 +27,7 @@ interface SelectFieldProps {
   onChange: (value: string) => void;
 }
 
-type Phase = "closed" | "opening" | "open" | "closing";
+type Phase = "closed" | "open" | "closing";
 
 interface Placement {
   up: boolean;
@@ -38,7 +38,15 @@ interface Placement {
 
 const GAP = 6;
 const SAFE = 8;
-const CLOSE_MS = 180;
+const OPEN_MS = 320;
+const CLOSE_MS = 260;
+const OPTION_MS = 175;
+const STAGGER_MS = 35;
+/** A long list does not keep its last options waiting. */
+const STAGGERED = 8;
+const CHECK_MS = 140;
+const CLOSE_EASING = "cubic-bezier(.4, 0, .2, 1)";
+const OPEN_CLIP = "inset(-12px -12px -16px -12px)";
 const TYPEAHEAD_MS = 500;
 const OPTION_HEIGHT = 44;
 
@@ -63,18 +71,25 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
 
   const [phase, setPhaseState] = useState<Phase>("closed");
   const phaseRef = useRef<Phase>("closed");
-  phaseRef.current = phase;
+  const applyPhase = useCallback((next: Phase) => {
+    phaseRef.current = next;
+    setPhaseState(next);
+  }, []);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [keyboardMode, setKeyboardMode] = useState(false);
   const [placement, setPlacement] = useState<Placement>({
     up: false,
     top: 0,
     bottom: 0,
     maxHeight: 380,
   });
-
-  const setPhase = useCallback((next: Phase | ((prev: Phase) => Phase)) => {
-    setPhaseState(next);
-  }, []);
+  const upRef = useRef(false);
+  upRef.current = placement.up;
+  const optionsCountRef = useRef(options.length);
+  optionsCountRef.current = options.length;
+  const openFreshRef = useRef(false);
+  const closeDelayRef = useRef(0);
+  const closeTokenRef = useRef(0);
 
   const selectedIndex = Math.max(
     0,
@@ -84,57 +99,72 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
   const activate = useCallback(
     (index: number, viaPointer: boolean) => {
       const clamped = Math.max(0, Math.min(options.length - 1, index));
-      const option = panelRef.current?.children[clamped];
-      if (!viaPointer && option instanceof HTMLElement) {
-        option.style.removeProperty("--x");
-        option.style.removeProperty("--y");
-      }
       activeRef.current = clamped;
       setActiveIndex(clamped);
+      setKeyboardMode(!viaPointer);
     },
     [options.length],
   );
 
-  const openPanel = useCallback(() => {
-    const select = selectRef.current;
-    const wrap = wrapRef.current;
-    if (select === null || wrap === null) return;
-    const selectRect = select.getBoundingClientRect();
-    const wrapRect = wrap.getBoundingClientRect();
-    const roomBelow = Math.max(0, window.innerHeight - selectRect.bottom - GAP - SAFE);
-    const roomAbove = Math.max(0, selectRect.top - GAP - SAFE);
-    const estimate = Math.min(380, options.length * OPTION_HEIGHT + 12);
-    const up = roomBelow < estimate && roomAbove > roomBelow;
-    const maxHeight = Math.max(0, Math.min(380, up ? roomAbove : roomBelow));
-    setPlacement({
-      up,
-      top: selectRect.bottom - wrapRect.top + GAP,
-      bottom: wrapRect.bottom - selectRect.top + GAP,
-      maxHeight,
-    });
-    const index = Math.max(
-      0,
-      options.findIndex((option) => option.value === value),
-    );
-    activeRef.current = index;
-    setActiveIndex(index);
-    typeaheadRef.current = { buffer: "", time: 0 };
-    setPhase((prev) => {
-      if (prev === "closed") return reducedMotion() ? "open" : "opening";
-      if (prev === "closing") return "open";
-      return prev;
-    });
-  }, [options, value, setPhase]);
+  const openPanel = useCallback(
+    (keyboard: boolean) => {
+      const select = selectRef.current;
+      const wrap = wrapRef.current;
+      if (select === null || wrap === null) return;
+      const selectRect = select.getBoundingClientRect();
+      const wrapRect = wrap.getBoundingClientRect();
+      const roomBelow = Math.max(0, window.innerHeight - selectRect.bottom - GAP - SAFE);
+      const roomAbove = Math.max(0, selectRect.top - GAP - SAFE);
+      const estimate = Math.min(380, options.length * OPTION_HEIGHT + 12);
+      const up = roomBelow < estimate && roomAbove > roomBelow;
+      const maxHeight = Math.max(0, Math.min(380, up ? roomAbove : roomBelow));
+      setPlacement({
+        up,
+        top: selectRect.bottom - wrapRect.top + GAP,
+        bottom: wrapRect.bottom - selectRect.top + GAP,
+        maxHeight,
+      });
+      const index = Math.max(
+        0,
+        options.findIndex((option) => option.value === value),
+      );
+      activeRef.current = index;
+      setActiveIndex(index);
+      setKeyboardMode(keyboard);
+      typeaheadRef.current = { buffer: "", time: 0 };
+      const current = phaseRef.current;
+      if (current === "closed") {
+        openFreshRef.current = true;
+        applyPhase("open");
+      } else if (current === "closing") {
+        openFreshRef.current = false;
+        applyPhase("open");
+      }
+    },
+    [options, value, applyPhase],
+  );
 
   const closePanel = useCallback(
-    (refocusOnSelect: boolean) => {
-      setPhase((prev) => {
-        if (prev === "closed" || prev === "closing") return prev;
-        return reducedMotion() ? "closed" : "closing";
-      });
+    (refocusOnSelect: boolean, delay = 0) => {
+      const current = phaseRef.current;
+      if (current === "closed") {
+        if (refocusOnSelect) selectRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (current === "closing") {
+        if (refocusOnSelect) selectRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      if (reducedMotion()) {
+        applyPhase("closed");
+        if (refocusOnSelect) selectRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      closeDelayRef.current = delay;
+      applyPhase("closing");
       if (refocusOnSelect) selectRef.current?.focus({ preventScroll: true });
     },
-    [setPhase],
+    [applyPhase],
   );
 
   const choose = useCallback(
@@ -142,28 +172,18 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
       const option = options[index];
       if (option === undefined) return;
       const changed = option.value !== value;
-      closePanel(true);
       if (changed) onChange(option.value);
+      closePanel(true, CHECK_MS);
     },
     [options, value, onChange, closePanel],
   );
 
-  // Let the browser paint the initial closed state of the panel once, then move it to open.
+  // Scroll the active option into view before the panel starts folding out.
   useLayoutEffect(() => {
-    if (phase !== "opening") return;
+    if (phase !== "open") return;
     const panel = panelRef.current;
     if (panel === null) return;
-    void panel.getBoundingClientRect();
-    setPhase("open");
-  }, [phase, setPhase]);
-
-  useLayoutEffect(() => {
-    if (phase === "closed") return;
-    const panel = panelRef.current;
-    if (panel === null) return;
-    if (phase === "opening" || phase === "open") {
-      if (document.activeElement !== panel) panel.focus({ preventScroll: true });
-    }
+    if (document.activeElement !== panel) panel.focus({ preventScroll: true });
     const option = panel.children[activeIndex];
     if (!(option instanceof HTMLElement)) return;
     const panelRect = panel.getBoundingClientRect();
@@ -175,11 +195,72 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
     }
   }, [activeIndex, phase]);
 
-  useEffect(() => {
-    if (phase !== "closing") return;
-    const timer = window.setTimeout(() => setPhase("closed"), CLOSE_MS + 40);
-    return () => window.clearTimeout(timer);
-  }, [phase, setPhase]);
+  // Fold the panel out and back. Every change of mind starts from the painted pose.
+  useLayoutEffect(() => {
+    closeTokenRef.current += 1;
+    const token = closeTokenRef.current;
+    if (phase === "closed") return;
+    const panel = panelRef.current;
+    if (panel === null) return;
+    if (phase === "open") {
+      const up = upRef.current;
+      const closedClip = up ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)";
+      move(
+        panel,
+        [
+          { clipPath: closedClip, transform: "scaleY(0.75)" },
+          { clipPath: OPEN_CLIP, transform: "none" },
+        ],
+        { duration: OPEN_MS, easing: OUT },
+      );
+      if (openFreshRef.current) {
+        openFreshRef.current = false;
+        const count = Math.min(optionsCountRef.current, STAGGERED);
+        const items = panel.querySelectorAll<HTMLElement>('[role="option"]');
+        for (const [index, option] of [...items].entries()) {
+          const offset = up ? 8 : -8;
+          const delay = STAGGER_MS * Math.max(0, up ? count - 1 - index : Math.min(index, count));
+          move(
+            option,
+            [
+              { opacity: 0, transform: `translateY(${offset}px)` },
+              { opacity: 1, transform: "none" },
+            ],
+            { duration: OPTION_MS, easing: OUT, delay },
+          );
+        }
+      }
+      return;
+    }
+    if (reducedMotion()) {
+      applyPhase("closed");
+      return;
+    }
+    const up = upRef.current;
+    const closedClip = up ? "inset(100% 0 0 0)" : "inset(0 0 100% 0)";
+    const delay = closeDelayRef.current;
+    closeDelayRef.current = 0;
+    const animation = move(
+      panel,
+      [
+        { clipPath: OPEN_CLIP, transform: "none" },
+        { clipPath: closedClip, transform: "scaleY(0.87)" },
+      ],
+      { duration: CLOSE_MS, easing: CLOSE_EASING, delay },
+    );
+    if (animation === undefined) {
+      applyPhase("closed");
+      return;
+    }
+    animation.finished.then(
+      () => {
+        if (closeTokenRef.current === token && phaseRef.current === "closing") {
+          applyPhase("closed");
+        }
+      },
+      () => {},
+    );
+  }, [phase, applyPhase]);
 
   useEffect(() => {
     if (phase === "closed") return;
@@ -212,10 +293,10 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
     if (pointerType !== "mouse" && pointerType !== "pen") return;
     event.preventDefault();
     const current = phaseRef.current;
-    if (current === "opening" || current === "open") {
+    if (current === "open") {
       closePanel(true);
     } else if (current === "closed" || current === "closing") {
-      openPanel();
+      openPanel(false);
     }
   };
 
@@ -229,7 +310,7 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
       (event.altKey && (key === "ArrowDown" || key === "ArrowUp"));
     if (!opens) return;
     event.preventDefault();
-    openPanel();
+    openPanel(true);
   };
 
   const pageSize = () => {
@@ -305,7 +386,7 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
     }
   };
 
-  const open = phase === "opening" || phase === "open";
+  const open = phase === "open";
 
   return (
     <div ref={wrapRef} className={open ? "select-field is-open" : "select-field"}>
@@ -340,6 +421,7 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
           aria-activedescendant={options[activeIndex] ? optionId(activeIndex) : undefined}
           tabIndex={-1}
           data-state={phase}
+          data-up={placement.up ? "true" : undefined}
           style={{
             top: placement.up ? undefined : placement.top,
             bottom: placement.up ? placement.bottom : undefined,
@@ -357,27 +439,24 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
                 id={optionId(index)}
                 role="option"
                 aria-selected={selected}
+                className={selected ? "is-selected" : undefined}
                 data-active={index === activeIndex ? "true" : undefined}
-                style={{ "--i": Math.min(index, 7) } as CSSProperties}
+                data-key={index === activeIndex && keyboardMode ? "true" : undefined}
                 onPointerEnter={(event) => {
                   if (event.pointerType === "touch") return;
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  event.currentTarget.style.setProperty("--x", `${event.clientX - rect.left}px`);
-                  event.currentTarget.style.setProperty("--y", `${event.clientY - rect.top}px`);
-                  if (activeRef.current !== index) {
+                  if (activeRef.current !== index || keyboardMode) {
                     activeRef.current = index;
                     setActiveIndex(index);
+                    setKeyboardMode(false);
                   }
                 }}
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => choose(index)}
               >
                 <span className="option-check" aria-hidden="true">
-                  {selected ? (
-                    <svg aria-hidden="true" viewBox="0 0 16 16">
-                      <path d="M3.2 8.4 6.4 11.6 12.8 4.6" />
-                    </svg>
-                  ) : null}
+                  <svg aria-hidden="true" viewBox="0 0 16 16">
+                    <path d="M3.2 8.4 6.4 11.6 12.8 4.6" />
+                  </svg>
                 </span>
                 <span className="option-label">{option.label}</span>
               </div>
