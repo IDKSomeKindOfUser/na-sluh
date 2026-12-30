@@ -154,3 +154,15 @@ export const episodes = pgTable(
     check("episodes_duration_positive", sql`${table.durationSeconds} > 0`),
   ],
 );
+
+export type BookPageOutcome = "added" | "review" | "linked" | "skipped" | "blocked";
+
+/** Recording pages of akniga the collector has already decided about. It never reads them again. */
+export const bookPages = pgTable("book_pages", {
+  url: text().primaryKey(),
+  outcome: text().$type<BookPageOutcome>().notNull(),
+  /** Why the page was skipped, blocked or waits for the owner. */
+  reason: text(),
+  entryId: integer("entry_id").references(() => entries.id, { onDelete: "set null" }),
+  checkedAt: timestamp("checked_at", { withTimezone: true }).notNull().defaultNow(),
+});

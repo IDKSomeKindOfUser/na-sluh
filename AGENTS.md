@@ -15,6 +15,7 @@
 - `src/app/`: страницы. `src/db/`: подключение к базе и схема. `tests/`: проверки.
 - Перед коммитом: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run e2e`.
 - `src/podcasts/`: разбор лент, правила, сбор и очередь. `npm run collect` читает адреса из `data/podcast-feeds.json`, `npm run queue` показывает выпуски на проверке.
+- `src/books/`: сбор аудиокниг с akniga: разбор страниц, правила отбора, решения владельца. `npm run collect:books` берёт новинки, `-- --backfill` ищет записи книг каталога во всех картах сайта. `npm run books` показывает книги на проверке, `publish`, `reject`, `hide <адрес> <причина>` и `hidden`.
 - `src/home/`: выбор записи и адрес главной. `src/components/`: части страницы. `e2e/`: сценарии Playwright, они сами собирают сайт и поднимают его на порту 3100 с базой в `.data/e2e`. Перед первым запуском `npx playwright install chromium`.
 - Без `DATABASE_URL` база локальная, PGlite в `.data/`. `npm run db:migrate` создаёт таблицы, `npm run db:import` ещё и переносит в них старые записи из `data/`.
 - `package.json` без `"type": "module"`: скрипты в `tools/` написаны на `require`.

@@ -117,7 +117,8 @@ export function toHomeEntries(
   return result;
 }
 
-export async function homeEntries(db: Database): Promise<HomeEntry[]> {
+/** Every published record with a link to show. */
+export async function publishedEntries(db: Database): Promise<HomeEntry[]> {
   const rows = await db
     .select(homeEntryColumns)
     .from(entries)
@@ -132,4 +133,10 @@ export async function homeEntries(db: Database): Promise<HomeEntry[]> {
     rows.map((row) => row.id),
   );
   return toHomeEntries(rows, mainLinks);
+}
+
+/** Collected books carry no activities: the home page is the owner's own picks. */
+export async function homeEntries(db: Database): Promise<HomeEntry[]> {
+  const all = await publishedEntries(db);
+  return all.filter((entry) => entry.activities.length > 0);
 }

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://akniga.org/framework/frontend/common/sitemap/index.xsl"?>
+<sitemapindex xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://www.sitemaps.org/schemas/sitemap/0.9 http://www.sitemaps.org/schemas/sitemap/0.9/siteindex.xsd"
+              xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+            <sitemap>
+            <loc>https://akniga.org/sitemap_general_1.xml</loc>
+                            <lastmod>2026-12-30T01:23:29+03:00</lastmod>
+                    </sitemap>
+<sitemap>
+            <loc>https://akniga.org/sitemap_authors_1.xml</loc>
+                            <lastmod>2026-12-29T19:15:04+03:00</lastmod>
+                    </sitemap>
+<sitemap>
+            <loc>https://akniga.org/sitemap_audiobooks_1.xml</loc>
+                            <lastmod>2026-12-14T21:36:17+03:00</lastmod>
+                    </sitemap>
+<sitemap>
+            <loc>https://akniga.org/sitemap_audiobooks_2.xml</loc>
+                            <lastmod>2026-12-20T19:16:27+03:00</lastmod>
+                    </sitemap>
+<sitemap>
+            <loc>https://akniga.org/sitemap_audiobooks_10.xml</loc>
+                            <lastmod>2026-11-23T13:13:08+03:00</lastmod>
+                    </sitemap>
+<sitemap>
+            <loc>https://akniga.org/sitemap_audiobooks_154.xml</loc>
+                            <lastmod>2026-12-30T01:23:29+03:00</lastmod>
+                    </sitemap>
+<sitemap>
+            <loc>https://akniga.org/sitemap_audiobooks_155.xml</loc>
+                            <lastmod>2026-12-30T01:23:29+03:00</lastmod>
+                    </sitemap>
+</sitemapindex>

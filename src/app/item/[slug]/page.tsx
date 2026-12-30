@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { type CSSProperties, cache } from "react";
-import { homeEntries } from "@/catalog/home-entries";
+import { publishedEntries } from "@/catalog/home-entries";
 import { entryBySlug, similarEntries } from "@/catalog/queries";
 import { Art } from "@/components/cover";
 import { FreshEpisodes } from "@/components/fresh-episodes";
@@ -75,7 +75,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
   const main = entry.links[0];
   if (main === undefined) notFound();
 
-  const all = await homeEntries(await sharedDatabase());
+  const all = await publishedEntries(await sharedDatabase());
   const similar = similarEntries(entry, all);
 
   const bg = entry.color ?? DEFAULT_COLOR;
@@ -124,11 +124,13 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
               {entry.note !== null && entry.note !== "" ? (
                 <p className="note">{entry.note}</p>
               ) : null}
-              <p className="suited">
-                Когда слушать
-                <br />
-                <strong>{activities.join(" · ")}</strong>
-              </p>
+              {activities.length > 0 ? (
+                <p className="suited">
+                  Когда слушать
+                  <br />
+                  <strong>{activities.join(" · ")}</strong>
+                </p>
+              ) : null}
               <div className="actions">
                 <a
                   className="action"

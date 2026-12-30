@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import type { CSSProperties } from "react";
-import { homeEntries } from "@/catalog/home-entries";
+import { publishedEntries } from "@/catalog/home-entries";
 import { PageColor } from "@/components/page-color";
 import { SavedView } from "@/components/saved-view";
 import { SiteHeader } from "@/components/site-header";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 
 export default async function SavedPage() {
   await connection();
-  const entries = await homeEntries(await sharedDatabase());
+  const entries = await publishedEntries(await sharedDatabase());
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
 
