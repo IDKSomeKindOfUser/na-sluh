@@ -18,12 +18,15 @@ import { updateShelf, useShelf } from "@/marks/use-shelf";
 const UNSAVED_ALERT = "Браузер не даёт сохранять отметки. Они пропадут после закрытия вкладки.";
 const FILE_ERROR = "Файл не подошёл. Отметки не изменены.";
 const SHELF_FULL_ALERT = "Полка заполнена. Уберите часть ссылок.";
+const DUPLICATE_ALERT = "Такая ссылка уже есть";
 const ADDRESS_ALERT_ID = "shelf-address-alert";
 
 interface Notice {
   kind: "status" | "alert";
   text: string;
   source: "address" | "file" | "restore";
+  /** Out of date but still takes its place, so the rows below do not move. */
+  cleared?: boolean;
 }
 
 interface RemovedLink {
@@ -81,7 +84,8 @@ export function ShelfPanel() {
 
   if (state === null) return null;
 
-  const addressAlert = notice !== null && notice.source === "address" && notice.kind === "alert";
+  const addressAlert =
+    notice !== null && !notice.cleared && notice.source === "address" && notice.kind === "alert";
   const liveByUrl = new Map(links.map((link) => [link.url, link]));
   const removedMap = removedRows?.removed ?? null;
   const rows: Row[] = [];
@@ -145,7 +149,7 @@ export function ShelfPanel() {
       });
       urlInputRef.current?.focus();
     } else {
-      setNotice({ kind: "alert", text: "Такая ссылка уже есть", source: "address" });
+      setNotice({ kind: "alert", text: DUPLICATE_ALERT, source: "address" });
       urlInputRef.current?.focus();
     }
   };
@@ -173,6 +177,11 @@ export function ShelfPanel() {
       removed.set(link.url, { link, height });
       return { order, removed };
     });
+    setNotice((current) =>
+      current?.text === DUPLICATE_ALERT || current?.text === SHELF_FULL_ALERT
+        ? { ...current, cleared: true }
+        : current,
+    );
     setLatestRemovedUrl(link.url);
     setRestoredUrl(null);
     setFocusTarget({ kind: "undo", url: link.url });
@@ -327,10 +336,11 @@ export function ShelfPanel() {
           ) : null}
           {notice !== null ? (
             <p
-              key={notice.text}
+              key={notice.cleared ? `cleared:${notice.text}` : notice.text}
               id={notice.source === "address" ? ADDRESS_ALERT_ID : undefined}
               className="shelf-message late-in"
-              role={notice.kind}
+              role={notice.cleared ? undefined : notice.kind}
+              style={notice.cleared ? { visibility: "hidden" } : undefined}
             >
               {notice.text}
             </p>

@@ -212,3 +212,26 @@ test("T3: the file hint sits below the file buttons with a gap", async ({ page }
   expect(gap).toBeGreaterThanOrEqual(8);
   expect(gap).toBeLessThanOrEqual(20);
 });
+
+test("T4: removing a link clears the obsolete duplicate alert without moving rows", async ({
+  page,
+}) => {
+  const a: OwnLink = { url: "https://example.org/a", title: "Ссылка А" };
+  const b: OwnLink = { url: "https://example.org/b", title: "Ссылка Б" };
+  await seedShelfOnce(page, {}, [a, b]);
+  await page.goto("/saved");
+
+  const address = page.getByLabel("Адрес");
+  await address.fill(a.url);
+  await page.getByRole("button", { name: "Добавить", exact: true }).click();
+  const alert = page.getByText("Такая ссылка уже есть", { exact: true });
+  await expect(alert).toBeVisible();
+  await expect(address).toHaveAttribute("aria-invalid", "true");
+  const bTop = await rowTop(page, b.title);
+
+  await page.getByRole("button", { name: `Убрать «${a.title}»`, exact: true }).click();
+  await expect.poll(() => storedLinks(page)).toEqual([b]);
+  await expect(alert).toBeHidden();
+  await expect(address).not.toHaveAttribute("aria-invalid", "true");
+  expect(Math.abs((await rowTop(page, b.title)) - bTop)).toBeLessThanOrEqual(1);
+});
