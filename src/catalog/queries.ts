@@ -254,13 +254,26 @@ export async function similarTo(
   return toHomeEntries(rows, mainLinks);
 }
 
-/** Published records with a visible link, for the sitemap. */
-export async function sitemapEntries(db: Database): Promise<string[]> {
+/** How many published records with a visible link the sitemap lists. */
+export async function sitemapCount(db: Database): Promise<number> {
   const rows = await db
+    .select({ total: count() })
+    .from(entries)
+    .where(and(eq(entries.status, "published"), visibleLinkExists(db)));
+  return rows[0]?.total ?? 0;
+}
+
+/** Published records with a visible link, for the sitemap. */
+export async function sitemapEntries(
+  db: Database,
+  range?: { limit: number; offset: number },
+): Promise<string[]> {
+  const selection = db
     .select({ slug: entries.slug })
     .from(entries)
     .where(and(eq(entries.status, "published"), visibleLinkExists(db)))
     .orderBy(asc(entries.id));
+  const rows = range ? await selection.limit(range.limit).offset(range.offset) : await selection;
   return rows.map((row) => row.slug);
 }
 
