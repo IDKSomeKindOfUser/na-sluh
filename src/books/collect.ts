@@ -28,6 +28,13 @@ export interface CollectOptions {
   pause: () => Promise<void>;
 }
 
+export interface CollectAllOptions extends CollectOptions {
+  /** Asked before every request; true finishes the run with what it has. */
+  shouldStop?: () => boolean;
+  /** Called after every requested book page. */
+  onProgress?: (report: BookReport) => void;
+}
+
 export interface BookReport {
   /** Book pages read and decided about. */
   checked: number;
@@ -558,6 +565,85 @@ export async function collectBooks(
       countDecision(report, decision);
     } catch (error) {
       report.errors.push(`${url}: ${errorLine(error)}`);
+    }
+  }
+  return report;
+}
+
+/** Pages of one map that are still unknown: newest lastmod first, undated last. */
+function allCandidates(state: CatalogueState, pages: SitemapPage[]): string[] {
+  const unique = new Map<string, { url: string; lastmod: Date | null }>();
+  for (const page of pages) {
+    if (state.linkUrls.has(page.url) || state.pageUrls.has(page.url)) continue;
+    const lastmod = page.lastmod;
+    const previous = unique.get(page.url);
+    if (
+      !previous ||
+      (lastmod !== null && (previous.lastmod === null || lastmod > previous.lastmod))
+    ) {
+      unique.set(page.url, { url: page.url, lastmod });
+    }
+  }
+  return [...unique.values()]
+    .sort((a, b) => {
+      if (a.lastmod === null && b.lastmod === null) return 0;
+      if (a.lastmod === null) return 1;
+      if (b.lastmod === null) return -1;
+      return b.lastmod.getTime() - a.lastmod.getTime();
+    })
+    .map((page) => page.url);
+}
+
+/**
+ * Every book of the source: maps from the last to the first, one map in memory at a time.
+ * Stops on the page limit, on a request to stop or after five failed pages in a row.
+ */
+export async function collectAllBooks(
+  db: Database,
+  fetchPage: FetchPage,
+  options: CollectAllOptions,
+): Promise<BookReport> {
+  const report = emptyReport();
+  const stopped = (): boolean => options.shouldStop?.() === true;
+  const request = requester(fetchPage, options.pause);
+  if (stopped()) return report;
+  const sitemaps = await readSitemapIndex(request, report.errors);
+  if (sitemaps === null) return report;
+  const state = await loadState(db);
+  const limit = Math.max(0, Math.floor(options.maxPages));
+  let requested = 0;
+  let failures = 0;
+
+  for (const mapUrl of [...sitemaps].reverse()) {
+    if (stopped() || requested >= limit) return report;
+    let pages: SitemapPage[];
+    try {
+      const xml = await request(mapUrl);
+      pages = parseSitemap(xml);
+    } catch (error) {
+      report.errors.push(`${mapUrl}: ${errorLine(error)}`);
+      continue;
+    }
+
+    for (const url of allCandidates(state, pages)) {
+      if (stopped() || requested >= limit) return report;
+      requested++;
+      let failed = false;
+      try {
+        const html = await request(url);
+        const page = parseBookPage(html, url, { requireAccess: true });
+        const decision = await processCollectPage(db, state, page, options.now);
+        countDecision(report, decision);
+        failures = 0;
+      } catch (error) {
+        const line = errorLine(error);
+        report.errors.push(`${url}: ${line}`);
+        // A removed page says nothing about the source: a row of them must not end the run.
+        failed = !/статусом (404|410)$/.test(line);
+        if (failed) failures++;
+      }
+      options.onProgress?.(report);
+      if (failed && failures >= 5) return report;
     }
   }
   return report;
