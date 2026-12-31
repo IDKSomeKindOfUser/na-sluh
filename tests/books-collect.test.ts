@@ -509,3 +509,23 @@ test("лимит поиска считается по прочитанным с�
   ]);
   expect(await db.select().from(links)).toHaveLength(1);
 });
+
+test("книга без автора запоминается пропущенной, платная без пометки читается как платная", async () => {
+  const { responses, sitemap, fetchPage, options } = sitePages(1);
+  const anonymous = `${site}/anonymous`;
+  const paid = `${site}/paid`;
+  const script = (fields: object) =>
+    `<script type="application/ld+json">${JSON.stringify({ "@type": "Book", ...fields })}</script>`;
+  sitemap(1, [anonymous, paid], [now.toISOString(), "2026-01-31"]);
+  responses.set(anonymous, script({ name: "Саги", isAccessibleForFree: true }));
+  responses.set(
+    paid,
+    `${script({ name: "Отрывок", author: { name: "Автор" } })}<a class="shop--button shop--button-buy">Слушать полностью</a>`,
+  );
+  expect(await collectBooks(db, fetchPage, options)).toEqual({ ...empty, checked: 2, skipped: 2 });
+  expect(await db.select().from(bookPages).orderBy(bookPages.url)).toMatchObject([
+    { url: anonymous, outcome: "skipped", reason: "no_author" },
+    { url: paid, outcome: "skipped", reason: "paid" },
+  ]);
+  expect(await collectBooks(db, fetchPage, options)).toEqual(empty);
+});

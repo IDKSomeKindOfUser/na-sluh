@@ -253,6 +253,9 @@ export function parseSitemap(xml: string): SitemapPage[] {
   return pages;
 }
 
+/** A real page of a book that names nobody: tales and sagas. The collector skips it. */
+export class NoAuthorError extends Error {}
+
 /**
  * Throws when the page has no usable description of a book. With "requireAccess" it also
  * throws when the page does not say whether the recording is paid.
@@ -282,12 +285,19 @@ export function parseBookPage(
   const title = cleanText(book.name);
   if (title === "") throw new Error("У книги нет названия");
   const authors = readNames(book.author);
-  if (authors.length === 0) throw new Error("У книги нет автора");
+  if (authors.length === 0) throw new NoAuthorError("У книги нет автора");
 
   const example = readWorkExample(book.workExample);
   const genre = cleanText(book.genre);
   const language = cleanText(book.inLanguage) || cleanText(example?.inLanguage);
-  if (options.requireAccess && typeof book.isAccessibleForFree !== "boolean") {
+  // Paid recordings often carry no `isAccessibleForFree`, only the button that sells the rest.
+  const access =
+    typeof book.isAccessibleForFree === "boolean"
+      ? book.isAccessibleForFree
+      : /\bshop--button-buy\b/.test(html)
+        ? false
+        : null;
+  if (options.requireAccess && access === null) {
     throw new Error("Не указано, платная ли запись");
   }
 
@@ -298,7 +308,7 @@ export function parseBookPage(
     narrators: example ? readNames(example.readBy) : [],
     genre: genre === "" ? null : genre,
     durationMinutes: example ? readDurationMinutes(example.duration) : null,
-    free: book.isAccessibleForFree !== false,
+    free: access !== false,
     ...(language !== "" && !/^ru\b/i.test(language) ? { foreignLanguage: language } : {}),
   };
 }

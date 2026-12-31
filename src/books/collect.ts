@@ -6,6 +6,7 @@ import type { Database } from "../db/client";
 import { type BookPageOutcome, bookPages, entries, links } from "../db/schema";
 import {
   type BookPage,
+  NoAuthorError,
   parseBookPage,
   parseSitemap,
   parseSitemapIndex,
@@ -498,6 +499,24 @@ function countDecision(report: BookReport, decision: SavedDecision): void {
   }
 }
 
+/** From a page to its decision. A book that names no author is remembered and not asked again. */
+async function readPage(
+  db: Database,
+  state: CatalogueState,
+  html: string,
+  url: string,
+  now: Date,
+): Promise<SavedDecision> {
+  let page: BookPage;
+  try {
+    page = parseBookPage(html, url, { requireAccess: true });
+  } catch (error) {
+    if (!(error instanceof NoAuthorError)) throw error;
+    return saveSkipped(db, state, url, "no_author", now);
+  }
+  return processCollectPage(db, state, page, now);
+}
+
 function collectCandidates(
   state: CatalogueState,
   pages: SitemapPage[],
@@ -560,9 +579,7 @@ export async function collectBooks(
   for (const url of candidates) {
     try {
       const html = await request(url);
-      const page = parseBookPage(html, url, { requireAccess: true });
-      const decision = await processCollectPage(db, state, page, options.now);
-      countDecision(report, decision);
+      countDecision(report, await readPage(db, state, html, url, options.now));
     } catch (error) {
       report.errors.push(`${url}: ${errorLine(error)}`);
     }
@@ -631,9 +648,7 @@ export async function collectAllBooks(
       let failed = false;
       try {
         const html = await request(url);
-        const page = parseBookPage(html, url, { requireAccess: true });
-        const decision = await processCollectPage(db, state, page, options.now);
-        countDecision(report, decision);
+        countDecision(report, await readPage(db, state, html, url, options.now));
         failures = 0;
       } catch (error) {
         const line = errorLine(error);
