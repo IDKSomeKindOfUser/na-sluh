@@ -226,7 +226,6 @@ export function createDeck(root: HTMLElement, start: number): DeckMotion {
   const ticket = spring(
     (v) => {
       if (ticketEl === null) return;
-      ticketEl.style.visibility = v < 0.004 ? "hidden" : "visible";
       ticketEl.style.transform = `translateY(${((1 - v) * 100).toFixed(2)}%) rotate(${(-2 * ease(v, 0.6, 1)).toFixed(3)}deg)`;
     },
     0,

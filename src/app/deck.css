@@ -316,6 +316,7 @@ html[data-deck] .page {
   font-weight: 900;
   line-height: 1;
   letter-spacing: -0.05em;
+  filter: opacity(0.999);
 }
 
 .deck-case-mark svg {
@@ -361,7 +362,6 @@ html[data-deck] .page {
   gap: 8px;
   height: 84px;
   padding: 12px 18px 0;
-  visibility: hidden;
   border: 2px solid var(--black);
   border-radius: 4px;
   background: var(--paper);
@@ -371,13 +371,21 @@ html[data-deck] .page {
   line-height: 26px;
   white-space: nowrap;
   transform-origin: 50% 100%;
+  /* At rest it waits behind the player. The filter draws it flat before it tilts: without it
+     Firefox stops for 45 ms the first time it draws tilted text. */
+  transform: translateY(100%);
+  filter: opacity(0.999);
 }
 
+/* The tear line is one long picture in the colour of --black: a dashed border, and a repeated
+   background as well, stop Firefox for up to 100 ms the first time they are drawn. */
 .deck-ticket::before {
   content: "";
   position: absolute;
   inset: 3px 6px auto;
-  border-top: 2px dashed;
+  height: 2px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='600' height='2'%3E%3Cpath stroke='%23141412' stroke-width='2' stroke-dasharray='6' d='M0 1h600'/%3E%3C/svg%3E")
+    no-repeat;
 }
 
 .deck-ticket svg {
