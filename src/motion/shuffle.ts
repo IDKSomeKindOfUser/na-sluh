@@ -71,6 +71,9 @@ function styleSlot(slot: Slot, offset: number): void {
     `translate3d(${back * 3 - front * 7}%,${-back * 9 + front * 6}%,${-back * 42 + front * 20}px) ` +
     `rotateZ(${back * 4 - front * 7}deg) rotateX(${back * 12 - front * 99}deg) ` +
     `scale(${1 - back * 0.044})`;
+  // Nearer sleeves paint over farther ones. A 3D context would sort them itself,
+  // but Firefox drops frames on it when the flick starts.
+  slot.el.style.zIndex = String(RING - Math.floor(offset));
 }
 
 function swapSlot(state: Active, index: number, entry: HomeEntry): void {
