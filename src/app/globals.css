@@ -1621,6 +1621,105 @@ input::-moz-range-thumb {
   }
 }
 
+/* LibriVox chapters on the item page. */
+.book-listen {
+  margin-top: 12px;
+}
+
+.book-go-wrap {
+  display: flex;
+  margin-bottom: 14px;
+}
+
+.book-go {
+  width: min(100%, 320px);
+  max-width: 100%;
+}
+
+.book-go .cap {
+  min-height: 78px;
+  padding-inline: 26px;
+}
+
+.book-go-text {
+  display: grid;
+  gap: 2px;
+  justify-items: center;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.book-go-main {
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.book-go-sub {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.book-chapters {
+  margin-top: 4px;
+}
+
+.book-chapters summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 10px;
+  cursor: pointer;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.book-chapter-list {
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.book-chapter-text {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  min-width: 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.book-chapter .fresh-title,
+.book-chapter .fresh-meta {
+  display: block;
+}
+
+.book-chapter .fresh-meta {
+  margin-top: 2px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+
+.book-note {
+  margin-top: 12px;
+  max-width: 65ch;
+  font-size: 0.9375rem;
+}
+
+.book-listen .book-note a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  min-height: 44px;
+  padding-block: 0;
+  font-weight: 700;
+  vertical-align: middle;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

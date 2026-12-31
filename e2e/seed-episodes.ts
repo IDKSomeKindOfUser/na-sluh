@@ -5,10 +5,43 @@ import {
   isServerAddress,
   openTargetDatabase,
 } from "../src/db/client";
-import { entries, episodes } from "../src/db/schema";
+import { entries, episodes, links, sources } from "../src/db/schema";
 
 /** «Подкаст о машинном обучении» from data/legacy-items.json: published podcast after db:import. */
 const SEED_SLUG = "podkast-o-mashinnom-obuchenii";
+
+/** «Охота на электроовец» from data/legacy-items.json: an audiobook that gets three LibriVox chapters. */
+const SEED_BOOK_SLUG = "ohota-na-elektroovets";
+const SEED_BOOK_URL = "https://librivox.org/e2e-test-book/";
+const SEED_BOOK_CHAPTERS: Omit<typeof episodes.$inferInsert, "entryId">[] = [
+  {
+    key: "librivox:990001:001",
+    title: "Начало",
+    durationSeconds: 615,
+    url: SEED_BOOK_URL,
+    audioUrl: "https://example.org/e2e/audio-101.wav",
+    status: "published",
+    reason: null,
+  },
+  {
+    key: "librivox:990001:002",
+    title: "Середина",
+    durationSeconds: 1200,
+    url: SEED_BOOK_URL,
+    audioUrl: "https://example.org/e2e/audio-102.wav",
+    status: "published",
+    reason: null,
+  },
+  {
+    key: "librivox:990001:003",
+    title: "Конец",
+    durationSeconds: 180,
+    url: SEED_BOOK_URL,
+    audioUrl: "https://example.org/e2e/audio-103.wav",
+    status: "published",
+    reason: null,
+  },
+];
 
 const LONG_TITLE =
   "Тестовый выпуск с очень длинным заголовком оченьдлинноесловобезпробеловоченьдлинноесловобезпробеловоченьдлинноесловобезпробелов";
@@ -126,6 +159,42 @@ async function main() {
       .insert(episodes)
       .values(SEED_EPISODES.map((episode) => ({ ...episode, entryId: entry.id })));
     console.log(`Seeded ${SEED_EPISODES.length} test episodes for ${SEED_SLUG}`);
+
+    const [book] = await db
+      .select({ id: entries.id })
+      .from(entries)
+      .where(
+        and(
+          eq(entries.slug, SEED_BOOK_SLUG),
+          eq(entries.kind, "audiobook"),
+          eq(entries.status, "published"),
+        ),
+      );
+    if (book === undefined) {
+      throw new Error(`После db:import нет опубликованной книги ${SEED_BOOK_SLUG}`);
+    }
+    await db
+      .insert(sources)
+      .values({ id: "librivox", name: "LibriVox", host: "librivox.org" })
+      .onConflictDoNothing();
+    await db.delete(episodes).where(eq(episodes.entryId, book.id));
+    await db.delete(links).where(and(eq(links.entryId, book.id), eq(links.sourceId, "librivox")));
+    await db.insert(links).values({
+      entryId: book.id,
+      sourceId: "librivox",
+      url: SEED_BOOK_URL,
+      narrator: "Тестовый чтец",
+      durationMinutes: 33,
+      // After the main link, so the page's main button and catalogue card stay the same.
+      position: 1,
+      access: "free",
+      isSearch: false,
+      basis: "public_domain",
+    });
+    await db
+      .insert(episodes)
+      .values(SEED_BOOK_CHAPTERS.map((chapter) => ({ ...chapter, entryId: book.id })));
+    console.log(`Seeded ${SEED_BOOK_CHAPTERS.length} test chapters for ${SEED_BOOK_SLUG}`);
   } finally {
     await closeDatabase(db);
   }

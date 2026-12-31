@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type CSSProperties, cache } from "react";
 import { entryBySlug, similarTo, sitemapEntries } from "@/catalog/queries";
+import { BookListen } from "@/components/book-listen";
 import { Art } from "@/components/cover";
 import { FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
@@ -204,6 +205,12 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                 color={bg}
               />
             ) : null}
+            <BookListen
+              slug={entry.slug}
+              show={entry.title}
+              cover={entry.cover?.src ?? null}
+              color={bg}
+            />
           </div>
           {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
         </main>
