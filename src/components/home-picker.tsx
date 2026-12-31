@@ -6,6 +6,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useEffectEvent,
   useLayoutEffect,
   useRef,
   useState,
@@ -672,8 +673,7 @@ export function HomePicker({
   }, []);
 
   // The covers of the neighbouring choices are ready before the key is pressed.
-  const warmUp = (target: EventTarget) => {
-    if (warm || !(target instanceof Element) || target.closest(".controls") === null) return;
+  const prime = () => {
     setWarm(true);
     for (const { id } of ACTIVITIES) {
       for (const { cover } of poolFor(entries, id, state.time, state.pieces).entries.slice(0, 8)) {
@@ -681,6 +681,27 @@ export function HomePicker({
       }
     }
   };
+  const warmUp = (target: EventTarget) => {
+    if (warm || !(target instanceof Element) || target.closest(".controls") === null) return;
+    prime();
+  };
+
+  // A tap gives no hover before the press, so the same is done in the first quiet moment.
+  const primeWhenIdle = useEffectEvent(() => {
+    if (!warm) prime();
+  });
+  useEffect(() => {
+    let idle = 0;
+    // Safari has no requestIdleCallback; the delay alone is enough there.
+    const timer = window.setTimeout(() => {
+      if ("requestIdleCallback" in window) idle = window.requestIdleCallback(() => primeWhenIdle());
+      else primeWhenIdle();
+    }, 1500);
+    return () => {
+      window.clearTimeout(timer);
+      if (idle !== 0) window.cancelIdleCallback(idle);
+    };
+  }, []);
 
   return (
     <PageTransition>
