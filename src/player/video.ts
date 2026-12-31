@@ -70,6 +70,8 @@ interface Session {
   playing: boolean;
   paused: boolean;
   duration: number;
+  ready: boolean;
+  sought: boolean;
 }
 
 type ApiState = "none" | "loading" | "ready" | "failed";
@@ -103,7 +105,11 @@ function stopPolling(): void {
 function destroyPlayer(): void {
   token += 1;
   stopPolling();
-  if (session !== null) session.playing = false;
+  if (session !== null) {
+    session.playing = false;
+    session.ready = false;
+    session.sought = false;
+  }
   const current = player;
   player = null;
   if (current !== null) {
@@ -152,10 +158,12 @@ function startPolling(myToken: number): void {
 }
 
 function ready(currentSession: Session, current: YtPlayer): void {
-  current.seekTo(currentSession.position, true);
+  currentSession.ready = true;
   current.setPlaybackRate(currentSession.speed);
-  if (currentSession.paused) return;
   reportDuration(current, currentSession);
+  if (currentSession.paused) return;
+  current.seekTo(currentSession.position, true);
+  currentSession.sought = true;
   current.playVideo();
 }
 
@@ -314,6 +322,8 @@ export function startVideo(start: VideoStart): void {
     playing: false,
     paused: false,
     duration: 0,
+    ready: false,
+    sought: false,
   };
   ensureApi();
   maybeCreatePlayer();
@@ -334,10 +344,15 @@ export function resetVideoApi(): void {
   script?.remove();
 }
 
-export function playVideo(): void {
+export function playVideo(): boolean {
   if (session !== null) session.paused = false;
-  if (player === null) return;
+  if (player === null || session === null || !session.ready) return false;
+  if (!session.sought) {
+    player.seekTo(session.position, true);
+    session.sought = true;
+  }
   player.playVideo();
+  return true;
 }
 
 export function pauseVideo(): void {
@@ -346,18 +361,20 @@ export function pauseVideo(): void {
     session.paused = true;
   }
   stopPolling();
-  if (player === null) return;
+  if (player === null || session === null || !session.ready) return;
   player.pauseVideo();
 }
 
 export function seekVideo(seconds: number): void {
-  if (session !== null) session.position = seconds;
-  if (player === null) return;
+  if (session === null) return;
+  session.position = seconds;
+  if (player === null || !session.ready || !session.sought) return;
   player.seekTo(seconds, true);
 }
 
 export function setVideoSpeed(rate: number): void {
-  if (session !== null) session.speed = rate;
-  if (player === null) return;
+  if (session === null) return;
+  session.speed = rate;
+  if (player === null || !session.ready) return;
   player.setPlaybackRate(rate);
 }

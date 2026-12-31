@@ -7,6 +7,7 @@ import { formatEpisodeDuration } from "@/home/format";
 import { toggleTrack } from "@/player/player";
 import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
+import { browserStorage } from "@/player/store";
 import { usePlayer } from "@/player/use-player";
 
 export interface BookChapterRow {
@@ -40,7 +41,7 @@ export function BookPlay({
     const read = () =>
       setSaved(
         resumePoint(
-          window.localStorage,
+          browserStorage,
           tracks.map((track) => track.id),
         ),
       );

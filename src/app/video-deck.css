@@ -1099,7 +1099,7 @@ html[data-video] {
   }
 
   .video-sheet-head {
-    inset: 0 8px 0 auto;
+    inset: 0 8px calc(var(--video-screen) + 8px + var(--video-lower) + var(--video-safe)) auto;
     z-index: 1;
   }
 

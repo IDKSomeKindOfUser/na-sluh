@@ -80,7 +80,7 @@ interface ValidListed {
 
 type VideoState =
   | { ok: true; durationSeconds: number; durationMinutes: number }
-  | { ok: false; reason: string };
+  | { ok: false; reason: string; malformed: boolean };
 
 function emptyReport(): YoutubeReport {
   return { added: 0, linked: 0, updated: 0, hidden: 0, skipped: 0, errors: [] };
@@ -128,35 +128,55 @@ function parseDurationSeconds(value: unknown): number | null {
 }
 
 function checkVideo(item: unknown): VideoState {
-  if (item === undefined) return { ok: false, reason: "видео не найдено в ответе API" };
-  if (!isObject(item)) return { ok: false, reason: "неверные данные видео" };
+  if (item === undefined) {
+    return { ok: false, reason: "видео не найдено в ответе API", malformed: false };
+  }
+  if (!isObject(item)) return { ok: false, reason: "неверные данные видео", malformed: true };
   const status = item.status;
-  if (!isObject(status)) return { ok: false, reason: "нет статуса видео" };
-  if (status.privacyStatus !== "public") return { ok: false, reason: "видео не опубликовано" };
-  if (status.embeddable !== true) return { ok: false, reason: "видео нельзя встроить" };
+  if (!isObject(status)) return { ok: false, reason: "нет статуса видео", malformed: true };
+  if (status.privacyStatus !== "public") {
+    return { ok: false, reason: "видео не опубликовано", malformed: false };
+  }
+  if (status.embeddable !== true) {
+    return { ok: false, reason: "видео нельзя встроить", malformed: false };
+  }
   const details = item.contentDetails;
-  if (!isObject(details)) return { ok: false, reason: "нет длительности видео" };
+  if (!isObject(details)) {
+    return { ok: false, reason: "нет длительности видео", malformed: true };
+  }
   if (details.regionRestriction !== undefined && details.regionRestriction !== null) {
-    return { ok: false, reason: "видео ограничено по региону" };
+    return { ok: false, reason: "видео ограничено по региону", malformed: false };
   }
   const durationSeconds = parseDurationSeconds(details.duration);
-  if (durationSeconds === null) return { ok: false, reason: "неверная длительность видео" };
+  if (durationSeconds === null) {
+    return { ok: false, reason: "неверная длительность видео", malformed: true };
+  }
   if (durationSeconds < MIN_DURATION_SECONDS) {
-    return { ok: false, reason: "видео короче трёх минут" };
+    return { ok: false, reason: "видео короче трёх минут", malformed: false };
   }
   return { ok: true, durationSeconds, durationMinutes: Math.round(durationSeconds / 60) };
 }
 
-function readVideoItems(data: unknown): Map<string, unknown> {
+interface VideoItems {
+  items: Map<string, unknown>;
+  /** Items of the answer that cannot be matched to a video id. */
+  malformed: number;
+}
+
+function readVideoItems(data: unknown): VideoItems {
   if (!isObject(data) || !Array.isArray(data.items)) {
     throw new Error("Ответ API YouTube не содержит списка видео");
   }
   const items = new Map<string, unknown>();
+  let malformed = 0;
   for (const item of data.items) {
-    if (!isObject(item) || typeof item.id !== "string") continue;
+    if (!isObject(item) || typeof item.id !== "string") {
+      malformed += 1;
+      continue;
+    }
     items.set(item.id, item);
   }
-  return items;
+  return { items, malformed };
 }
 
 function validateListed(listed: YoutubeListed[], report: YoutubeReport): ValidListed[] {
@@ -497,6 +517,10 @@ async function processItem(
     return;
   }
   if (!video.ok) {
+    if (video.malformed) {
+      report.errors.push(`${item.videoId}: ${video.reason}`);
+      return;
+    }
     await hideLink(db, existingLink, video.reason, now);
     report.hidden++;
     return;
@@ -538,9 +562,17 @@ export async function collectYoutube(
     const last = ids[ids.length - 1] ?? "";
     try {
       const data = await fetchJson(youtubeApiUrl(ids, apiKey));
-      const rawItems = readVideoItems(data);
+      const { items: rawItems, malformed } = readVideoItems(data);
+      if (ids.length >= 2 && rawItems.size === 0 && malformed === 0) {
+        throw new Error("Ответ API YouTube не содержит видео");
+      }
       for (const item of batch) {
-        videos.set(item, checkVideo(rawItems.get(item.videoId)));
+        const raw = rawItems.get(item.videoId);
+        if (raw === undefined && malformed > 0) {
+          videos.set(item, { ok: false, reason: "неверные данные видео", malformed: true });
+        } else {
+          videos.set(item, checkVideo(raw));
+        }
       }
     } catch (error) {
       const line = batchErrorLine(error, apiKey);

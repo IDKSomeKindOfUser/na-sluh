@@ -178,6 +178,9 @@ async function syncChapters(
   const wanted = new Map(
     book.chapters.map((chapter) => [chapterKey(book.id, chapter.number), chapter]),
   );
+  if (wanted.size * 2 < existing.size) {
+    throw new Error(`Ответ LibriVox содержит мало глав: ${wanted.size} из ${existing.size}`);
+  }
 
   let changed = false;
   for (const [key, chapter] of wanted) {
@@ -368,6 +371,9 @@ export async function collectLibrivox(
     try {
       const data = await request(librivoxApiUrl(item.id));
       const book = parseLibrivoxBook(data);
+      if (book.id !== item.id) {
+        throw new Error(`Ответ LibriVox относится к книге ${cleanLine(book.id)}`);
+      }
       const entry = state.books.get(workKey(item.title, splitAuthors(item.author)));
       if (entry === undefined) {
         await saveNewBook(db, state, item, book, now);

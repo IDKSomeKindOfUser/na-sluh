@@ -9,6 +9,12 @@ export interface PlayerStorage {
   setItem(key: string, value: string): void;
 }
 
+/** localStorage read inside the methods: a browser that blocks it throws only when used. */
+export const browserStorage: PlayerStorage = {
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value),
+};
+
 export interface SavedPlayer {
   speed: number;
   positions: Record<string, { at: number; savedAt: number }>;

@@ -9,7 +9,7 @@ import {
   type SleepOption,
   type Track,
 } from "./state";
-import { type PlayerStorage, readPlayer, savedPosition, savePosition, saveSpeed } from "./store";
+import { browserStorage, readPlayer, savedPosition, savePosition, saveSpeed } from "./store";
 import {
   pauseVideo,
   playVideo,
@@ -35,11 +35,6 @@ let patience: ReturnType<typeof setTimeout> | undefined;
 let pageHideBound = false;
 const listeners = new Set<() => void>();
 
-const storage: PlayerStorage = {
-  getItem: (key) => window.localStorage.getItem(key),
-  setItem: (key, value) => window.localStorage.setItem(key, value),
-};
-
 function dispatch(event: PlayerEvent): void {
   const next = reduce(state, event);
   if (next === state) return;
@@ -55,7 +50,7 @@ function remember(from: PlayerState): void {
   savedAt = performance.now();
   // A finished episode starts from the beginning next time.
   const position = from.status === "ended" ? 0 : from.position;
-  savePosition(storage, track.id, position, from.duration, Date.now());
+  savePosition(browserStorage, track.id, position, from.duration, Date.now());
 }
 
 /** Does with the audio what the new state asks for. */
@@ -294,10 +289,10 @@ export function toggleTrack(queue: Track[], index: number): void {
     return;
   }
   if (state.status === "off") {
-    const { speed } = readPlayer(storage);
+    const { speed } = readPlayer(browserStorage);
     dispatch({ type: "speed", speed });
   }
-  dispatch({ type: "open", queue, index, position: savedPosition(storage, track.id) });
+  dispatch({ type: "open", queue, index, position: savedPosition(browserStorage, track.id) });
 }
 
 export function toggle(): void {
@@ -324,7 +319,11 @@ export function resume(): void {
     if (state.status === "ended") seek(0);
     // At the very end, where the sleep timer stopped it, there is nothing left to play.
     else if (state.duration !== null && state.position >= state.duration - 0.5) seek(0);
-    playVideo();
+    if (!playVideo()) {
+      // The player is still on its way: show loading and give it the usual patience.
+      dispatch({ type: "playing" });
+      dispatch({ type: "waiting" });
+    }
     return;
   }
   if (audio === null || (state.status !== "paused" && state.status !== "ended")) return;
@@ -364,7 +363,7 @@ function previous(): void {
 
 export function setSpeed(speed: number): void {
   dispatch({ type: "speed", speed });
-  saveSpeed(storage, state.speed);
+  saveSpeed(browserStorage, state.speed);
 }
 
 export function setSleep(option: SleepOption): void {

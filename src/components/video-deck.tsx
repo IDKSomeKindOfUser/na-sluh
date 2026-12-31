@@ -140,8 +140,9 @@ function OpenVideoDeck() {
   }, [status]);
 
   // A hidden tab or a frame that left the viewport stops the video and never starts it again.
+  // While the player loads only the tab counts: on a low screen the frame starts below the fold.
   useEffect(() => {
-    if (status !== "playing") return;
+    if (status !== "playing" && status !== "loading") return;
     const box = screen.current;
     if (box === null) return;
     let stopped = false;
@@ -159,7 +160,7 @@ function OpenVideoDeck() {
       return;
     }
     let observer: IntersectionObserver | null = null;
-    if (typeof IntersectionObserver !== "undefined") {
+    if (status === "playing" && typeof IntersectionObserver !== "undefined") {
       observer = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {

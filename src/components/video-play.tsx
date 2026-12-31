@@ -5,6 +5,7 @@ import { OutIcon } from "@/components/icons";
 import { toggleTrack } from "@/player/player";
 import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
+import { browserStorage } from "@/player/store";
 import { usePlayer } from "@/player/use-player";
 
 export function VideoPlay({ track }: { track: Track }) {
@@ -18,7 +19,7 @@ export function VideoPlay({ track }: { track: Track }) {
   const mainLabel = playing ? "Пауза" : active || saved !== null ? "Продолжить" : "Слушать здесь";
 
   useEffect(() => {
-    const read = () => setSaved(resumePoint(window.localStorage, [track.id]));
+    const read = () => setSaved(resumePoint(browserStorage, [track.id]));
     read();
     // Pausing and finishing change the saved record without a storage event.
     if (status === "paused" || status === "ended") read();
