@@ -51,11 +51,11 @@ export async function ChannelVideos({ url }: { url: string }) {
         })}
       </ul>
       <p className="book-note">
-        Список с YouTube.{" "}
+        <span>Список с YouTube.</span>{" "}
         <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
           Условия YouTube
         </a>{" "}
-        · <a href="/privacy">Конфиденциальность</a>
+        <a href="/privacy">Конфиденциальность</a>
       </p>
     </section>
   );

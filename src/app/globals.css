@@ -1745,6 +1745,13 @@ input::-moz-range-thumb {
   grid-column: 1;
 }
 
+.channel-videos .book-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 16px;
+}
+
 .channel-videos .book-note a {
   display: inline-flex;
   align-items: center;
