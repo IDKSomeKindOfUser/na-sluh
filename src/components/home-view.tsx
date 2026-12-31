@@ -3,6 +3,7 @@ import { homeEntries } from "@/catalog/home-entries";
 import { HomePicker } from "@/components/home-picker";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
+import { entryColor } from "@/home/drawn";
 import { DEFAULT_COLOR } from "@/home/format";
 import { currentPick, poolFor } from "@/home/recommend";
 import type { HomeState } from "@/home/types";
@@ -33,7 +34,7 @@ export async function HomeView({ initialState }: { initialState: HomeState }) {
   const entries = await homeEntries(await sharedDatabase());
   const pool = poolFor(entries, initialState.activity, initialState.time, initialState.pieces);
   const pick = currentPick(pool.entries, initialState.slug);
-  const bg = pick?.color ?? DEFAULT_COLOR;
+  const bg = pick === null ? DEFAULT_COLOR : entryColor(pick);
 
   return (
     <>

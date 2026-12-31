@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type CSSProperties, cache } from "react";
-import { publishedEntries } from "@/catalog/home-entries";
-import { entryBySlug, similarEntries, sitemapEntries } from "@/catalog/queries";
+import { entryBySlug, similarTo, sitemapEntries } from "@/catalog/queries";
 import { Art } from "@/components/cover";
 import { FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
@@ -13,7 +12,8 @@ import { PendingLink } from "@/components/pending-link";
 import { RecordBlocks } from "@/components/record-blocks";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
-import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
+import { entryColor } from "@/home/drawn";
+import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { ACTIVITIES } from "@/home/recommend";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
 
@@ -77,15 +77,15 @@ export async function generateMetadata({ params }: PageProps<"/item/[slug]">): P
 export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
   const { slug } = await params;
   const db = await sharedDatabase();
-  const [entry, all] = await Promise.all([getEntry(slug), publishedEntries(db)]);
+  const entry = await getEntry(slug);
   if (entry === null) notFound();
 
   const main = entry.links[0];
   if (main === undefined) notFound();
 
-  const similar = similarEntries(entry, all);
+  const similar = await similarTo(db, entry);
 
-  const bg = entry.color ?? DEFAULT_COLOR;
+  const bg = entryColor(entry);
   const ink = inkFor(bg);
   const size = titleSize(entry.title);
   const kindLabel = KIND_LABELS[entry.kind];

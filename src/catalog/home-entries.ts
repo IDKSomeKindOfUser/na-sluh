@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull } from "drizzle-orm";
+import { and, asc, eq, exists, inArray, isNull, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { entries, links, sources, topics } from "@/db/schema";
 import type { Activity, HomeEntry, Kind, Sitting } from "@/home/types";
@@ -64,6 +64,9 @@ export function toCover(
   return { src: `/covers/${cover}.webp`, width, height };
 }
 
+const LINK_CHUNK = 5000;
+const SLUG_PATTERN = /^[a-z0-9-]{1,200}$/;
+
 export async function mainLinksByEntry(
   db: Database,
   entryIds: number[],
@@ -71,15 +74,19 @@ export async function mainLinksByEntry(
   const mainLinks = new Map<number, MainLinkRow>();
   if (entryIds.length === 0) return mainLinks;
 
-  const linkRows = await db
-    .select(mainLinkColumns)
-    .from(links)
-    .innerJoin(sources, eq(links.sourceId, sources.id))
-    .where(and(isNull(links.hiddenAt), inArray(links.entryId, entryIds)))
-    .orderBy(asc(links.entryId), asc(links.position), asc(links.id));
+  const ids = [...new Set(entryIds)];
+  for (let start = 0; start < ids.length; start += LINK_CHUNK) {
+    const chunk = ids.slice(start, start + LINK_CHUNK);
+    const linkRows = await db
+      .select(mainLinkColumns)
+      .from(links)
+      .innerJoin(sources, eq(links.sourceId, sources.id))
+      .where(and(isNull(links.hiddenAt), inArray(links.entryId, chunk)))
+      .orderBy(asc(links.entryId), asc(links.position), asc(links.id));
 
-  for (const link of linkRows) {
-    if (!mainLinks.has(link.entryId)) mainLinks.set(link.entryId, link);
+    for (const link of linkRows) {
+      if (!mainLinks.has(link.entryId)) mainLinks.set(link.entryId, link);
+    }
   }
   return mainLinks;
 }
@@ -135,8 +142,62 @@ export async function publishedEntries(db: Database): Promise<HomeEntry[]> {
   return toHomeEntries(rows, mainLinks);
 }
 
+function visibleLinkExists(db: Database) {
+  return exists(
+    db
+      .select({ found: sql`1` })
+      .from(links)
+      .where(and(eq(links.entryId, entries.id), isNull(links.hiddenAt))),
+  );
+}
+
+/** Published records with a link to show, in the order of the given slugs, each once. */
+export async function entriesBySlugs(db: Database, slugs: string[]): Promise<HomeEntry[]> {
+  const wanted: string[] = [];
+  const seen = new Set<string>();
+  for (const slug of slugs) {
+    if (!SLUG_PATTERN.test(slug) || seen.has(slug)) continue;
+    seen.add(slug);
+    wanted.push(slug);
+  }
+  if (wanted.length === 0) return [];
+
+  const rows = await db
+    .select(homeEntryColumns)
+    .from(entries)
+    .innerJoin(topics, eq(entries.topicId, topics.id))
+    .where(
+      and(inArray(entries.slug, wanted), eq(entries.status, "published"), visibleLinkExists(db)),
+    );
+  if (rows.length === 0) return [];
+
+  const mainLinks = await mainLinksByEntry(
+    db,
+    rows.map((row) => row.id),
+  );
+  const bySlug = new Map(toHomeEntries(rows, mainLinks).map((entry) => [entry.slug, entry]));
+  const result: HomeEntry[] = [];
+  for (const slug of wanted) {
+    const entry = bySlug.get(slug);
+    if (entry !== undefined) result.push(entry);
+  }
+  return result;
+}
+
 /** Collected books carry no activities: the home page is the owner's own picks. */
 export async function homeEntries(db: Database): Promise<HomeEntry[]> {
-  const all = await publishedEntries(db);
-  return all.filter((entry) => entry.activities.length > 0);
+  const rows = await db
+    .select(homeEntryColumns)
+    .from(entries)
+    .innerJoin(topics, eq(entries.topicId, topics.id))
+    .where(and(eq(entries.status, "published"), sql`cardinality(${entries.activities}) > 0`))
+    .orderBy(asc(entries.id));
+
+  if (rows.length === 0) return [];
+
+  const mainLinks = await mainLinksByEntry(
+    db,
+    rows.map((row) => row.id),
+  );
+  return toHomeEntries(rows, mainLinks);
 }

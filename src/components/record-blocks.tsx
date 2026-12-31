@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
-import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS } from "@/home/format";
+import { entryColor } from "@/home/drawn";
+import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { Cover } from "./cover";
 import { FlyingCover } from "./flying-cover";
@@ -15,8 +16,8 @@ export function RecordCard({
   neighbour: HomeEntry;
   loading: "lazy" | "eager";
 }) {
-  const bg = entry.color ?? DEFAULT_COLOR;
-  const next = neighbour.color ?? DEFAULT_COLOR;
+  const bg = entryColor(entry);
+  const next = entryColor(neighbour);
   const duration = entry.link.durationMinutes;
   return (
     <PendingLink

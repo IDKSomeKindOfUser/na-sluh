@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { type CSSProperties, Suspense } from "react";
-import { publishedEntries } from "@/catalog/home-entries";
 import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { SavedView } from "@/components/saved-view";
 import { SiteHeader } from "@/components/site-header";
-import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 
 export const revalidate = 3600;
@@ -15,8 +13,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-export default async function SavedPage() {
-  const entries = await publishedEntries(await sharedDatabase());
+export default function SavedPage() {
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
 
@@ -38,7 +35,7 @@ export default async function SavedPage() {
             </div>
           </noscript>
           <Suspense fallback={null}>
-            <SavedView entries={entries} />
+            <SavedView />
           </Suspense>
         </main>
       </div>

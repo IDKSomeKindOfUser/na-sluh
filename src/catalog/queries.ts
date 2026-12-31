@@ -8,6 +8,7 @@ import {
   gte,
   isNotNull,
   isNull,
+  ne,
   or,
   sql,
 } from "drizzle-orm";
@@ -211,6 +212,46 @@ export function similarEntries(
     .sort((a, b) => b.score - a.score || byRecommended(a.entry, b.entry))
     .slice(0, 3)
     .map(({ entry }) => entry);
+}
+
+function activitiesOverlap(base: Activity[]) {
+  if (base.length === 0) return sql`false`;
+  const list = sql.join(
+    base.map((activity) => sql`${activity}::activity`),
+    sql`, `,
+  );
+  return sql`${entries.activities} && array[${list}]::activity[]`;
+}
+
+/** The same three records as similarEntries, chosen and ordered by the database. */
+export async function similarTo(
+  db: Database,
+  base: Pick<EntryDetail, "slug" | "topic" | "kind" | "activities">,
+): Promise<HomeEntry[]> {
+  const score = sql`(
+    (case when ${topics.name} = ${base.topic} then 4 else 0 end)
+    + (case when ${entries.kind} = ${base.kind}::kind then 2 else 0 end)
+    + (case when ${activitiesOverlap(base.activities)} then 1 else 0 end)
+  )`;
+  const rows = await db
+    .select(homeEntryColumns)
+    .from(entries)
+    .innerJoin(topics, eq(entries.topicId, topics.id))
+    .where(and(eq(entries.status, "published"), ne(entries.slug, base.slug), visibleLinkExists(db)))
+    .orderBy(
+      sql`${score} desc`,
+      sql`${entries.cover} is null`,
+      sql`${entries.addedOn} desc nulls last`,
+      asc(entries.id),
+    )
+    .limit(3);
+  if (rows.length === 0) return [];
+
+  const mainLinks = await mainLinksByEntry(
+    db,
+    rows.map((row) => row.id),
+  );
+  return toHomeEntries(rows, mainLinks);
 }
 
 /** Published records with a visible link, for the sitemap. */

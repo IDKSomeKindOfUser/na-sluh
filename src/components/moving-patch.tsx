@@ -1,7 +1,8 @@
 "use client";
 
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS } from "@/home/format";
+import { entryColor } from "@/home/drawn";
+import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { reducedMotion } from "@/motion/engine";
 import { Cover } from "./cover";
@@ -106,7 +107,7 @@ function carryCover(root: DOMRect, element: HTMLElement, from: Box): Animation |
 
 function GhostCard({ ghost }: { ghost: GhostEntry }) {
   const { entry } = ghost;
-  const bg = entry.color ?? DEFAULT_COLOR;
+  const bg = entryColor(entry);
   const duration = entry.link.durationMinutes;
   const style = { "--bg": bg, "--ink": inkFor(bg) } as CSSProperties;
   style.position = "absolute";

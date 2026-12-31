@@ -7,6 +7,7 @@ import { KIND_LABELS } from "@/home/format";
 import type { HomeEntry, Kind, Sitting } from "@/home/types";
 import { filterSaved, type SavedFilters } from "@/marks/filter";
 import type { Status } from "@/marks/marks";
+import { loadSavedEntries, savedEntry } from "@/marks/saved-entries";
 import { useShelf } from "@/marks/use-shelf";
 import { keepScreenStill } from "@/motion/still";
 import { Fold } from "./fold";
@@ -64,7 +65,7 @@ function MarkSection({
   );
 }
 
-export function SavedView({ entries }: { entries: HomeEntry[] }) {
+export function SavedView() {
   const state = useShelf();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
@@ -72,6 +73,20 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
   const lastWrittenRef = useRef<string | null>(null);
   const ownWritesRef = useRef(new Set<string>());
   const queryRef = useRef(queryString);
+  const [failed, setFailed] = useState(false);
+  const [answered, setAnswered] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [slow, setSlow] = useState(false);
+  const [, setVersion] = useState(0);
+  const unknownRef = useRef(new Set<string>());
+
+  const markedSlugs = state === null ? [] : Object.keys(state.shelf.marks);
+  const missing = markedSlugs.filter(
+    (slug) => savedEntry(slug) === undefined && !unknownRef.current.has(slug),
+  );
+  const marksKey = JSON.stringify(markedSlugs);
+  const loading = missing.length > 0 && !failed;
+  const firstWaiting = loading && !answered;
 
   useEffect(() => {
     const changed = queryRef.current !== queryString;
@@ -95,10 +110,49 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
     return () => window.removeEventListener("storage", onStorage, true);
   }, []);
 
+  useEffect(() => {
+    if (!firstWaiting) {
+      setSlow(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setSlow(true), 400);
+    return () => window.clearTimeout(timer);
+  }, [firstWaiting]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: missing comes from the marks and the remembered answers
+  useEffect(() => {
+    if (state === null) return;
+    if (missing.length === 0) {
+      setAnswered(true);
+      setFailed(false);
+      return;
+    }
+    const controller = new AbortController();
+    let alive = true;
+    setFailed(false);
+    void loadSavedEntries(missing, controller.signal, (unknown) => {
+      if (!alive) return;
+      for (const slug of unknown) unknownRef.current.add(slug);
+      setAnswered(true);
+      setVersion((value) => value + 1);
+    }).catch(() => {
+      if (!alive || controller.signal.aborted) return;
+      setFailed(true);
+    });
+    return () => {
+      alive = false;
+      controller.abort();
+    };
+  }, [state === null, marksKey, attempt]);
+
   if (state === null) return null;
 
   const marks = state.shelf.marks;
-  const bySlug = new Map(entries.map((entry) => [entry.slug, entry]));
+  const bySlug = new Map<string, HomeEntry>();
+  for (const slug of Object.keys(marks)) {
+    const entry = savedEntry(slug);
+    if (entry !== undefined) bySlug.set(slug, entry);
+  }
   const want: HomeEntry[] = [];
   const on: HomeEntry[] = [];
   const done: HomeEntry[] = [];
@@ -143,96 +197,118 @@ export function SavedView({ entries }: { entries: HomeEntry[] }) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
   };
+  const retry = () => {
+    setFailed(false);
+    setAttempt((value) => value + 1);
+  };
+  const showResults = !failed && !firstWaiting;
 
   return (
     <>
-      <Fold
-        open={wantOpen}
-        className="fold-branch"
-        onLoseFocus={() => document.getElementById("main")?.focus({ preventScroll: true })}
-      >
-        <div className="wrap">
-          <form onSubmit={submit}>
-            <div className="filters">
-              <label>
-                Поиск
-                <span className="field">
-                  <input
-                    type="search"
-                    name="q"
-                    placeholder="Название или автор"
-                    maxLength={QUERY_LIMIT}
-                    autoComplete="off"
-                    value={active.query}
-                    onChange={(event) =>
-                      change({ query: event.target.value.slice(0, QUERY_LIMIT) })
-                    }
+      {showResults ? (
+        <>
+          <Fold
+            open={wantOpen}
+            className="fold-branch"
+            onLoseFocus={() => document.getElementById("main")?.focus({ preventScroll: true })}
+          >
+            <div className="wrap">
+              <form onSubmit={submit}>
+                <div className="filters">
+                  <label>
+                    Поиск
+                    <span className="field">
+                      <input
+                        type="search"
+                        name="q"
+                        placeholder="Название или автор"
+                        maxLength={QUERY_LIMIT}
+                        autoComplete="off"
+                        value={active.query}
+                        onChange={(event) =>
+                          change({ query: event.target.value.slice(0, QUERY_LIMIT) })
+                        }
+                      />
+                      <SearchIcon />
+                    </span>
+                  </label>
+                  <SelectField
+                    name="topic"
+                    label="Тема"
+                    value={active.topic}
+                    options={[
+                      { value: "", label: "Все темы" },
+                      ...topics.map((topic) => ({ value: topic, label: topic })),
+                    ]}
+                    onChange={(next) => change({ topic: next })}
                   />
-                  <SearchIcon />
-                </span>
-              </label>
-              <SelectField
-                name="topic"
-                label="Тема"
-                value={active.topic}
-                options={[
-                  { value: "", label: "Все темы" },
-                  ...topics.map((topic) => ({ value: topic, label: topic })),
-                ]}
-                onChange={(next) => change({ topic: next })}
-              />
-              <SelectField
-                name="kind"
-                label="Формат"
-                value={active.kind}
-                options={[
-                  { value: "", label: "Все форматы" },
-                  ...KINDS.map(([id, text]) => ({ value: id, label: text })),
-                ]}
-                onChange={(next) => change({ kind: next })}
-              />
-              <SelectField
-                name="sitting"
-                label="Длительность"
-                value={active.sitting}
-                options={[
-                  { value: "", label: "Любая" },
-                  ...SITTINGS.map(([id, text]) => ({ value: id, label: text })),
-                ]}
-                onChange={(next) => change({ sitting: next })}
-              />
+                  <SelectField
+                    name="kind"
+                    label="Формат"
+                    value={active.kind}
+                    options={[
+                      { value: "", label: "Все форматы" },
+                      ...KINDS.map(([id, text]) => ({ value: id, label: text })),
+                    ]}
+                    onChange={(next) => change({ kind: next })}
+                  />
+                  <SelectField
+                    name="sitting"
+                    label="Длительность"
+                    value={active.sitting}
+                    options={[
+                      { value: "", label: "Любая" },
+                      ...SITTINGS.map(([id, text]) => ({ value: id, label: text })),
+                    ]}
+                    onChange={(next) => change({ sitting: next })}
+                  />
+                </div>
+              </form>
+              <div className="row results">
+                {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
+                <span role="status">Найдено · {shown.length}</span>
+                <button type="button" className="link" onClick={reset}>
+                  Сбросить фильтры
+                </button>
+              </div>
             </div>
-          </form>
-          <div className="row results">
-            {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
-            <span role="status">Найдено · {shown.length}</span>
-            <button type="button" className="link" onClick={reset}>
-              Сбросить фильтры
-            </button>
-          </div>
+            <h2 className="sr">Результаты</h2>
+          </Fold>
+          <MovingPatch entries={shown} />
+          <Fold open={!loading && wantOpen && shown.length === 0} className="fold-empty">
+            <div className="empty wrap">
+              <h2>Ничего не найдено</h2>
+              <p>Измените запрос или сбросьте фильтры.</p>
+            </div>
+          </Fold>
+          <Fold open={!loading && !wantOpen} className="fold-empty">
+            <div className="empty wrap">
+              <h2>Пока ничего не отложено</h2>
+              <p>
+                <PendingLink className="link" href="/catalog">
+                  В каталог
+                </PendingLink>
+              </p>
+            </div>
+          </Fold>
+          <MarkSection id="on-heading" title="Слушаю" entries={on} open={on.length > 0} />
+          <MarkSection id="done-heading" title="Дослушано" entries={done} open={done.length > 0} />
+          <MarkSection id="no-heading" title="Не зашло" entries={no} open={no.length > 0} />
+        </>
+      ) : failed ? (
+        <div className="empty wrap saved-message">
+          <h2>Не получилось загрузить записи</h2>
+          <p>Отметки на месте. Проверьте интернет и попробуйте ещё раз.</p>
+          <button type="button" className="action" onClick={retry}>
+            <span className="cap">Попробовать ещё</span>
+          </button>
         </div>
-        <h2 className="sr">Результаты</h2>
-      </Fold>
-      <MovingPatch entries={shown} />
-      <Fold open={wantOpen && shown.length === 0} className="fold-empty">
-        <div className="empty wrap">
-          <h2>Ничего не найдено</h2>
-          <p>Измените запрос или сбросьте фильтры.</p>
+      ) : slow ? (
+        <div className="empty wrap saved-message">
+          {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
+          <p role="status">Загружаем…</p>
         </div>
-      </Fold>
-      <Fold open={!wantOpen} className="fold-empty">
-        <div className="empty wrap">
-          <h2>Пока ничего не отложено</h2>
-          <p>
-            <PendingLink className="link" href="/catalog">
-              В каталог
-            </PendingLink>
-          </p>
-        </div>
-      </Fold>
-      <MarkSection id="on-heading" title="Слушаю" entries={on} open={on.length > 0} />
-      <MarkSection id="done-heading" title="Дослушано" entries={done} open={done.length > 0} />
-      <MarkSection id="no-heading" title="Не зашло" entries={no} open={no.length > 0} />
+      ) : null}
       <ShelfPanel />
     </>
   );

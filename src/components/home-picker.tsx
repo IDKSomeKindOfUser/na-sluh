@@ -11,6 +11,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { entryColor } from "@/home/drawn";
 import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
 import { parseState, stateHref } from "@/home/state";
@@ -250,7 +251,7 @@ export function HomePicker({
   const pool = poolFor(entries, state.activity, state.time, state.pieces);
   const pick = currentPick(pool.entries, state.slug);
   const other = otherPicks(pool.entries, pick);
-  const bg = pick?.color ?? DEFAULT_COLOR;
+  const bg = pick === null ? DEFAULT_COLOR : entryColor(pick);
   const ink = inkFor(bg);
   const heading = ACTIVITIES.find((item) => item.id === state.activity)?.heading ?? "";
   const pickTitle = pick?.title ?? null;
