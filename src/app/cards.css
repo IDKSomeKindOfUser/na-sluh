@@ -119,13 +119,13 @@
 }
 
 /* Row links: the blot covers the row with about 12 px of air at the sides. */
-.also .ink {
+.also a .ink {
   inset: -4px -12px;
   padding: 4px 12px;
   --blot: face;
 }
 
-.also .ink-blot {
+.also a .ink-blot {
   border-radius: 1.4% 2% 2.4% 1.8% / 38% 50% 32% 40%;
 }
 
