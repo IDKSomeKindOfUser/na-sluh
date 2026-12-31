@@ -3,6 +3,8 @@ import type { AddedLinks } from "@/catalog/added-links";
 import { addLinks } from "@/catalog/added-links";
 import type { CoverFacts, LegacyData, LegacyItem, LinkFacts } from "@/catalog/legacy";
 import { importLegacy } from "@/catalog/legacy";
+import type { PodcastShow } from "@/catalog/shows";
+import { addShows } from "@/catalog/shows";
 import { closeDatabase, databaseTarget, isServerAddress, openTargetDatabase } from "@/db/client";
 
 async function readJson<T>(file: string): Promise<T> {
@@ -19,12 +21,15 @@ async function main() {
     linkFacts: await readJson<Record<string, LinkFacts>>("data/link-facts.json"),
   };
   const addedLinks = await readJson<AddedLinks>("data/added-links.json");
+  const shows = await readJson<PodcastShow[]>("data/podcast-shows.json");
   const db = await openTargetDatabase(target, { migrate: true });
   try {
     const result = await importLegacy(db, data);
     console.log(`Imported: ${result.entries} entries, ${result.links} links`);
     const { added } = await addLinks(db, addedLinks);
     console.log(`New places to listen: ${added}`);
+    const showsResult = await addShows(db, shows);
+    console.log(`New shows: ${showsResult.added}, skipped: ${showsResult.skipped.length}`);
   } finally {
     await closeDatabase(db);
   }

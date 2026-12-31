@@ -1,0 +1,2638 @@
+[
+  {
+    "slug": "tut-takoe-delo",
+    "title": "Тут такое дело",
+    "author": "Тут такое дело",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/33454",
+    "link": "https://tyttakoedelo.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "vivat-istoriya",
+    "title": "ВИВАТ, ИСТОРИЯ!",
+    "author": "MOTORADIO.ONLINE",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=778",
+    "link": "https://vivat.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "u-holmov-est-podkast",
+    "title": "У Холмов Есть Подкаст",
+    "author": "У Холмов Есть Подкаст",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/33489",
+    "link": "https://uholmov.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "hrum-ili-skazochnyy-detektiv",
+    "title": "ХРУМ или Сказочный Детектив",
+    "author": "Детское Радио",
+    "topicId": "kids",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://rss.castbox.fm/everest/0f192a35999b4164a423036c7bd82639.xml",
+    "link": "https://castbox.fm/ch/4784802",
+    "source": {
+      "id": "castbox",
+      "name": "Castbox",
+      "host": "castbox.fm"
+    }
+  },
+  {
+    "slug": "sperva-rodi",
+    "title": "Сперва роди",
+    "author": "libo/libo",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://feeds.transistor.fm/83b3f46b-761e-4903-b5ac-9d5d84f2a7ec",
+    "link": "https://libolibo.ru/spervarodi",
+    "source": {
+      "id": "libolibo",
+      "name": "Либо/Либо",
+      "host": "libolibo.ru"
+    }
+  },
+  {
+    "slug": "dnevniki-lory-palny",
+    "title": "Дневники Лоры Палны",
+    "author": "Терменвокс",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/70449",
+    "link": "https://lorapalnapodcast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "serialnaya-tsennost",
+    "title": "Сериальная ценность",
+    "author": "Кинопоиск",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://feeds.simplecast.com/TicU3npd",
+    "link": "https://www.kinopoisk.ru/media/rubric/28/",
+    "source": {
+      "id": "kinopoisk",
+      "name": "Кинопоиск",
+      "host": "kinopoisk.ru"
+    }
+  },
+  {
+    "slug": "goryaschiy-benzovoz",
+    "title": "Горящий бензовоз",
+    "author": "Вадим Елистратов, Иван Талачев",
+    "topicId": "games",
+    "sitting": "parts",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/34720",
+    "link": "https://benzovoz.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "dela",
+    "title": "Дела",
+    "author": "LABELSMART",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/41948",
+    "link": "https://dela.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kokteyl-tru-kraym",
+    "title": "Коктейль \"Тру Крайм\"",
+    "author": "Елена Шапетько",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/54550",
+    "link": "https://cocktail-truecrime.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "istoriya-po-chernomu",
+    "title": "История по Чёрному",
+    "author": "Алик Чёрный",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/42648",
+    "link": "https://alikhistory.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "rasskazy-iz-russkoy-istorii",
+    "title": "Рассказы из Русской Истории",
+    "author": "Владимир Мединский",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/51526",
+    "link": "https://historyofrussia.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "krupnym-planom",
+    "title": "Крупным планом",
+    "author": "Кинопоиск",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://feeds.simplecast.com/9U49ooRr",
+    "link": "https://www.kinopoisk.ru/media/rubric/77/",
+    "source": {
+      "id": "kinopoisk",
+      "name": "Кинопоиск",
+      "host": "kinopoisk.ru"
+    }
+  },
+  {
+    "slug": "podkast-gleba-solomina",
+    "title": "Подкаст Глеба Соломина",
+    "author": "Глеб Соломин",
+    "topicId": "biz",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36719",
+    "link": "https://glebsolomin.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "true-crime-na-divane",
+    "title": "True Crime на диване",
+    "author": "scalped × media",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/40476",
+    "link": "https://scalped.media/",
+    "source": {
+      "id": "scalped-media",
+      "name": "scalped.media",
+      "host": "scalped.media"
+    }
+  },
+  {
+    "slug": "moslektoriy",
+    "title": "Мослекторий",
+    "author": "Москва 24",
+    "topicId": "sci",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/50163",
+    "link": "https://moslectory.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "tyuremnyy-podkast",
+    "title": "Тюремный подкаст",
+    "author": "Поехавший",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37768",
+    "link": "https://turemniy.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "ne-vse-tak-prosto",
+    "title": "Не Все Так Просто",
+    "author": "Алина и Жибек",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/63751",
+    "link": "https://nevsetakprosto.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "pri-tsare-gorohe",
+    "title": "При царе Горохе",
+    "author": "Никита Исанов",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/58891",
+    "link": "https://goroh.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "nachnem-s-ponedelnika",
+    "title": "Начнем с понедельника",
+    "author": "Start Monday",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36922",
+    "link": "https://mondaycast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "vesnushka-i-kipyatosha-novye-priklyucheniya",
+    "title": "Веснушка и Кипятоша. Новые приключения",
+    "author": "Детское радио",
+    "topicId": "kids",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://rss.castbox.fm/everest/877a90e3fc154703a6bd77ae4a1cf1c2.xml",
+    "link": "https://castbox.fm/ch/4033048",
+    "source": {
+      "id": "castbox",
+      "name": "Castbox",
+      "host": "castbox.fm"
+    }
+  },
+  {
+    "slug": "ekonomika-na-sluh",
+    "title": "Экономика на слух",
+    "author": "РЭШ",
+    "topicId": "biz",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/35610",
+    "link": "https://guru.nes.ru/",
+    "source": {
+      "id": "guru-nes-ru",
+      "name": "guru.nes.ru",
+      "host": "guru.nes.ru"
+    }
+  },
+  {
+    "slug": "blizkie-lyudi",
+    "title": "Близкие люди",
+    "author": "Периодика",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/48517",
+    "link": "https://periodica.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-s-aleksandroy-yakovlevoy",
+    "title": "Психология с Александрой Яковлевой",
+    "author": "Александра Яковлева",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/43611",
+    "link": "https://psay.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "zakladka",
+    "title": "Закладка",
+    "author": "Эхо Подкасты",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://feeds.transistor.fm/17794658-820e-4978-98c1-d2f0ff684d48",
+    "link": "https://echofm.online/programs/zakladka",
+    "source": {
+      "id": "echofm-online",
+      "name": "echofm.online",
+      "host": "echofm.online"
+    }
+  },
+  {
+    "slug": "pochemu-my-esche-zhivy",
+    "title": "Почему мы еще живы",
+    "author": "libo/libo",
+    "topicId": "sci",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://feeds.transistor.fm/e096750c-c57f-489d-8aee-e55a1e835d6e",
+    "link": "https://whyarewestillalive.transistor.fm/",
+    "source": {
+      "id": "whyarewestillalive-transistor-fm",
+      "name": "whyarewestillalive.transistor.fm",
+      "host": "whyarewestillalive.transistor.fm"
+    }
+  },
+  {
+    "slug": "zhenskiy-forum",
+    "title": "Женский Форум",
+    "author": "Женский Форум",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://redbasset.tech/_api/rest/podcast_rss/2916",
+    "link": "https://zhenskiy-forum.ru/",
+    "source": {
+      "id": "zhenskiy-forum-ru",
+      "name": "zhenskiy-forum.ru",
+      "host": "zhenskiy-forum.ru"
+    }
+  },
+  {
+    "slug": "my-rasstalis",
+    "title": "Мы расстались",
+    "author": "Мы расстались",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/35642",
+    "link": "https://mirasstalis.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "nakopilis-toksiny",
+    "title": "Накопились токсины",
+    "author": "Rasstriga.doc",
+    "topicId": "health",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36376",
+    "link": "https://toksiny.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "mrachnye-skazki",
+    "title": "Мрачные сказки",
+    "author": "Терменвокс",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/70450",
+    "link": "https://mrachnyeskazki.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "podkast-parasya",
+    "title": "Подкаст Парася",
+    "author": "Владислав Камышников",
+    "topicId": "kids",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/68290",
+    "link": "https://porosya.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "roma-padenie-respubliki",
+    "title": "ROMA. Падение Республики",
+    "author": "Семён Аксёнов",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/33935",
+    "link": "https://romafallrepublic.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-mify-i-realnost",
+    "title": "Психология: мифы и реальность",
+    "author": "Александра Копецкая, Андрей Копецкий",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=713",
+    "link": "https://psihologija-mify-i-realnost.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "knigi-na-million",
+    "title": "Книги на миллион",
+    "author": "Книги на миллион",
+    "topicId": "biz",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37355",
+    "link": "https://ikniga.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "filmeks-kino-i-kontekst",
+    "title": "Filmeks: Кино и контекст",
+    "author": "ACIDmit",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://anchor.fm/s/10d6b5f18/podcast/rss",
+    "link": "https://filmeks.ru/",
+    "source": {
+      "id": "filmeks-ru",
+      "name": "filmeks.ru",
+      "host": "filmeks.ru"
+    }
+  },
+  {
+    "slug": "2droida-pro-tehnologii-i-zhizn",
+    "title": "2droida: про технологии и жизнь",
+    "author": "2DROIDA",
+    "topicId": "ai",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/67531",
+    "link": "https://2droida.ru/",
+    "source": {
+      "id": "2droida-ru",
+      "name": "2droida.ru",
+      "host": "2droida.ru"
+    }
+  },
+  {
+    "slug": "radio-fantastika",
+    "title": "Радио Фантастика",
+    "author": "Кузнецова Катерина",
+    "topicId": "fantasy",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=100827",
+    "link": "https://radio-fantastika.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "tehnologii-i-zhizn-podkast",
+    "title": "Технологии и жизнь - подкаст",
+    "author": "Vasily Myazin and Dmitri Zdorov",
+    "topicId": "ai",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://techlifepodcast.com/podcast-feed.xml",
+    "link": "https://techlifepodcast.com/",
+    "source": {
+      "id": "techlifepodcast-com",
+      "name": "techlifepodcast.com",
+      "host": "techlifepodcast.com"
+    }
+  },
+  {
+    "slug": "it-trend",
+    "title": "IT-Trend",
+    "author": "Вечерние чтения",
+    "topicId": "ai",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=0142",
+    "link": "https://it-trend.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "prosto-kosmos",
+    "title": "Просто космос",
+    "author": "Радио «Комсомольская правда»",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36070",
+    "link": "https://rkp-prosto-kosmos.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kosmos",
+    "title": "Космос",
+    "author": "Студия Red Barn",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://redbarn.ru/feed/feed-podcasts/space/",
+    "link": "https://redbarn.ru/podcast/space/",
+    "source": {
+      "id": "redbarn-ru",
+      "name": "redbarn.ru",
+      "host": "redbarn.ru"
+    }
+  },
+  {
+    "slug": "chernaya-kniga",
+    "title": "Черная книга",
+    "author": "Черная книга",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/40692",
+    "link": "https://blackbookvoice.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "dicefest-pro-nastolnye-igry",
+    "title": "Dicefest. Про настольные игры",
+    "author": "Владимир",
+    "topicId": "games",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=83050",
+    "link": "https://dicefest-pro-nastolnye-igry.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "hudo-ne-bylo-istoriya-fantastiki",
+    "title": "Худо Не Было | История Фантастики",
+    "author": "Саша Мемус",
+    "topicId": "fantasy",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://feeds.transistor.fm/hugo-nebula",
+    "link": "https://hugo-nebula.transistor.fm/",
+    "source": {
+      "id": "hugo-nebula-transistor-fm",
+      "name": "hugo-nebula.transistor.fm",
+      "host": "hugo-nebula.transistor.fm"
+    }
+  },
+  {
+    "slug": "azy-yazyka",
+    "title": "Азы Языка",
+    "author": "Мимоза Фахрутдинова, лингвист, кандидат наук, доцент",
+    "topicId": "languages",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/38466",
+    "link": "https://aziyazika.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kniga-za-15-minut",
+    "title": "Книга за 15 минут",
+    "author": "Сергей Рыбников",
+    "topicId": "biz",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/69603",
+    "link": "https://15min.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihoterapiya-dmitriy-meleshko",
+    "title": "Психотерапия. Дмитрий Мелешко",
+    "author": "Психолог Дмитрий Мелешко",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36451",
+    "link": "https://meleshko.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "literaturnaya-istoriya",
+    "title": "Литературная история",
+    "author": "Maria Smirnova",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://anchor.fm/s/b1252f68/podcast/rss",
+    "link": "https://podcasters.spotify.com/pod/show/maria-smirnova5",
+    "source": {
+      "id": "podcasters-spotify-com",
+      "name": "podcasters.spotify.com",
+      "host": "podcasters.spotify.com"
+    }
+  },
+  {
+    "slug": "top-za-svoi-dengi",
+    "title": "Топ за свои деньги",
+    "author": "Топ за свои деньги",
+    "topicId": "games",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/53998",
+    "link": "https://topmoney.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "dlya-nee-knigi-kotorye-pomogayut-ponyat-zhenschin",
+    "title": "Для Неё. Книги, которые помогают понять женщин",
+    "author": "Evgenii Natochii",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/38906",
+    "link": "https://forher.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya",
+    "title": "Психология+",
+    "author": "Психология+",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/49451",
+    "link": "https://psihologyplus.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-bez-vody-dmitriy-semenik",
+    "title": "Психология без воды. Дмитрий Семеник",
+    "author": "Dmitriy Semenik",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37067",
+    "link": "https://semenik.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "shou-korotkih-istoriy",
+    "title": "Шоу коротких историй",
+    "author": "Шоу коротких историй",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/44027",
+    "link": "https://shortstoriesshow.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "itradio",
+    "title": "ITRadio",
+    "author": "ITRadio",
+    "topicId": "ai",
+    "sitting": null,
+    "activities": [],
+    "feed": "https://itradio.su/podcast/rss/",
+    "link": "https://itradio.su/",
+    "source": {
+      "id": "itradio-su",
+      "name": "itradio.su",
+      "host": "itradio.su"
+    }
+  },
+  {
+    "slug": "radio-rbk-tehnologii-i-trendy",
+    "title": "Радио РБК: Технологии и тренды",
+    "author": "Радио РБК",
+    "topicId": "ai",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/66112",
+    "link": "https://techtrendrbc.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-prosto-o-slozhnom",
+    "title": "Психология. Просто о сложном",
+    "author": "Шакурова Марина",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/60697",
+    "link": "https://maryanmara.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "moy-kray-istoriya",
+    "title": "Мой край. История",
+    "author": "Мой край. История",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/51434",
+    "link": "https://moikray-history.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "plohie-horoshie-igry",
+    "title": "Плохие хорошие игры",
+    "author": "Алексей Лысенко, Александр Боровлев, Дмитрий Рыжков",
+    "topicId": "games",
+    "sitting": "parts",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/48851",
+    "link": "https://plohiehoroshie.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "umnye-knigi",
+    "title": "Умные книги",
+    "author": "Новое литературное обозрение",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/51731",
+    "link": "https://smartbooks.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "ognebuki",
+    "title": "Огнебуки",
+    "author": "Огнерубов Дмитрий",
+    "topicId": "biz",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podcast.drognerubov.ru/feed.xml",
+    "link": "https://ognebooki.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "oleg-berg-podkast-psihologiya-otnosheniy-i-manipulyatsiy",
+    "title": "Олег Берг · Подкаст: психология отношений и манипуляций",
+    "author": "Олег Берг",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://olegberg.com/podcasts/rss.xml",
+    "link": "https://olegberg.com/podcasts",
+    "source": {
+      "id": "olegberg-com",
+      "name": "olegberg.com",
+      "host": "olegberg.com"
+    }
+  },
+  {
+    "slug": "psihologiya-v-metaforah",
+    "title": "Психология в метафорах",
+    "author": "Василакий Ирина Родионовна",
+    "topicId": "psychology",
+    "sitting": null,
+    "activities": [],
+    "feed": "https://www.b17.ru/rss_audio.php?id=21",
+    "link": "https://www.b17.ru/media/vasilakii/",
+    "source": {
+      "id": "b17-ru",
+      "name": "b17.ru",
+      "host": "www.b17.ru"
+    }
+  },
+  {
+    "slug": "obolschay-i-vlastvuy-harizma",
+    "title": "Обольщай и властвуй | Харизма",
+    "author": "Книги на миллион",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37372",
+    "link": "https://harizma.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "takaya-istoriya",
+    "title": "Такая история",
+    "author": "Вечерние чтения",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=93184",
+    "link": "https://takaya-istoriya.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "literatura-za-10-minut",
+    "title": "Литература за 10 минут",
+    "author": "Studybell",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://feeds.simplecast.com/iaiwSlKK",
+    "link": "https://literatura-za-10-minut.simplecast.com/",
+    "source": {
+      "id": "literatura-za-10-minut-simplecast-com",
+      "name": "literatura-za-10-minut.simplecast.com",
+      "host": "literatura-za-10-minut.simplecast.com"
+    }
+  },
+  {
+    "slug": "ya-bolshe-ne-vyvozhu-psihologiya-trevogi",
+    "title": "Я больше не вывожу. Психология тревоги",
+    "author": "Психолог Алексей Ярошенко",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/53762",
+    "link": "https://alexyar.by/",
+    "source": {
+      "id": "alexyar-by",
+      "name": "alexyar.by",
+      "host": "alexyar.by"
+    }
+  },
+  {
+    "slug": "gadzhety-i-giki",
+    "title": "Гаджеты и Гики",
+    "author": "Павел Пивоваров, Никита Богуславский",
+    "topicId": "ai",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/66154",
+    "link": "https://gadjetandgeek.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-frilansa",
+    "title": "Психология фриланса",
+    "author": "Анна Балакина",
+    "topicId": "biz",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/41032",
+    "link": "https://psyfl.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "sny-kino-i-bessoznatelnoe",
+    "title": "Сны, кино и бессознательное",
+    "author": "Белла Дмитриченко и Екатерина Белобородова",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/56555",
+    "link": "https://bessoznatelnoe.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "istoriya-rima",
+    "title": "История Рима",
+    "author": "Давид Адамянц",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/46392",
+    "link": "https://history-of-rome.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "teoriya-zolotogo-veka-detektiva",
+    "title": "Теория \"Золотого века детектива\"",
+    "author": "Кривошеев Илья Юрьевич",
+    "topicId": "detective",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=101303",
+    "link": "https://teoriya-zolotogo-veka.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "kino-popkorn-i-dialogi",
+    "title": "Кино, попкорн и диалоги",
+    "author": "Олег Свищёв, Никита Ермаков, Вика Миронова",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/64836",
+    "link": "https://kipodi.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "stsenariy-kino-dlya-chaynikov-i-ne-tolko",
+    "title": "Сценарий кино для чайников (и не только!)",
+    "author": "Максим Бухтеев",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/62831",
+    "link": "https://max-pro-kino.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "pochemu-u-menya-ne-poluchaetsya",
+    "title": "Почему у меня не получается?",
+    "author": "Валерий Гут — кандидат психологических наук, основатель Института Адаптивного Интеллекта и ректор Московского центра психологического образования",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/48554",
+    "link": "https://blacksquare.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "sledgame-videoigry-i-zhizn-vokrug-nih",
+    "title": "SledGame - Видеоигры и жизнь вокруг них",
+    "author": "Андрей Парфенов",
+    "topicId": "games",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/59513",
+    "link": "https://sledgame.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "literatura-i-russkiy",
+    "title": "Литература и русский",
+    "author": "Mariia Pyshechkina",
+    "topicId": "languages",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://rss.castbox.fm/everest/790774ebdb73417daad9805aa6403f0a.xml",
+    "link": "https://castbox.fm/ch/6331448",
+    "source": {
+      "id": "castbox",
+      "name": "Castbox",
+      "host": "castbox.fm"
+    }
+  },
+  {
+    "slug": "kultovye-russkie-serialy",
+    "title": "Культовые русские сериалы",
+    "author": "Иван Ковальчук",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/41651",
+    "link": "https://krs.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "dialogi-pamyati-kino",
+    "title": "Диалоги памяти: кино",
+    "author": "К&К Фонд",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/54346",
+    "link": "https://k-and-k-foundation.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "anffirmatsiya-podkast-pro-serialy",
+    "title": "АНФфирмация подкаст про сериалы",
+    "author": "Anfisa will say",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://anchor.fm/s/f0073398/podcast/rss",
+    "link": "https://podcasters.spotify.com/pod/show/anfisa-will-say",
+    "source": {
+      "id": "podcasters-spotify-com",
+      "name": "podcasters.spotify.com",
+      "host": "podcasters.spotify.com"
+    }
+  },
+  {
+    "slug": "iskusstvovedenie-kak-detektiv",
+    "title": "Искусствоведение как детектив",
+    "author": "Новое литературное обозрение",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/62372",
+    "link": "https://iskusstvo.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "hroniki-imperiy-istoriya-ot-drevnego-mira-do-sovremennogo",
+    "title": "Хроники Империй | История от древнего мира до современного",
+    "author": "Хроники Империй",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=96830",
+    "link": "https://hroniki-imperij.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "summa-tehnologiy-s-denisom-samsonovym",
+    "title": "Сумма технологий с Денисом Самсоновым",
+    "author": "Business FM Россия",
+    "topicId": "biz",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/69151",
+    "link": "https://bfmtechnology.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "o-chem-vse-eti-knigi-podkast-vyacheslava-kuritsyna",
+    "title": "О чём все эти книги? Подкаст Вячеслава Курицына",
+    "author": "Вячеслав Курицын",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/44584",
+    "link": "https://slava.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "istoriya-psihologii",
+    "title": "История психологии",
+    "author": "Абанина Алёна семейный психолог",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/62710",
+    "link": "https://historypsy.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "tsikl-yuridicheskie-shkoly-yuristy-chitayut-klassiku",
+    "title": "Цикл \"Юридические школы\" (Юристы читают классику)",
+    "author": "Vox Legis Studio",
+    "topicId": "classic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36999",
+    "link": "https://legalschools.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kino-pivko-i-gobliny",
+    "title": "Кино, Пивко и Гоблины",
+    "author": "Настя Гослинг и Леша",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/60144",
+    "link": "https://kinopivkoigobliny.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-ponimanie-sebya-i-drugih",
+    "title": "Психология: понимание себя и других",
+    "author": "Кирилл Сарапулов",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/72272",
+    "link": "https://sarapulov.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kniga-nedeli-eho",
+    "title": "Книга недели | Эхо",
+    "author": "Галина Юзефович",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://feeds.transistor.fm/93dd1df7-27f2-4afb-ac59-728963715aa8",
+    "link": "https://echofm.online/programs/kniga-nedeli-s-galinoj-yuzefovich",
+    "source": {
+      "id": "echofm-online",
+      "name": "echofm.online",
+      "host": "echofm.online"
+    }
+  },
+  {
+    "slug": "todo-perepisat-it-bez-bigteha-i-uspeshnogo-uspeha",
+    "title": "// TODO: Переписать — IT без бигтеха и успешного успеха",
+    "author": "Артём Самойлов и Александр Ляпин",
+    "topicId": "ai",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://api.riverside.com/hosting/JRMy6Twu.rss",
+    "link": "https://www.youtube.com/@todo_rewrite",
+    "source": {
+      "id": "youtube",
+      "name": "YouTube",
+      "host": "youtube.com"
+    }
+  },
+  {
+    "slug": "tehnologii-za-10-minut",
+    "title": "Технологии за 10 минут",
+    "author": "Студия Е.В.",
+    "topicId": "ai",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://feeds.transistor.fm/2e240a7a-354a-4b71-9a82-676b22d5a9f3",
+    "link": "https://studiaev.com/",
+    "source": {
+      "id": "studiaev-com",
+      "name": "studiaev.com",
+      "host": "studiaev.com"
+    }
+  },
+  {
+    "slug": "kniga-chitaet-tebya-podkast-o-samorazvitii",
+    "title": "Книга читает тебя | подкаст о саморазвитии",
+    "author": "Геннадий Комурбаев",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=100092",
+    "link": "https://kniga-chitaet-tebya-or-podkast-o-samorazvitii.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "istoriya-v-vine",
+    "title": "История в вине",
+    "author": "Игорь Павловский",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/73466",
+    "link": "https://istoriavvine.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "film-geek",
+    "title": "Film Geek",
+    "author": "Alexander Tolmachev",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=93409",
+    "link": "https://film-geek-podkast-o-kino-i-ser.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "serialy-na-weekend-s-arinoy-borodinoy",
+    "title": "Сериалы на Weekend с Ариной Бородиной",
+    "author": "«Коммерсантъ»",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/72829",
+    "link": "https://myweekend.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "katerina-suratova-dobraya-psihologiya",
+    "title": "Катерина Суратова • Добрая Психология",
+    "author": "Катерина Суратова",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/51040",
+    "link": "https://mindfocus.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "literatura-dlya-prodolzhayuschih",
+    "title": "Литература для продолжающих",
+    "author": "Лена Чернышева и Дина Озерова",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/68604",
+    "link": "https://lenadinapodcast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "chehov-a-p-delo-rykova-i-ko-yuristy-chitayut-klassiku",
+    "title": "Чехов А.П. \"Дело Рыкова и Ко\" (Юристы читают классику)",
+    "author": "Vox Legis Studio",
+    "topicId": "classic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/42105",
+    "link": "https://chekhov.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "ne-budi-v-ney-detektiva",
+    "title": "Не буди в ней детектива",
+    "author": "Не буди в ней детектива",
+    "topicId": "detective",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/51446",
+    "link": "https://nebudidetektiva.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "perevernutaya-literatura",
+    "title": "Перевёрнутая литература",
+    "author": "Анпольская Евгения",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/39295",
+    "link": "https://invertedliterature.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "fendom-dialogi-o-fantastike-i-fantastah",
+    "title": "Фэндом: диалоги о фантастике и фантастах",
+    "author": "Российская государственная библиотека для молодёжи",
+    "topicId": "fantasy",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/55091",
+    "link": "https://fandom.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "ayti-i-deti",
+    "title": "Айти и Дети",
+    "author": "ITKidz Media",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36520",
+    "link": "https://itkids.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "zhertva-nauchpopa",
+    "title": "Жертва научпопа",
+    "author": "Anna Diordieva",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/36957",
+    "link": "https://nonfic.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kosmos-daleko-kosmos-blizko",
+    "title": "Космос далеко - космос близко",
+    "author": "Сергей Аверьянов",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=101361",
+    "link": "https://kosmos-daleko-kosmos-blizko.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "istoriya-obmana",
+    "title": "История обмана",
+    "author": "Ксения Морозова",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/67991",
+    "link": "https://proobman.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "zamuzh-kak-v-kosmos",
+    "title": "Замуж как в космос",
+    "author": "Ольга Гуманова",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/68613",
+    "link": "https://zamuzh.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kultura-kino",
+    "title": "Культура кино",
+    "author": "Александра Ядрова",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/40358",
+    "link": "https://kulturakino.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "govorit-nauka",
+    "title": "Говорит наука",
+    "author": "Умная Россия",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cleverrussia.ru/feed/podcast/sciencesays/",
+    "link": "https://cleverrussia.ru/series/sciencesays/",
+    "source": {
+      "id": "cleverrussia-ru",
+      "name": "cleverrussia.ru",
+      "host": "cleverrussia.ru"
+    }
+  },
+  {
+    "slug": "1001-istoriya-ob-iskusstve",
+    "title": "1001 история об искусстве",
+    "author": "Ася Гимборг",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/56238",
+    "link": "https://asiyabyart.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "radio-kriminal",
+    "title": "Радио Криминал",
+    "author": "Радио Криминал",
+    "topicId": "detective",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/74061",
+    "link": "https://radiokriminal.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "knigi-menyayuschie-zhizn",
+    "title": "Книги меняющие жизнь",
+    "author": "Сергей Краснов",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/67570",
+    "link": "https://knigimenyaushie.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "knigi-i-lyudi",
+    "title": "Книги и люди",
+    "author": "Книжный клуб «Лама»",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/48379",
+    "link": "https://knigiilyudi.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "nesnyatoe-kino",
+    "title": "Неснятое кино",
+    "author": "Ирина Бузина",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/40669",
+    "link": "https://kinobudet.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "sup-iz-goblina",
+    "title": "Суп из гоблина",
+    "author": "Павел Сорокин",
+    "topicId": "games",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/70562",
+    "link": "https://gobliiin.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kak-my-ot-kino-da-muzyki-bezhali",
+    "title": "как мы от кино да музыки бежали",
+    "author": "ulamartes & bagratunia",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/57258",
+    "link": "https://ulaasyapodcast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "mama-ya-v-it",
+    "title": "Мама, я в IT!",
+    "author": "Мария Котова",
+    "topicId": "ai",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/42882",
+    "link": "https://voiti.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-in-razgovory-s-yuliey-mun",
+    "title": "Психология Инь. Разговоры с Юлией Мун",
+    "author": "Юлия Мун",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=91092",
+    "link": "https://psihologiya-in.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "istoriya-drevnego-mira-v-nahodkah-arheologov",
+    "title": "История Древнего мира в находках археологов",
+    "author": "Тамара Эйдельман",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://pinecast.com/feed/archaeology",
+    "link": "https://archaeology.pinecast.co/",
+    "source": {
+      "id": "archaeology-pinecast-co",
+      "name": "archaeology.pinecast.co",
+      "host": "archaeology.pinecast.co"
+    }
+  },
+  {
+    "slug": "hsl-istoriya-gosudarstva-i-prava-zarubezhnyh-stran",
+    "title": "HSL (История государства и права зарубежных стран)",
+    "author": "Ситников К.А., Колесников В.А.",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36872",
+    "link": "https://hsl.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-pozitivnogo-myshleniya",
+    "title": "Психология позитивного мышления",
+    "author": "Григорий Попов",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/44711",
+    "link": "https://positivemindset.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "smartcast",
+    "title": "SMARTCast",
+    "author": "mave",
+    "topicId": "ai",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/63376",
+    "link": "https://smartcast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "prosto-kosmos-s-katerinoy-lengold",
+    "title": "Просто Космос с Катериной Ленгольд",
+    "author": "Katerina Lengold",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/44328",
+    "link": "https://katerinalengold.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "russkie-v-mirovom-kino",
+    "title": "Русские в мировом кино",
+    "author": "mave",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/61422",
+    "link": "https://domrz.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "nenastoyaschiy-detektiv",
+    "title": "Ненастоящий детектив",
+    "author": "Руслан Краймер",
+    "topicId": "detective",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/33993",
+    "link": "https://nottruedetective.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "neizvestnoe-kino",
+    "title": "Неизвестное КИНО",
+    "author": "Полина Ефремова, Екатерина Татаурщикова",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/63120",
+    "link": "https://podcastkino.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "otkrytyy-kosmos",
+    "title": "Открытый Космос",
+    "author": "Самарский университет",
+    "topicId": "sci",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/34686",
+    "link": "https://su-openspace.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "podkovernye-igry",
+    "title": "Подковерные игры",
+    "author": "Артем Ремизов, Яна Лукина",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/50759",
+    "link": "https://undercovergames.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "drugim-nauka-s-sergeem-korzunom",
+    "title": "Другим наука с Сергеем Корзуном",
+    "author": "Business FM",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/69224",
+    "link": "https://bfmscience.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "mify-na-son-gryaduschiy",
+    "title": "Мифы на сон грядущий",
+    "author": "Prof. Lina Schiller (altgr lit) / Проф. Лина Шиллер (древнегреческая литература)",
+    "topicId": "kids",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://anchor.fm/s/b7e9d0ec/podcast/rss",
+    "link": "https://podcasters.spotify.com/pod/show/linaschiller",
+    "source": {
+      "id": "podcasters-spotify-com",
+      "name": "podcasters.spotify.com",
+      "host": "podcasters.spotify.com"
+    }
+  },
+  {
+    "slug": "uchebnik-istorii",
+    "title": "Учебник истории",
+    "author": "Альфред Гринмирис",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://cloud.mave.digital/35463",
+    "link": "https://uchebnik.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-novoy-realnosti",
+    "title": "Психология новой реальности",
+    "author": "Оксана Корякина",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37835",
+    "link": "https://pnr.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kino-podkast-mechty",
+    "title": "Кино-Подкаст Мечты",
+    "author": "Dream Movie Podcast",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://anchor.fm/s/10bb99838/podcast/rss",
+    "link": "https://podcasters.spotify.com/pod/show/andrei-sizov",
+    "source": {
+      "id": "podcasters-spotify-com",
+      "name": "podcasters.spotify.com",
+      "host": "podcasters.spotify.com"
+    }
+  },
+  {
+    "slug": "opera-daydzhest-lichnosti",
+    "title": "ОПЕРА ДАЙДЖЕСТ: Личности",
+    "author": "Радио Популярная классика fm",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/67522",
+    "link": "https://opera.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "fakultet-istorii",
+    "title": "Факультет Истории",
+    "author": "Факультет Истории",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/50480",
+    "link": "https://facultyofhistory.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "pult-lichnosti-psihologiya-s-yaroslavom-sokolovym",
+    "title": "Пульт Личности: Психология с Ярославом Соколовым",
+    "author": "Ярослав Соколов",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/64679",
+    "link": "https://pult-lichnosti.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kniga-otzyvov",
+    "title": "Книга отзывов",
+    "author": "Катя Зубрилина и Юля Колязина",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/41510",
+    "link": "https://kniga-otzyvov.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "v-kakom-to-smysle",
+    "title": "В каком-то смысле",
+    "author": "Аня и Диана: карьера, психология, бизнес",
+    "topicId": "biz",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/34784",
+    "link": "https://vsmysle-podcast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-v-originale",
+    "title": "Психология в оригинале",
+    "author": "Елена Трегубова",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://anchor.fm/s/107310148/podcast/rss",
+    "link": "https://mymentalhelp.com/",
+    "source": {
+      "id": "mymentalhelp-com",
+      "name": "mymentalhelp.com",
+      "host": "mymentalhelp.com"
+    }
+  },
+  {
+    "slug": "nauka-sna",
+    "title": "Наука сна",
+    "author": "доктор ГС Короновская",
+    "topicId": "health",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/50855",
+    "link": "https://cloud.mave.digital/50855",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "ozhivshaya-istoriya",
+    "title": "Ожившая история",
+    "author": "Умная Россия",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cleverrussia.ru/feed/podcast/livingpictures/",
+    "link": "https://cleverrussia.ru/series/livingpictures/",
+    "source": {
+      "id": "cleverrussia-ru",
+      "name": "cleverrussia.ru",
+      "host": "cleverrussia.ru"
+    }
+  },
+  {
+    "slug": "istoriya-ischeznuvshih-tsivilizatsiy",
+    "title": "История исчезнувших цивилизаций",
+    "author": "Тамара Эйдельман",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [
+      "train"
+    ],
+    "feed": "https://pinecast.com/feed/civilizations",
+    "link": "https://civilizations.pinecast.co/",
+    "source": {
+      "id": "civilizations-pinecast-co",
+      "name": "civilizations.pinecast.co",
+      "host": "civilizations.pinecast.co"
+    }
+  },
+  {
+    "slug": "eds-sci-tech-nauka-i-tehnologiya",
+    "title": "Ed’s Sci. Tech. Наука и Технология",
+    "author": "Ed’s Sci & Tech. Наука и Технология",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://anchor.fm/s/fd9ad938/podcast/rss",
+    "link": "https://www.edtim.live/",
+    "source": {
+      "id": "edtim-live",
+      "name": "edtim.live",
+      "host": "www.edtim.live"
+    }
+  },
+  {
+    "slug": "kniga-s-podrugoy",
+    "title": "Книга с подругой",
+    "author": "Анастасия Стрижко, Екатерина Лопаева",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://anchor.fm/s/104d61730/podcast/rss",
+    "link": "https://podcasters.spotify.com/pod/show/podcastwithfriend",
+    "source": {
+      "id": "podcasters-spotify-com",
+      "name": "podcasters.spotify.com",
+      "host": "podcasters.spotify.com"
+    }
+  },
+  {
+    "slug": "neskuchnyy-podkast",
+    "title": "НЕСКУЧНЫЙ ПОДКАСТ",
+    "author": "ЗЛОЙ ГАДЖЕТ",
+    "topicId": "ai",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/35324",
+    "link": "https://neskuzniypodcast.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kino-vino-bez-domino",
+    "title": "Кино Вино без Домино",
+    "author": "Оля Юля",
+    "topicId": "film",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/51651",
+    "link": "https://kinovinobezdomino.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-v-istorii",
+    "title": "Психология в Истории",
+    "author": "Наталья Стешенко",
+    "topicId": "hist",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/61521",
+    "link": "https://nataliasteshenko.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kineskop-po-tu-storonu-kino",
+    "title": "Кинескоп: По ту сторону кино",
+    "author": "Команда Кинескопа",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37640",
+    "link": "https://cinescope.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "dezhurnyy-vrach",
+    "title": "Дежурный врач",
+    "author": "Клиника высоких медицинских технологий им. Н. И. Пирогова СПбГУ",
+    "topicId": "health",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/52531",
+    "link": "https://gosmed.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "razgovory-o-kino",
+    "title": "Разговоры о кино",
+    "author": "Егор Бережков, Станислав Абдулхакимов",
+    "topicId": "film",
+    "sitting": "parts",
+    "activities": [],
+    "feed": "https://rss.castbox.fm/everest/11daeaad2efd4d63805122d7b7828ed1.xml",
+    "link": "https://castbox.fm/ch/4504133",
+    "source": {
+      "id": "castbox",
+      "name": "Castbox",
+      "host": "castbox.fm"
+    }
+  },
+  {
+    "slug": "spornyymoment-kak-nauchitsya-razbiratsya-v-kino-i-ne-stat-dushniloy",
+    "title": "#спорныймомент. Как научиться разбираться в кино и не стать душнилой",
+    "author": "mave",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/41218",
+    "link": "https://pointofcontention.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "eto-ne-lyubov",
+    "title": "Это не любовь",
+    "author": "Votvot",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://votvot.rferl.org/podcast/?zoneId=23613",
+    "link": "https://votvot.rferl.org/z/23613",
+    "source": {
+      "id": "votvot-rferl-org",
+      "name": "votvot.rferl.org",
+      "host": "votvot.rferl.org"
+    }
+  },
+  {
+    "slug": "semeynaya-psihologiya-seksologiya",
+    "title": "Семейная психология, сексология",
+    "author": "Мария Вершинина",
+    "topicId": "psychology",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/49352",
+    "link": "https://zdorovje.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "skazhite-aaa",
+    "title": "Скажите \"Ааа\"",
+    "author": "Дмитрий Огнерубов - кардиохирург, кандидат медицинских наук, доцент",
+    "topicId": "health",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/51150",
+    "link": "https://dr-ognerubov.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kino-chto-doktor-propisal",
+    "title": "Кино, что доктор прописал",
+    "author": "FAKTURA VIDEO",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/46817",
+    "link": "https://kinodoctor.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "lyubov-po-klassike",
+    "title": "Любовь по классике",
+    "author": "Студия «Трёшка»",
+    "topicId": "classic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/49333",
+    "link": "https://lovebyclassic.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "tehnologiya-zhizni",
+    "title": "Технология Жизни",
+    "author": "Технология Жизни",
+    "topicId": "biz",
+    "sitting": "parts",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=92035",
+    "link": "https://tehnologiya-zhizni.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "teorii-kino",
+    "title": "Теории кино",
+    "author": "Screen Gaze",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/41941",
+    "link": "https://cinetheory.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "cosynauka",
+    "title": "COSYнаука",
+    "author": "James York, Damir Moskov",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://anchor.fm/s/f8f7aadc/podcast/rss",
+    "link": "https://podcasters.spotify.com/pod/show/cosynauka",
+    "source": {
+      "id": "podcasters-spotify-com",
+      "name": "podcasters.spotify.com",
+      "host": "podcasters.spotify.com"
+    }
+  },
+  {
+    "slug": "istoriya-v-knige-kniga-v-istorii",
+    "title": "История в книге. Книга в истории",
+    "author": "Петр Бузлаев, Анастасия Шумская",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/55433",
+    "link": "https://istoriya-v-knige.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "po-klassike",
+    "title": "ПО КЛАССИКЕ",
+    "author": "Elena Kiper Publishing & Production",
+    "topicId": "classic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/57802",
+    "link": "https://poclassike.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "agrarnyy-detektiv",
+    "title": "Аграрный детектив",
+    "author": "Студия Red Barn",
+    "topicId": "biz",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://redbarn.ru/feed/feed-podcasts/agrarnyj-detektiv/",
+    "link": "https://redbarn.ru/podcast/agrarnyj-detektiv/",
+    "source": {
+      "id": "redbarn-ru",
+      "name": "redbarn.ru",
+      "host": "redbarn.ru"
+    }
+  },
+  {
+    "slug": "drugie-igry",
+    "title": "Другие игры",
+    "author": "Студия «Послушайте!»",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/53121",
+    "link": "https://anothergames.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "igry",
+    "title": "Игры",
+    "author": "Кинопоиск",
+    "topicId": "film",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/72361",
+    "link": "https://igry.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "plyus-minus-igry",
+    "title": "Плюс-минус игры",
+    "author": "Кинопоиск",
+    "topicId": "games",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/49664",
+    "link": "https://plus-minus-igry.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "volnaya-gavan-videoigry-i-populyarnaya-kultura",
+    "title": "Вольная Гавань - видеоигры и популярная культура",
+    "author": "Лысёнок Григорий, Юдин Александр, Гришин Никита",
+    "topicId": "games",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/39215",
+    "link": "https://fpp.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "10-chasov-igry",
+    "title": "10 Часов Игры",
+    "author": "Десять Часов",
+    "topicId": "games",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=86863",
+    "link": "https://10hours.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "bar-nauka-rok-n-roll",
+    "title": "Бар, наука, рок-н-ролл",
+    "author": "Science Slam Russia",
+    "topicId": "sci",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36842",
+    "link": "https://scienceslam.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "nauka-zaprosto",
+    "title": "Наука запросто",
+    "author": "Да будет talk!",
+    "topicId": "sci",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://podcast.omskzdes.ru/category/podcast/naukazaprosto/feed/",
+    "link": "https://podcast.omskzdes.ru/category/podcast/naukazaprosto/",
+    "source": {
+      "id": "podcast-omskzdes-ru",
+      "name": "podcast.omskzdes.ru",
+      "host": "podcast.omskzdes.ru"
+    }
+  },
+  {
+    "slug": "chsvp-iii-lichnosti",
+    "title": "ЧСВП III: Личности",
+    "author": "Популярная Классика fm",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/45386",
+    "link": "https://classic.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "psihologiya-lyudey",
+    "title": "Психология людей",
+    "author": "Екатерина Лим",
+    "topicId": "psychology",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=89074",
+    "link": "https://psypeople.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  },
+  {
+    "slug": "kosmicheskaya-podkastochnaya",
+    "title": "Космическая Подкасточная",
+    "author": "Объединённые космосом",
+    "topicId": "sci",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/45152",
+    "link": "https://aerospacepruduction.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "istoricheskiy-audio-detektiv-strasti-po-rasputinu",
+    "title": "Исторический аудио-детектив «Страсти по Распутину»",
+    "author": "Радио «Комсомольская правда»",
+    "topicId": "hist",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/53664",
+    "link": "https://radiokp.ru/podcast/istoricheskiy-audio-detektiv-strasti-po-rasputinu",
+    "source": {
+      "id": "radiokp-ru",
+      "name": "radiokp.ru",
+      "host": "radiokp.ru"
+    }
+  },
+  {
+    "slug": "etyudy-o-literature-evreyskoy-i-prochey",
+    "title": "Этюды о литературе, еврейской и прочей",
+    "author": "Радио Фонтанный Дом",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/40042",
+    "link": "https://dymshits.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "knigi-izmenivshie-mir",
+    "title": "Книги изменившие мир",
+    "author": "Юрий",
+    "topicId": "fic",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/39087",
+    "link": "https://bookspiter.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "geroi-i-knigi",
+    "title": "Герои и книги",
+    "author": "Ольга Королева, Алиса",
+    "topicId": "fic",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://podster.fm/rss.xml?pid=83297",
+    "link": "https://geroi-i-knigi.podster.fm/",
+    "source": {
+      "id": "podster",
+      "name": "Podster",
+      "host": "podster.fm"
+    }
+  }
+]
