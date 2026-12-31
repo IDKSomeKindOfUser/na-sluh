@@ -1684,6 +1684,11 @@ input::-moz-range-thumb {
   list-style: none;
 }
 
+/* A chapter has no link to give the row its height, as an episode has. */
+.book-chapter {
+  padding-block: 8px;
+}
+
 .book-chapter-text {
   grid-column: 2;
   grid-row: 1;
@@ -1711,13 +1716,13 @@ input::-moz-range-thumb {
 }
 
 .book-listen .book-note a {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: 0.35em;
   min-height: 44px;
   padding-block: 0;
   font-weight: 700;
-  vertical-align: middle;
 }
 
 @media (prefers-reduced-motion: reduce) {
