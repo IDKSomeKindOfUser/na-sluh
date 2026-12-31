@@ -35,7 +35,8 @@ const SHELVES: Record<string, Pick<Shelf, "topic" | "kind">> = {
   "Юмор, сатира": audiobook("fic"),
   Бизнес: audiobook("biz"),
   "Аудиосказки и рассказы для детей": audiobook("kids"),
-  Сказки: audiobook("kids"),
+  // The section also holds anthologies for adults, so it is not a children's shelf.
+  Сказки: audiobook("fic"),
   "Биографии, мемуары": audiobook("hist"),
   "Медицина, здоровье": audiobook("health"),
   Путешествия: audiobook("travel"),
