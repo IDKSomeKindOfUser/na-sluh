@@ -76,6 +76,17 @@ export const entries = pgTable(
   },
   (table) => [
     index("entries_status_topic").on(table.status, table.topicId),
+    index("entries_catalog_order")
+      .on(sql`(${table.cover} is null)`, table.addedOn.desc().nullsLast(), table.id)
+      .where(sql`status = 'published'`),
+    index("entries_title_trgm").using(
+      "gin",
+      sql`translate(lower(${table.title}), 'ё', 'е') gin_trgm_ops`,
+    ),
+    index("entries_author_trgm").using(
+      "gin",
+      sql`translate(lower(${table.author}), 'ё', 'е') gin_trgm_ops`,
+    ),
     check("entries_color_hex", sql`${table.color} ~ '^#[0-9a-f]{6}$'`),
     check(
       "entries_cover_complete",
@@ -115,6 +126,7 @@ export const links = pgTable(
   (table) => [
     unique("links_url").on(table.url),
     index("links_entry").on(table.entryId, table.position),
+    index("links_visible_entry").on(table.entryId).where(sql`hidden_at is null`),
     check("links_duration_positive", sql`${table.durationMinutes} > 0`),
     check("links_https", sql`${table.url} like 'https://%'`),
     check(

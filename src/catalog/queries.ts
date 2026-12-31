@@ -1,17 +1,4 @@
-import {
-  and,
-  asc,
-  count,
-  countDistinct,
-  eq,
-  exists,
-  gte,
-  isNotNull,
-  isNull,
-  ne,
-  or,
-  sql,
-} from "drizzle-orm";
+import { and, asc, count, eq, exists, gte, isNotNull, isNull, ne, or, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { entries, links, sources, topics } from "@/db/schema";
 import { byRecommended } from "@/home/recommend";
@@ -123,19 +110,24 @@ export async function searchCatalog(db: Database, filters: CatalogFilters): Prom
 }
 
 export async function catalogTopics(db: Database, selected: string | null): Promise<TopicOption[]> {
-  const visibleCount = countDistinct(entries.id);
-  const enough = gte(visibleCount, TOPIC_THRESHOLD);
-  const having = selected === null ? enough : or(enough, eq(topics.id, selected));
+  const visibleByTopic = db
+    .select({
+      topicId: entries.topicId,
+      visible: count().as("visible"),
+    })
+    .from(entries)
+    .where(and(eq(entries.status, "published"), visibleLinkExists(db)))
+    .groupBy(entries.topicId)
+    .as("visible_by_topic");
+
+  const enough = gte(sql<number>`coalesce(${visibleByTopic.visible}, 0)`, TOPIC_THRESHOLD);
+  const condition = selected === null ? enough : or(enough, eq(topics.id, selected));
 
   const rows = await db
     .select({ id: topics.id, name: topics.name })
     .from(topics)
-    .leftJoin(
-      entries,
-      and(eq(entries.topicId, topics.id), eq(entries.status, "published"), visibleLinkExists(db)),
-    )
-    .groupBy(topics.id, topics.name, topics.position)
-    .having(having)
+    .leftJoin(visibleByTopic, eq(visibleByTopic.topicId, topics.id))
+    .where(condition)
     .orderBy(asc(topics.position), asc(topics.id));
 
   return rows.map((row) => ({ id: row.id, name: row.name }));

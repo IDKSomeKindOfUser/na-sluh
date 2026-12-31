@@ -1,5 +1,7 @@
 import { mkdir } from "node:fs/promises";
 import { dirname } from "node:path";
+import { PGlite } from "@electric-sql/pglite";
+import { pg_trgm } from "@electric-sql/pglite/contrib/pg_trgm";
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { drizzle as drizzlePglite } from "drizzle-orm/pglite";
 import { migrate as migratePglite } from "drizzle-orm/pglite/migrator";
@@ -26,7 +28,8 @@ const MEMORY = "memory://";
 /** Opens a local database and brings its tables up to date. Without a folder it lives in memory. */
 export async function openDatabase(folder = MEMORY) {
   if (folder !== MEMORY) await mkdir(dirname(folder), { recursive: true });
-  const db = drizzlePglite(folder, { schema });
+  const client = new PGlite(folder, { extensions: { pg_trgm } });
+  const db = drizzlePglite(client, { schema });
   await closeOnFailure(db, () => migratePglite(db, { migrationsFolder: "drizzle" }));
   return db;
 }
