@@ -648,3 +648,19 @@ test("localStorage с ошибкой не ломает воспроизведе�
   expect(() => close()).not.toThrow();
   expect(getState().status).toBe("off");
 });
+
+test("после таймера в конце запуск будит плеер раньше перемотки в начало", async () => {
+  const { getState, resume, setSleep, subscribe, toggleTrack } = await import("@/player/player");
+
+  toggleTrack([first, second], 0);
+  startPlaying(onlyAudio());
+  setSleep("end");
+  onlyAudio().dispatchEvent(new Event("ended"));
+  const seen: string[] = [];
+  subscribe(() => seen.push(`${getState().asleep} ${getState().position}`));
+
+  resume();
+
+  expect(seen).not.toContain("true 0");
+  expect(getState().asleep).toBe(false);
+});

@@ -244,6 +244,8 @@ export function resume(): void {
     return;
   }
   if (audio === null || (state.status !== "paused" && state.status !== "ended")) return;
+  // Awake from the press on: the bookmark going down must not show the start we rewind to.
+  if (state.asleep) dispatch({ type: "sleep", option: "off" });
   if (state.status === "ended") seek(0);
   // At the very end, where the sleep timer stopped it, there is nothing left to play.
   else if (state.duration !== null && state.position >= state.duration - 0.5) seek(0);
