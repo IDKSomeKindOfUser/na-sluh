@@ -154,6 +154,7 @@ export const episodes = pgTable(
     publishedAt: timestamp("published_at", { withTimezone: true }),
     durationSeconds: integer("duration_seconds"),
     url: text().notNull(),
+    audioUrl: text("audio_url"),
     status: entryStatusEnum().notNull(),
     /** Why it waits for the owner. It stays after the decision. */
     reason: text().$type<ReviewReason>(),
@@ -163,6 +164,7 @@ export const episodes = pgTable(
     unique("episodes_key").on(table.entryId, table.key),
     index("episodes_entry_date").on(table.entryId, table.status, table.publishedAt),
     check("episodes_https", sql`${table.url} like 'https://%'`),
+    check("episodes_audio_url_https", sql`${table.audioUrl} like 'https://%'`),
     check("episodes_duration_positive", sql`${table.durationSeconds} > 0`),
   ],
 );

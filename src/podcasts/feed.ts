@@ -12,6 +12,8 @@ export interface FeedItem {
   durationSeconds: number | null;
   /** The https page of the episode, otherwise the https address of its audio file. */
   url: string;
+  /** The playable https address of the audio file, when the feed gives one. */
+  audioUrl?: string;
   episodeType: EpisodeType;
 }
 
@@ -166,10 +168,24 @@ interface RawItem {
   title: string;
   link: string;
   enclosure: string;
+  audioUrl: string | undefined;
   guid: string;
   publishedAt: Date | null;
   durationSeconds: number | null;
   episodeType: EpisodeType;
+}
+
+/** The first enclosure that is an https address and not a video. */
+function readAudioUrl(enclosure: unknown): string | undefined {
+  const nodes = Array.isArray(enclosure) ? enclosure : [enclosure];
+  for (const node of nodes) {
+    if (!isNode(node)) continue;
+    const type = attribute(node, "type").trim().toLowerCase();
+    if (type.startsWith("video/")) continue;
+    const url = parseHttpsUrl(attribute(node, "url"));
+    if (url !== null) return url.href;
+  }
+  return undefined;
 }
 
 function readEpisodeType(value: string): EpisodeType {
@@ -183,6 +199,7 @@ function readRawItem(node: XmlNode): RawItem {
     title: cleanTitle(nodeText(node.title)),
     link: nodeText(node.link).trim(),
     enclosure: attribute(node.enclosure, "url").trim(),
+    audioUrl: readAudioUrl(node.enclosure),
     guid: nodeText(node.guid).replaceAll("\0", "").trim(),
     publishedAt: parseDate(nodeText(node.pubDate)),
     durationSeconds: parseDuration(nodeText(node["itunes:duration"])),
@@ -252,7 +269,7 @@ export function parseFeed(xml: string): ParsedFeed {
 
   const items = resolved.map(({ raw, url }): FeedItem => {
     const guidShared = raw.guid !== "" && (guidUrls.get(raw.guid)?.size ?? 0) > 1;
-    return {
+    const item: FeedItem = {
       key: raw.guid === "" || guidShared ? url : raw.guid,
       title: raw.title,
       publishedAt: raw.publishedAt,
@@ -260,6 +277,8 @@ export function parseFeed(xml: string): ParsedFeed {
       url,
       episodeType: raw.episodeType,
     };
+    if (raw.audioUrl !== undefined) item.audioUrl = raw.audioUrl;
+    return item;
   });
 
   items.sort(compareNewestFirst);

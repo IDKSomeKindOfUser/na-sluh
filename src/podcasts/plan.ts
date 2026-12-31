@@ -15,6 +15,7 @@ export interface KnownEpisode {
   publishedAt: Date | null;
   durationSeconds: number | null;
   url: string;
+  audioUrl?: string | null;
 }
 
 export type NewEpisode = FeedItem &
@@ -72,7 +73,8 @@ function isChanged(known: KnownEpisode, merged: KnownEpisode): boolean {
     known.title !== merged.title ||
     !sameDate(known.publishedAt, merged.publishedAt) ||
     known.durationSeconds !== merged.durationSeconds ||
-    known.url !== merged.url
+    known.url !== merged.url ||
+    (known.audioUrl ?? null) !== (merged.audioUrl ?? null)
   );
 }
 
@@ -135,6 +137,7 @@ export function planSave(known: KnownEpisode[], items: FeedItem[], now: Date): S
         publishedAt: item.publishedAt ?? episode.publishedAt,
         durationSeconds: item.durationSeconds ?? episode.durationSeconds,
         url: item.url,
+        audioUrl: item.audioUrl,
       };
       if (isChanged(episode, merged)) update.push(merged);
       continue;

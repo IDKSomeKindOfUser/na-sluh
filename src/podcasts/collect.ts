@@ -78,6 +78,7 @@ async function collectOne(
         publishedAt: episodes.publishedAt,
         durationSeconds: episodes.durationSeconds,
         url: episodes.url,
+        audioUrl: episodes.audioUrl,
       })
       .from(episodes)
       .where(eq(episodes.entryId, entry.id));
@@ -106,6 +107,7 @@ async function collectOne(
             publishedAt: item.publishedAt,
             durationSeconds: item.durationSeconds,
             url: item.url,
+            audioUrl: item.audioUrl ?? null,
             status: item.status,
             reason: item.reason,
           })),
@@ -120,6 +122,7 @@ async function collectOne(
             publishedAt: episode.publishedAt,
             durationSeconds: episode.durationSeconds,
             url: episode.url,
+            audioUrl: episode.audioUrl ?? null,
           })
           .where(eq(episodes.id, episode.id));
       }
