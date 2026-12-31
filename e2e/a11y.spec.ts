@@ -7,7 +7,6 @@ const VIDEO_BOOK = "/item/piknik-na-obochine";
 const PODCAST = "/item/podkast-o-mashinnom-obuchenii";
 const LIBRIVOX_BOOK = "/item/ohota-na-elektroovets";
 const EPISODE_7 = "Тестовый выпуск 7";
-const IFRAME_API_URL = "https://www.youtube.com/iframe_api";
 const AUDIO_ROUTE = "https://example.org/e2e/audio-*.wav";
 const SHELF_SLUG = "podkast-o-mashinnom-obuchenii";
 const RECORD_COLOURS = ["#dbc158", "#f5d166"] as const;
@@ -85,195 +84,6 @@ async function serveAudio(page: Page, before?: (requestNumber: number) => Promis
   });
 }
 
-interface FakePlayerRecord {
-  state: number;
-  destroyed: boolean;
-  ready: boolean;
-}
-
-interface FakeYtState {
-  players: FakePlayerRecord[];
-  calls: { player: number; method: string }[];
-  fail: (code: number) => void;
-}
-
-const FAKE_YT_API = `
-(() => {
-  const state = {
-    players: [],
-    calls: [],
-    fail(code) {
-      if (last !== null) last.fail(code);
-    },
-  };
-  window.__yt = state;
-  let last = null;
-  function Player(element, options) {
-    const node = typeof element === "string" ? document.getElementById(element) : element;
-    if (!(node instanceof HTMLElement)) throw new Error("YT.Player needs an element");
-    const opts = options || {};
-    const events = opts.events || {};
-    const record = {
-      index: state.players.length,
-      videoId: typeof opts.videoId === "string" ? opts.videoId : null,
-      destroyed: false,
-      state: -1,
-      ready: false,
-    };
-    state.players.push(record);
-    const frame = document.createElement("div");
-    frame.className = "fake-yt";
-    frame.style.display = "block";
-    frame.style.width = "100%";
-    frame.style.height = "100%";
-    frame.style.background = "#101010";
-    node.replaceWith(frame);
-    const duration = 5400;
-    let time = 0;
-    let since = null;
-    let playing = false;
-    let destroyed = false;
-    let readySent = false;
-    let ytState = -1;
-    const now = () => performance.now();
-    const currentTime = () => {
-      if (!playing || since === null) return time;
-      return Math.min(duration, Math.max(0, time + ((now() - since) / 1000)));
-    };
-    const freeze = () => {
-      if (playing && since !== null) time = currentTime();
-      since = null;
-    };
-    const setState = (next) => {
-      ytState = next;
-      record.state = next;
-    };
-    const call = (name, run) => {
-      state.calls.push({ player: record.index, method: name });
-      return run();
-    };
-    const emit = (name, payload) => {
-      const handler = events[name];
-      if (typeof handler !== "function") return;
-      setTimeout(() => {
-        if (destroyed) return;
-        handler(Object.assign({ target: api }, payload || {}));
-      }, 0);
-    };
-    const api = {
-      getCurrentTime() {
-        return call("getCurrentTime", currentTime);
-      },
-      getDuration() {
-        return call("getDuration", () => (readySent ? duration : 0));
-      },
-      getPlayerState() {
-        return call("getPlayerState", () => ytState);
-      },
-      playVideo() {
-        return call("playVideo", () => {
-          if (destroyed || playing) return;
-          playing = true;
-          since = now();
-          setState(1);
-          emit("onStateChange", { data: 1 });
-        });
-      },
-      pauseVideo() {
-        return call("pauseVideo", () => {
-          if (destroyed || !playing) return;
-          freeze();
-          playing = false;
-          setState(2);
-          emit("onStateChange", { data: 2 });
-        });
-      },
-      seekTo(seconds) {
-        return call("seekTo", () => {
-          if (destroyed) return;
-          const next = Number(seconds);
-          if (!Number.isFinite(next)) return;
-          time = Math.max(0, Math.min(duration, next));
-          since = playing ? now() : null;
-        });
-      },
-      setPlaybackRate(value) {
-        return call("setPlaybackRate", () => {
-          if (destroyed) return;
-          const next = Number(value);
-          if (!Number.isFinite(next) || next <= 0) return;
-          if (playing) {
-            freeze();
-            since = now();
-          }
-        });
-      },
-      destroy() {
-        return call("destroy", () => {
-          if (destroyed) return;
-          freeze();
-          playing = false;
-          destroyed = true;
-          record.destroyed = true;
-          record.state = -1;
-          frame.remove();
-        });
-      },
-    };
-    setTimeout(() => {
-      if (destroyed) return;
-      readySent = true;
-      record.ready = true;
-      emit("onReady", {});
-    }, 30);
-    last = {
-      fail(code) {
-        if (!destroyed) emit("onError", { data: code });
-      },
-    };
-    return api;
-  }
-  window.YT = {
-    Player,
-    loaded: 1,
-    PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 },
-  };
-  let notified = false;
-  const notify = () => {
-    if (notified) return true;
-    if (typeof window.onYouTubeIframeAPIReady !== "function") return false;
-    notified = true;
-    window.onYouTubeIframeAPIReady();
-    return true;
-  };
-  if (!notify()) {
-    let tries = 0;
-    const timer = setInterval(() => {
-      tries += 1;
-      if (notify() || tries > 100) clearInterval(timer);
-    }, 10);
-  }
-})();
-`;
-
-async function installYoutube(page: Page): Promise<void> {
-  await page.route(
-    (url) => /youtube/i.test(url.href),
-    async (route) => {
-      const address = route.request().url();
-      if (address === IFRAME_API_URL) {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/javascript; charset=utf-8",
-          body: FAKE_YT_API,
-        });
-        return;
-      }
-      await route.abort();
-    },
-  );
-}
-
 async function waitForHydration(page: Page): Promise<void> {
   await page.waitForFunction(
     () => {
@@ -294,69 +104,8 @@ async function waitForHydration(page: Page): Promise<void> {
   );
 }
 
-function videoDeck(page: Page): Locator {
-  return page.getByRole("region", { name: "Плеер YouTube", exact: true });
-}
-
 function audioDeck(page: Page): Locator {
   return page.getByRole("region", { name: "Плеер", exact: true });
-}
-
-function bookButton(page: Page): Locator {
-  return page.getByRole("region", { name: "Слушать здесь", exact: true }).locator("button.book-go");
-}
-
-async function openVideoBook(page: Page): Promise<void> {
-  await page.goto(VIDEO_BOOK);
-  await waitForHydration(page);
-  await expect(bookButton(page)).toBeVisible();
-}
-
-async function expandIfNarrow(page: Page): Promise<void> {
-  const deck = videoDeck(page);
-  const expand = deck.getByRole("button", { name: "Развернуть плеер", exact: true });
-  if (await expand.isVisible()) {
-    await expand.click();
-    await expect(deck).toHaveClass(/\bexpanded\b/);
-  }
-}
-
-async function lastPlayerState(page: Page): Promise<number | null> {
-  return page.evaluate(() => {
-    const state = (window as unknown as { __yt?: FakeYtState }).__yt;
-    const players = state?.players ?? [];
-    const last = players[players.length - 1];
-    return last === undefined ? null : last.state;
-  });
-}
-
-async function startVideo(page: Page): Promise<void> {
-  const button = bookButton(page);
-  await button.evaluate((node) => {
-    node.scrollIntoView({ block: "center" });
-  });
-  await button.click();
-  await expect(videoDeck(page)).toBeVisible();
-  await expect
-    .poll(
-      async () =>
-        page.evaluate(
-          () => (window as unknown as { __yt?: FakeYtState }).__yt?.players.length ?? 0,
-        ),
-      {
-        timeout: 5000,
-      },
-    )
-    .toBeGreaterThan(0);
-  await expect.poll(() => lastPlayerState(page), { timeout: 5000 }).toBe(1);
-  await expandIfNarrow(page);
-}
-
-async function triggerVideoFailure(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    const state = (window as unknown as { __yt?: FakeYtState }).__yt;
-    state?.fail(150);
-  });
 }
 
 function escapeRegExp(value: string): string {
@@ -510,17 +259,6 @@ async function seedShelfOnce(page: Page, value: string): Promise<void> {
   );
 }
 
-test("video deck accent text meets 4.5 to 1 contrast for record colours", async ({ page }) => {
-  await installYoutube(page);
-  await openVideoBook(page);
-  await startVideo(page);
-  await expectAccentContrast(page, ".video-deck", [
-    ".video-status",
-    ".video-trouble > span",
-    ".video-trouble a",
-  ]);
-});
-
 test("audio deck cassette note meets 4.5 to 1 contrast for record colours", async ({ page }) => {
   let release = () => {};
   const gate = new Promise<void>((resolve) => {
@@ -544,61 +282,6 @@ test("audio deck cassette note meets 4.5 to 1 contrast for record colours", asyn
   } finally {
     release();
   }
-});
-
-test("video failure is announced by a live region that existed before the failure", async ({
-  page,
-}) => {
-  await installYoutube(page);
-  await openVideoBook(page);
-  await startVideo(page);
-  const liveCount = await page.evaluate(() => {
-    const regions = [
-      ...document.querySelectorAll<HTMLElement>('[role="status"], [role="alert"], output'),
-    ];
-    (window as unknown as { __a11yLiveBefore?: HTMLElement[] }).__a11yLiveBefore = regions;
-    return regions.length;
-  });
-  expect(liveCount).toBeGreaterThan(0);
-
-  await triggerVideoFailure(page);
-  const deck = videoDeck(page);
-  await expect(deck.getByText("Видео недоступно", { exact: true }).first()).toBeVisible({
-    timeout: 5000,
-  });
-  const announced = await page.evaluate(() => {
-    const regions =
-      (window as unknown as { __a11yLiveBefore?: HTMLElement[] }).__a11yLiveBefore ?? [];
-    return regions
-      .filter((node) => node.isConnected)
-      .map((node) => (node.textContent ?? "").trim())
-      .filter((text) => text.includes("Видео недоступно"));
-  });
-  expect(announced.length).toBeGreaterThan(0);
-});
-
-test("video failure focuses retry, and a successful retry focuses the play button", async ({
-  page,
-}) => {
-  await installYoutube(page);
-  await openVideoBook(page);
-  await startVideo(page);
-  const deck = videoDeck(page);
-  const play = deck.locator(".video-play");
-  await play.focus();
-  await expect(play).toBeFocused();
-
-  await triggerVideoFailure(page);
-  const errorText = deck.getByText("Видео недоступно", { exact: true }).first();
-  await expect(errorText).toBeVisible({ timeout: 5000 });
-  const retry = deck.getByRole("button", { name: "Повторить", exact: true });
-  await expect(retry).toBeVisible();
-  await expect(retry).toBeFocused();
-
-  await retry.click();
-  await expect(play).toHaveAttribute("aria-label", "Пауза", { timeout: 5000 });
-  await expect.poll(() => lastPlayerState(page), { timeout: 5000 }).toBe(1);
-  await expect(play).toBeFocused();
 });
 
 test("saved load failure is exposed as an alert or status region", async ({ page }) => {
@@ -709,47 +392,6 @@ test("catalogue pagination focuses main, while filters keep focus", async ({ pag
   await expect(form.topic).toBeFocused();
 });
 
-test("expanded phone video sheet makes the skip link inert and restores it on collapse", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 375, height: 812 });
-  await installYoutube(page);
-  await openVideoBook(page);
-  await startVideo(page);
-  const deck = videoDeck(page);
-  await expect(deck).toHaveClass(/\bexpanded\b/);
-
-  const skipState = async (focusIt: boolean) =>
-    page.evaluate((shouldFocus) => {
-      const skip = document.querySelector<HTMLElement>(".skip");
-      if (skip === null) return { found: false, inert: false, focused: false };
-      let inert = false;
-      for (let node: HTMLElement | null = skip; node !== null; node = node.parentElement) {
-        if (node.inert || node.hasAttribute("inert")) {
-          inert = true;
-          break;
-        }
-      }
-      if (shouldFocus) skip.focus();
-      return {
-        found: true,
-        inert,
-        focused: document.activeElement === skip,
-      };
-    }, focusIt);
-
-  const expanded = await skipState(true);
-  expect(expanded.found).toBe(true);
-  expect(expanded.inert, "skip link or an ancestor is inert while expanded").toBe(true);
-  expect(expanded.focused, "skip link cannot be focused while expanded").toBe(false);
-
-  await deck.getByRole("button", { name: "Свернуть", exact: true }).click();
-  await expect(deck).not.toHaveClass(/\bexpanded\b/);
-  const collapsed = await skipState(true);
-  expect(collapsed.inert, "skip link is not inert after collapse").toBe(false);
-  expect(collapsed.focused, "skip link receives focus after collapse").toBe(true);
-});
-
 test("LibriVox link accessible name starts with visible link text in both languages", async ({
   page,
 }) => {
@@ -843,7 +485,6 @@ async function misread(page: Page): Promise<string[]> {
 
 test("English pages give Russian names to screen readers as Russian", async ({ page }) => {
   await serveAudio(page);
-  await installYoutube(page);
   const listen = page.getByRole("region", { name: "Listen here", exact: true });
 
   await page.goto(`/en${PODCAST}`);
@@ -860,9 +501,8 @@ test("English pages give Russian names to screen readers as Russian", async ({ p
 
   await page.goto(`/en${VIDEO_BOOK}`);
   await waitForHydration(page);
-  await listen.locator("button.book-go").click();
-  await expect(page.getByRole("region", { name: "YouTube player", exact: true })).toBeVisible();
-  expect(await misread(page), "book with the video player").toEqual([]);
+  await expect(page.getByRole("link", { name: /Listen on YouTube/ })).toBeVisible();
+  expect(await misread(page), "book with a YouTube recording").toEqual([]);
 
   for (const path of ["/en", "/en/catalog"]) {
     await page.goto(path);

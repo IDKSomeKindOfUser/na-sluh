@@ -212,9 +212,6 @@ const VIDEO_BOOK = "/en/item/piknik-na-obochine";
 const YOUTUBE_CHANNEL = "/en/item/istorii-seriy-i-infakt";
 const AUDIO_DRAMA = "/en/item/model-dlya-sborki";
 const AUDIO_ROUTE = "https://example.org/e2e/audio-*.wav";
-const IFRAME_API_URL = "https://www.youtube.com/iframe_api";
-
-/** Two minutes of quiet mono PCM, enough for the player to play and reach the end. */
 function makeWav(seconds: number): Buffer {
   const rate = 8000;
   const samples = rate * seconds;
@@ -297,286 +294,6 @@ async function serveAudio(page: Page, options: AudioOptions = {}): Promise<void>
   });
 }
 
-interface FakeConfig {
-  errorCode: number | null;
-  autoplayBlocked: boolean;
-  duration: number;
-  readyDelay: number;
-}
-
-interface FakePlayerRecord {
-  index: number;
-  videoId: string | null;
-  host: string | null;
-  width: string | null;
-  height: string | null;
-  playerVars: Record<string, unknown> | null;
-  elementClass: string;
-  destroyed: boolean;
-  state: number;
-  ready: boolean;
-}
-
-interface FakeCall {
-  player: number;
-  method: string;
-  args: unknown[];
-}
-
-interface FakeYtState {
-  players: FakePlayerRecord[];
-  calls: FakeCall[];
-  config: FakeConfig;
-}
-
-const FAKE_YT_API = `
-(() => {
-  const defaults = { errorCode: null, autoplayBlocked: false, duration: 5400, readyDelay: 30 };
-  const config = Object.assign({}, defaults, window.__ytConfig || {});
-  window.__ytConfig = config;
-  const state = {
-    players: [],
-    calls: [],
-    config: config,
-  };
-  window.__yt = state;
-  let last = null;
-  state.fail = function (code) {
-    if (last !== null) last.fail(code);
-  };
-  state.end = function () {
-    if (last !== null) last.end();
-  };
-  state.blockAutoplay = function () {
-    config.autoplayBlocked = true;
-    if (last !== null) last.blockAutoplay();
-  };
-  function Player(element, options) {
-    const node = typeof element === "string" ? document.getElementById(element) : element;
-    if (!(node instanceof HTMLElement)) throw new Error("YT.Player needs an element");
-    const opts = options || {};
-    const events = opts.events || {};
-    const record = {
-      index: state.players.length,
-      videoId: typeof opts.videoId === "string" ? opts.videoId : null,
-      host: typeof opts.host === "string" ? opts.host : null,
-      width: opts.width === undefined || opts.width === null ? null : String(opts.width),
-      height: opts.height === undefined || opts.height === null ? null : String(opts.height),
-      playerVars: opts.playerVars === undefined || opts.playerVars === null
-        ? null
-        : JSON.parse(JSON.stringify(opts.playerVars)),
-      elementClass: typeof node.className === "string" ? node.className : "",
-      destroyed: false,
-      state: -1,
-      ready: false,
-    };
-    state.players.push(record);
-    const frame = document.createElement("div");
-    frame.className = "fake-yt";
-    frame.style.display = "block";
-    frame.style.width = "100%";
-    frame.style.height = "100%";
-    frame.style.background = "#101010";
-    node.replaceWith(frame);
-    const duration = Number(config.duration) > 0 ? Number(config.duration) : 5400;
-    let time = 0;
-    let since = null;
-    let rate = 1;
-    let playing = false;
-    let destroyed = false;
-    let readySent = false;
-    let blockedOnce = false;
-    let ytState = -1;
-    const now = () => performance.now();
-    const currentTime = () => {
-      if (!playing || since === null) return time;
-      const next = time + ((now() - since) / 1000) * rate;
-      return Math.min(duration, Math.max(0, next));
-    };
-    const freeze = () => {
-      if (playing && since !== null) time = currentTime();
-      since = null;
-    };
-    const setState = (next) => {
-      ytState = next;
-      record.state = next;
-    };
-    const call = (name, args, run) => {
-      state.calls.push({
-        player: record.index,
-        method: name,
-        args: args.map((value) => (value === undefined ? null : value)),
-      });
-      return run();
-    };
-    const emit = (name, payload) => {
-      const handler = events[name];
-      if (typeof handler !== "function") return;
-      setTimeout(() => {
-        if (destroyed) return;
-        const event = Object.assign({ target: api }, payload || {});
-        handler(event);
-      }, 0);
-    };
-    const api = {
-      getCurrentTime() {
-        return call("getCurrentTime", [], currentTime);
-      },
-      getDuration() {
-        return call("getDuration", [], () => (readySent ? duration : 0));
-      },
-      getPlayerState() {
-        return call("getPlayerState", [], () => ytState);
-      },
-      playVideo() {
-        return call("playVideo", [], () => {
-          if (destroyed) return;
-          if (config.errorCode !== null && config.errorCode !== undefined) return;
-          if (config.autoplayBlocked && !blockedOnce) {
-            blockedOnce = true;
-            emit("onAutoplayBlocked", {});
-            return;
-          }
-          if (playing) return;
-          playing = true;
-          since = now();
-          setState(1);
-          emit("onStateChange", { data: 1 });
-        });
-      },
-      pauseVideo() {
-        return call("pauseVideo", [], () => {
-          if (destroyed) return;
-          if (!playing) return;
-          freeze();
-          playing = false;
-          setState(2);
-          emit("onStateChange", { data: 2 });
-        });
-      },
-      seekTo(seconds, allowSeekAhead) {
-        return call("seekTo", [seconds, allowSeekAhead], () => {
-          if (destroyed) return;
-          const next = Number(seconds);
-          if (!Number.isFinite(next)) return;
-          time = Math.max(0, Math.min(duration, next));
-          since = playing ? now() : null;
-        });
-      },
-      setPlaybackRate(value) {
-        return call("setPlaybackRate", [value], () => {
-          if (destroyed) return;
-          const next = Number(value);
-          if (!Number.isFinite(next) || next <= 0) return;
-          if (playing) {
-            freeze();
-            rate = next;
-            since = now();
-          } else {
-            rate = next;
-          }
-        });
-      },
-      destroy() {
-        return call("destroy", [], () => {
-          if (destroyed) return;
-          freeze();
-          playing = false;
-          destroyed = true;
-          record.destroyed = true;
-          record.state = -1;
-          frame.remove();
-        });
-      },
-    };
-    setTimeout(() => {
-      if (destroyed) return;
-      readySent = true;
-      record.ready = true;
-      emit("onReady", {});
-      const errorCode = config.errorCode;
-      if (errorCode !== null && errorCode !== undefined) {
-        setTimeout(() => {
-          if (!destroyed) emit("onError", { data: Number(errorCode) });
-        }, 0);
-      }
-    }, Number(config.readyDelay) >= 0 ? Number(config.readyDelay) : 30);
-    last = {
-      fail(code) {
-        if (!destroyed) emit("onError", { data: code });
-      },
-      end() {
-        if (destroyed) return;
-        freeze();
-        playing = false;
-        time = duration;
-        setState(0);
-        emit("onStateChange", { data: 0 });
-      },
-      blockAutoplay() {
-        blockedOnce = false;
-      },
-    };
-    return api;
-  }
-  window.YT = {
-    Player: Player,
-    loaded: 1,
-    PlayerState: { UNSTARTED: -1, ENDED: 0, PLAYING: 1, PAUSED: 2, BUFFERING: 3, CUED: 5 },
-  };
-  let notified = false;
-  const notify = () => {
-    if (notified) return true;
-    if (typeof window.onYouTubeIframeAPIReady !== "function") return false;
-    notified = true;
-    window.onYouTubeIframeAPIReady();
-    return true;
-  };
-  if (!notify()) {
-    let tries = 0;
-    const timer = setInterval(() => {
-      tries += 1;
-      if (notify() || tries > 100) clearInterval(timer);
-    }, 10);
-  }
-})();
-`;
-
-async function installYoutube(page: Page): Promise<void> {
-  await page.route(
-    (url) => /youtube/i.test(url.href),
-    async (route) => {
-      if (route.request().url() === IFRAME_API_URL) {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/javascript; charset=utf-8",
-          body: FAKE_YT_API,
-        });
-        return;
-      }
-      await route.abort();
-    },
-  );
-}
-
-async function ytPlayerState(page: Page, index = 0): Promise<number | null> {
-  return page.evaluate((position) => {
-    const state = (window as unknown as { __yt?: FakeYtState }).__yt;
-    return state?.players[position]?.state ?? null;
-  }, index);
-}
-
-test.beforeEach(async ({ page }) => {
-  // The tests only talk to the local site; any external request is blocked.
-  await page.route("**/*", (route) => {
-    const url = new URL(route.request().url());
-    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
-    return local ? route.continue() : route.abort();
-  });
-});
-
-// Home: every activity at every duration. The matrix also lands on the empty pool
-// ("Nothing here yet") or the fallback note whenever the data has no record for a state.
 for (const activity of ["train", "cook", "clean", "work", "sleep"] as const) {
   test(`English home: ${activity}, time ends and pieces`, async ({ page }) => {
     const urls = [
@@ -630,7 +347,7 @@ test("English item: YouTube channel", async ({ page }) => {
 
 test("English item: audiobook with LibriVox chapters, list open too", async ({ page }) => {
   await page.goto(LIBRIVOX_BOOK);
-  await expect(page.locator(".book-listen .book-go")).toBeVisible();
+  await expect(page.locator("main .actions .book-go")).toBeVisible();
   await settle(page);
   await expectNoRussian(page, LIBRIVOX_BOOK);
   const details = page.locator("details.book-chapters");
@@ -643,7 +360,7 @@ test("English item: audiobook with LibriVox chapters, list open too", async ({ p
 
 test("English item: YouTube book", async ({ page }) => {
   await page.goto(VIDEO_BOOK);
-  await expect(page.locator(".book-listen .book-go")).toBeVisible();
+  await expect(page.getByRole("link", { name: /Listen on YouTube/ })).toBeVisible();
   await settle(page);
   await expectNoRussian(page, VIDEO_BOOK);
 });
@@ -805,28 +522,4 @@ test("English podcast player: source error", async ({ page }) => {
   await expect(deck.locator(".dk.play")).toBeVisible();
   await settle(page);
   await expectNoRussian(page, "podcast player source error");
-});
-
-test("English YouTube video player: compact and expanded", async ({ page }) => {
-  await installYoutube(page);
-  await page.goto(VIDEO_BOOK);
-  await waitForHydration(page);
-  const bookButton = page.locator(".book-listen button.book-go");
-  await expect(bookButton).toBeVisible();
-  await bookButton.evaluate((node) => {
-    node.scrollIntoView({ block: "center" });
-  });
-  await bookButton.click();
-  const deck = page.locator(".video-deck");
-  await expect(deck).toBeVisible();
-  await expect.poll(() => ytPlayerState(page, 0), { timeout: 5000 }).toBe(1);
-  await settle(page);
-  await expectNoRussian(page, "YouTube player compact");
-  const expand = deck.locator(".video-mini-expand");
-  if (await expand.isVisible()) {
-    await expand.click();
-    await expect(deck).toHaveClass(/\bexpanded\b/);
-    await settle(page);
-    await expectNoRussian(page, "YouTube player expanded");
-  }
 });
