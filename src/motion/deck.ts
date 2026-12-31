@@ -30,6 +30,8 @@ export interface DeckMotion {
   pull(seconds: number): void;
   release(): void;
   leave(done: () => void): void;
+  /** Opened again before it left: it turns back from where it is. */
+  stay(): void;
   destroy(): void;
 }
 
@@ -396,6 +398,12 @@ export function createDeck(root: HTMLElement, start: number): DeckMotion {
     leave(done) {
       gone = done;
       slide.to(0, 0.5);
+      animate(tick);
+    },
+    stay() {
+      if (gone === null) return;
+      gone = null;
+      slide.to(1);
       animate(tick);
     },
     destroy() {

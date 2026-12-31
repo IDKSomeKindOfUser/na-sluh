@@ -285,3 +285,21 @@ test("transistor: бонусный выпуск", () => {
     durationSeconds: 1873,
   });
 });
+
+test("вложение не со звуком не становится аудио выпуска", () => {
+  const { items } = parseFeed(
+    rss(
+      '<title>Конспект</title><link>https://example.org/1</link><enclosure url="https://example.org/a.pdf" type="application/pdf"/>',
+      '<title>Картинка</title><link>https://example.org/2</link><enclosure url="https://example.org/a.jpg" type="image/jpeg"/>',
+      '<title>Без типа</title><link>https://example.org/3</link><enclosure url="https://example.org/3.mp3"/>',
+      '<title>Звук</title><link>https://example.org/4</link><enclosure url="https://example.org/4.mp3" type="audio/mpeg"/>',
+    ),
+  );
+  const audio = Object.fromEntries(items.map((item) => [item.title, item.audioUrl]));
+  expect(audio).toEqual({
+    Конспект: undefined,
+    Картинка: undefined,
+    "Без типа": "https://example.org/3.mp3",
+    Звук: "https://example.org/4.mp3",
+  });
+});

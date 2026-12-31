@@ -136,7 +136,9 @@ function applySleep(state: PlayerState, option: SleepOption): PlayerState {
 }
 
 function applyEnded(state: PlayerState): PlayerState {
-  if (state.status === "off") return state;
+  // While paused an `ended` is not the end of listening: Firefox sends it for a seek to the very
+  // end, and the sleep timer may have stopped the episode on its last second.
+  if (state.status === "off" || state.status === "paused") return state;
 
   if (state.sleep === "end") {
     return {

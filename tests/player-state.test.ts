@@ -397,3 +397,17 @@ test("reduce не меняет исходное состояние", () => {
   reduce(state, { type: "close" });
   expect(state).toEqual(snapshot);
 });
+
+test("конец выпуска после сработавшего таймера не включает следующий", () => {
+  const ending = play({ index: 0, duration: 900, position: 899, sleep: 15, sleepLeft: 1 });
+  const slept = reduce(ending, { type: "progress", position: 900, elapsed: 1 });
+  const next = reduce(slept, { type: "ended" });
+  expect(next.index).toBe(0);
+  expect(next.status).toBe("paused");
+  expect(next.asleep).toBe(true);
+});
+
+test("ended на паузе ничего не меняет: так Firefox отвечает на перемотку в конец", () => {
+  const paused = play({ status: "paused", sleep: "end", position: 100, duration: 100 });
+  expect(reduce(paused, { type: "ended" })).toBe(paused);
+});

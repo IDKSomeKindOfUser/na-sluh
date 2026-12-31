@@ -3,6 +3,7 @@
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
 import type { DeckMotion } from "@/motion/deck";
 import { seek } from "@/player/player";
+import { currentTrack } from "@/player/state";
 import { formatClock } from "@/player/time";
 import { usePlayer } from "@/player/use-player";
 
@@ -20,20 +21,32 @@ export function DeckClock({ motion }: { motion: RefObject<DeckMotion | null> }) 
   const position = usePlayer((state) => Math.floor(state.position));
   const duration = usePlayer((state) => state.duration);
   const failed = usePlayer((state) => state.status === "failed");
-  const [held, setHeld] = useState<number | null>(null);
-  const grabbed = useRef(false);
+  const track = usePlayer((state) => currentTrack(state)?.id);
+  // Both remember the episode: a pull that outlives it must not move the next one.
+  const [pulled, setPulled] = useState<{ track: unknown; at: number } | null>(null);
+  const grabbed = useRef<{ track: unknown; over?: boolean } | null>(null);
+  const held = pulled !== null && pulled.track === track ? pulled.at : null;
   const length = duration === null ? 0 : Math.floor(duration);
   const shown = Math.min(held ?? position, length > 0 ? length : Number.POSITIVE_INFINITY);
   const share = length > 0 ? shown / length : 0;
 
   useEffect(() => motion.current?.progress(share), [motion, share]);
 
+  // The episode changed under the hand: the reels are let go at once.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a new episode is the reason
+  useEffect(() => motion.current?.release(), [motion, track]);
+
   const release = () => {
-    if (!grabbed.current) return;
-    grabbed.current = false;
+    const pull = grabbed.current;
+    if (pull === null || pull.over) return;
+    // Firefox sends one more `input` after the button is up: the pull is forgotten a moment later.
+    pull.over = true;
+    setTimeout(() => {
+      if (grabbed.current === pull) grabbed.current = null;
+    });
     motion.current?.release();
     if (held !== null) seek(held);
-    setHeld(null);
+    setPulled(null);
   };
 
   const onKeyDown = (event: KeyboardEvent) => {
@@ -64,16 +77,17 @@ export function DeckClock({ motion }: { motion: RefObject<DeckMotion | null> }) 
           aria-label="Позиция в выпуске"
           aria-valuetext={`${formatClock(shown)} из ${formatClock(length)}`}
           onPointerDown={(event) => {
-            if (event.button === 0) grabbed.current = true;
+            if (event.button === 0) grabbed.current = { track };
           }}
           onChange={(event) => {
             const next = Number(event.target.value);
-            if (!grabbed.current) {
+            if (grabbed.current === null) {
               seek(next);
               return;
             }
+            if (grabbed.current.over || grabbed.current.track !== track) return;
             motion.current?.pull(next - shown);
-            setHeld(next);
+            setPulled({ track, at: next });
           }}
           onPointerUp={release}
           onPointerCancel={release}

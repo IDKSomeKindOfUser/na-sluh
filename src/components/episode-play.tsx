@@ -76,7 +76,8 @@ export function EpisodePlay({
       type="button"
       className="fresh-play"
       data-state={shown}
-      aria-label={playing ? `Пауза: ${title}` : `Слушать: ${title}`}
+      // While it loads the click pauses too.
+      aria-label={playing || shown === "loading" ? `Пауза: ${title}` : `Слушать: ${title}`}
       onClick={() => toggleTrack(queue, index)}
     >
       <span className="fresh-icon" data-icon="play" aria-hidden="true">

@@ -96,7 +96,8 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
   }, [open]);
 
   useEffect(() => {
-    if (!open) motion.current?.leave(() => gone.current());
+    if (open) motion.current?.stay();
+    else motion.current?.leave(() => gone.current());
   }, [open]);
 
   const failed = status === "failed";

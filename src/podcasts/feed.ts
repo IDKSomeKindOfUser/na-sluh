@@ -175,13 +175,15 @@ interface RawItem {
   episodeType: EpisodeType;
 }
 
-/** The first enclosure that is an https address and not a video. */
+const NOT_SOUND = /^(video|image|text)\/|^application\/(pdf|epub\+zip|zip)$/;
+
+/** The first enclosure that is an https address and may be sound. */
 function readAudioUrl(enclosure: unknown): string | undefined {
   const nodes = Array.isArray(enclosure) ? enclosure : [enclosure];
   for (const node of nodes) {
     if (!isNode(node)) continue;
     const type = attribute(node, "type").trim().toLowerCase();
-    if (type.startsWith("video/")) continue;
+    if (NOT_SOUND.test(type)) continue;
     const url = parseHttpsUrl(attribute(node, "url"));
     if (url !== null) return url.href;
   }
