@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
+import { AknigaWindow } from "@/components/akniga-window";
 import { DeckGate } from "@/components/deck-gate";
 import { FocusMain } from "@/components/focus-main";
 import { Motion } from "@/components/motion";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <TransitionOrigin />
         <PageFade />
         <Motion />
+        <AknigaWindow />
         {children}
         <DeckGate />
       </body>
