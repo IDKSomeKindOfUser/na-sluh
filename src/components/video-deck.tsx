@@ -26,7 +26,6 @@ import {
 } from "@/player/state";
 import { formatClock } from "@/player/time";
 import { usePlayer, useShown } from "@/player/use-player";
-import { allowSignIn, SIGN_IN_URL } from "@/player/video";
 import { OutIcon } from "./icons";
 
 const sleepOption = (value: string): SleepOption =>
@@ -366,9 +365,6 @@ function OpenVideoDeck() {
             </div>
             <div className="video-trouble" hidden={!failed}>
               <span>{t.video.unavailable}</span>
-              <a href={SIGN_IN_URL} target="_blank" rel="noopener noreferrer" onClick={allowSignIn}>
-                {t.video.signIn}
-              </a>
               <button
                 ref={retryRef}
                 type="button"

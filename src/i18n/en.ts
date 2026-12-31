@@ -231,7 +231,6 @@ export const en: Texts = {
     channel: "ARDIS channel",
     positionRecording: "Position in recording",
     unavailable: "Video unavailable",
-    signIn: "Sign in to YouTube",
     retry: "Retry",
     onYouTube: "On YouTube",
     back15: "Back 15 seconds",

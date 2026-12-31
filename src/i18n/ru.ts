@@ -232,7 +232,6 @@ export const ru = {
     channel: "Канал АРДИС",
     positionRecording: "Позиция в записи",
     unavailable: "Видео недоступно",
-    signIn: "Войти в YouTube",
     retry: "Повторить",
     onYouTube: "На YouTube",
     back15: "Назад на 15 секунд",

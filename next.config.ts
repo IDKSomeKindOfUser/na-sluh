@@ -13,7 +13,7 @@ const contentSecurityPolicy = [
   "media-src https:",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "form-action 'self'",
-  "frame-src https://www.youtube-nocookie.com https://www.youtube.com",
+  "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "object-src 'none'",
