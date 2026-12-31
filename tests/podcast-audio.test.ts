@@ -482,7 +482,7 @@ test("колонка audio_url принимает только https-адрес"
   });
 });
 
-test("latestEpisodes возвращает audioUrl строкой или null", async () => {
+test("latestEpisodes возвращает адрес аудио, а без него поле пустое", async () => {
   await withEntries([{ slug: "show", title: "Шоу" }], async (db, ids) => {
     const entry = entryId(ids, "show");
     const rows = await db
@@ -525,7 +525,6 @@ test("latestEpisodes возвращает audioUrl строкой или null", 
         publishedAt: new Date("2026-01-01T12:00:00Z"),
         durationSeconds: 600,
         url: "https://example.org/ep-1",
-        audioUrl: null,
       },
     ]);
   });
