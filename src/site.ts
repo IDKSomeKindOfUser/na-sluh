@@ -1,6 +1,6 @@
 export const SITE_NAME = "На слух";
 
-export const DEFAULT_SITE_URL = "https://na-sluh.vercel.app";
+const DEFAULT_SITE_URL = "https://na-sluh.vercel.app";
 
 export const SITE_DESCRIPTION =
   "Что включить послушать, пока заняты руки: аудиокниги, подкасты и YouTube-каналы.";

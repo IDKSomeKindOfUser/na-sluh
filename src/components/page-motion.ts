@@ -2,9 +2,8 @@
 
 const REDUCE_QUERY = "(prefers-reduced-motion: reduce)";
 
-export const QUICK_MS = 150;
 export const FAST_MS = 250;
-export const EASE_OUT = "ease-out";
+const EASE_OUT = "ease-out";
 export const MOVE_EASING = "cubic-bezier(0.22,1,0.36,1)";
 export const WASH_DURATION = 640;
 /** The circle runs past the farthest corner, so its slow end is never seen as a leftover spot. */
@@ -121,11 +120,6 @@ function bezierAt(x: number, x1: number, y1: number, x2: number, y2: number): nu
     else high = u;
   }
   return cubicValue(u, y1, y2);
-}
-
-export function washProgressAt(ms: number): number {
-  const x = Math.min(1, Math.max(0, ms / WASH_DURATION));
-  return bezierAt(x, 0.22, 0.62, 0.28, 1);
 }
 
 /** Milliseconds until the wash circle reaches a distance from its centre. */

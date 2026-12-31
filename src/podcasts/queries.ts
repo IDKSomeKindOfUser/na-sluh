@@ -5,7 +5,7 @@ import type { Database } from "../db/client";
 import { entries, episodes } from "../db/schema";
 
 /** How many fresh episodes the page of a podcast lists. */
-export const LATEST_LIMIT = 5;
+const LATEST_LIMIT = 5;
 
 export interface Episode {
   id: number;

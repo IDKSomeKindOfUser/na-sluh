@@ -2,7 +2,7 @@
 
 import { SPEEDS } from "./state";
 
-export const PLAYER_KEY = "na-sluh:player:v1";
+const PLAYER_KEY = "na-sluh:player:v1";
 
 export interface PlayerStorage {
   getItem(key: string): string | null;

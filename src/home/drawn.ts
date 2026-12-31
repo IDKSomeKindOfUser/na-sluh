@@ -45,7 +45,7 @@ export const palette = [
 ] as const;
 
 /** The palette colour of a record without its own colour, chosen by slug. */
-export function paletteColor(slug: string): string {
+function paletteColor(slug: string): string {
   const seed = hash(slug);
   const pair = palette[(seed >>> 27) % palette.length] ?? palette[0];
   return pair[((seed >>> 12) ^ (seed >>> 5)) & 1] ?? pair[0];

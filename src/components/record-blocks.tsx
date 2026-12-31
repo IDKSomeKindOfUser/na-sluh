@@ -50,7 +50,7 @@ export function RecordCard({
 }
 
 /** `seen` is how many cards the first screen shows: their covers do not wait for the layout. */
-export function RecordPatch({
+function RecordPatch({
   entries,
   className,
   seen = 0,

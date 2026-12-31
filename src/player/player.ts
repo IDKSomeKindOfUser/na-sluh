@@ -269,7 +269,7 @@ export function next(): void {
   dispatch({ type: "next" });
 }
 
-export function previous(): void {
+function previous(): void {
   const index = state.index;
   dispatch({ type: "previous" });
   if (state.index === index && audio !== null && loaded !== null) audio.currentTime = 0;
