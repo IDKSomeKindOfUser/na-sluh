@@ -79,7 +79,8 @@ function pause(): Promise<void> {
 async function main() {
   const listed = await readListed();
   const target = databaseTarget();
-  console.log(`База: ${target}`);
+  // A server address carries the password: only its host may be printed.
+  console.log(`База: ${isServerAddress(target) ? new URL(target).hostname : target}`);
   if (!isServerAddress(target)) await mkdir(".data", { recursive: true });
   const db = await openTargetDatabase(target, { migrate: true });
   try {
