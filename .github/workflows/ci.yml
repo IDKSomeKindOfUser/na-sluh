@@ -21,7 +21,8 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
-      - run: npm test
+      # Files run one by one: on the small runner parallel PGlite tests exceed the 5 s limit.
+      - run: npm test -- --no-file-parallelism
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e
