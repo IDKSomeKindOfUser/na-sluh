@@ -170,7 +170,7 @@ test("main covers have high fetch priority and lazy covers have low", async ({ p
     .toBe(true);
 });
 
-test("brand has no underline and toggle ::before gets a filter on hover", async ({ page }) => {
+test("brand has no underline and the colour floods the toggle on hover", async ({ page }) => {
   await page.goto("/");
   const brand = page.locator(".brand");
   const toggle = page.locator(".toggle");
@@ -182,13 +182,17 @@ test("brand has no underline and toggle ::before gets a filter on hover", async 
   await nextPaint(page);
   const brandHover = await brand.evaluate((node) => getComputedStyle(node).textDecorationLine);
 
-  const toggleBefore = await toggle.evaluate((node) => getComputedStyle(node, "::before").filter);
+  // The colour comes in a growing circle that ends up covering the whole switch.
+  const reach = () =>
+    toggle.evaluate((node) => {
+      const ink = node.querySelector(".ink");
+      const clip = ink === null ? "" : getComputedStyle(ink).clipPath;
+      return Number.parseFloat(/circle\(([\d.]+)px/.exec(clip)?.[1] ?? "0") / node.clientWidth;
+    });
+  expect.soft(await reach(), "no colour over the toggle before hover").toBe(0);
   await toggle.hover();
-  await nextPaint(page);
-  const toggleHover = await toggle.evaluate((node) => getComputedStyle(node, "::before").filter);
+  await expect.poll(reach, "colour covers the toggle on hover").toBeGreaterThanOrEqual(0.5);
 
   expect.soft(brandBefore, "brand before hover").not.toBe("underline");
   expect.soft(brandHover, "brand on hover").not.toBe("underline");
-  expect.soft(toggleHover, "toggle ::before on hover").not.toBe("none");
-  expect.soft(toggleHover, "toggle ::before changes on hover").not.toBe(toggleBefore);
 });

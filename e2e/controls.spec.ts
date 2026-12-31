@@ -748,7 +748,7 @@ test.describe("home slider and toggle", () => {
     expect(Math.abs(knobX(finalState) - expectedKnobX(finalState))).toBeLessThanOrEqual(1);
   });
 
-  test("11. clicking Кусками changes aria-pressed at once and animates ::after through intermediate transforms", async ({
+  test("11. clicking Кусками changes aria-pressed at once and moves the thumb through intermediate transforms", async ({
     page,
   }) => {
     await page.goto("/");
@@ -756,9 +756,10 @@ test.describe("home slider and toggle", () => {
     const toggle = page.locator(".toggle");
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveAttribute("aria-pressed", "false");
-    const initialTransform = await toggle.evaluate(
-      (node) => getComputedStyle(node, "::after").transform,
-    );
+    const initialTransform = await toggle
+      .locator(".traveller")
+      .first()
+      .evaluate((node) => getComputedStyle(node).transform);
     const initialX = translateX(initialTransform);
     expect(initialX).not.toBeNull();
 
@@ -779,7 +780,8 @@ test.describe("home slider and toggle", () => {
         let stable = 0;
         const tick = () => {
           const toggle = document.querySelector(".toggle");
-          const transform = toggle === null ? "" : getComputedStyle(toggle, "::after").transform;
+          const thumb = document.querySelector(".toggle .traveller");
+          const transform = thumb === null ? "" : getComputedStyle(thumb).transform;
           win.__toggleFrames?.push({
             t: performance.now() - start,
             transform,

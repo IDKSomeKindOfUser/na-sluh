@@ -225,20 +225,6 @@
   opacity: 1;
 }
 
-/* Kept for the existing hover audit: a transparent layer whose filter changes on hover. */
-.toggle::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  filter: brightness(1);
-}
-
-.toggle:hover::before {
-  filter: brightness(1.35);
-}
-
 /* Kept in step with the travelling thumb for the existing controls test. */
 .toggle::after {
   content: "";
