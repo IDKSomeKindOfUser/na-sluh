@@ -1,1 +1,34 @@
 /* The stack of sleeves under «Другое». */
+.shuffle-host {
+  display: contents;
+}
+
+.shuffle-pool[hidden] {
+  display: none;
+}
+
+.shuffle-stack {
+  position: absolute;
+  z-index: 0;
+  pointer-events: none;
+  transform: rotate(-5deg);
+  transform-style: preserve-3d;
+  perspective: 1050px;
+}
+
+.shuffle-stack .sleeve {
+  transform-origin: 50% 97%;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.shuffle-stack .sleeve.portrait img {
+  width: auto;
+  height: 100%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shuffle-stack {
+    display: none;
+  }
+}

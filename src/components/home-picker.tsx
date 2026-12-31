@@ -16,9 +16,10 @@ import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
 import { parseState, stateHref } from "@/home/state";
 import type { Activity, HomeEntry, HomeState } from "@/home/types";
+import { createShuffle, primeCovers, type ShuffleController } from "@/motion/shuffle";
 import { keepScreenStill } from "@/motion/still";
 import { AddressWatcher } from "./address-watcher";
-import { Art } from "./cover";
+import { Art, Cover } from "./cover";
 import { HomeControls } from "./home-controls";
 import { OutIcon, ShuffleIcon, SoundIcon } from "./icons";
 import {
@@ -39,6 +40,26 @@ import { PendingLink } from "./pending-link";
 import { RecordBlocks } from "./record-blocks";
 
 const PHONE_QUERY = "(max-width: 740px)";
+
+/** Two other records from the pool, shown behind the front sleeve during the flick. */
+function fillersFor(entries: HomeEntry[], entry: HomeEntry): [HomeEntry, HomeEntry] {
+  const count = entries.length;
+  const index = entries.indexOf(entry);
+  const next = entries[(index + 1) % count];
+  const others: HomeEntry[] = [];
+  for (let step = 2; step < count; step++) {
+    const candidate = entries[(index + step) % count];
+    if (candidate !== undefined && candidate !== entry && candidate !== next)
+      others.push(candidate);
+  }
+  if (others.length === 0) {
+    const only = next ?? entry;
+    return [only, only];
+  }
+  const first = others[0] ?? entry;
+  const second = others[1] ?? first;
+  return [first, second];
+}
 
 function subscribePhone(callback: () => void): () => void {
   const query = window.matchMedia(PHONE_QUERY);
@@ -109,6 +130,7 @@ function takeScreen(): Leaving[] {
       actions.replaceChildren();
     }
     for (const ink of el.querySelectorAll(".ink")) ink.remove();
+    for (const stack of el.querySelectorAll(".shuffle-stack")) stack.remove();
     for (const held of el.querySelectorAll("[data-held], [data-down]")) {
       held.removeAttribute("data-held");
       held.removeAttribute("data-down");
@@ -220,8 +242,12 @@ export function HomePicker({
   const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
   const [warm, setWarm] = useState(false);
+  const [crate, setCrate] = useState(false);
   const skipWashRef = useRef(false);
   const leavingRef = useRef<Leaving[]>([]);
+  const shuffleRef = useRef<ShuffleController | null>(null);
+  const stackHostRef = useRef<HTMLDivElement>(null);
+  const sourcesRef = useRef<HTMLDivElement>(null);
   const phone = useSyncExternalStore(subscribePhone, phoneSnapshot, serverPhoneSnapshot);
 
   // Server render and hydration use initialState. If the address already names another state,
@@ -244,6 +270,7 @@ export function HomePicker({
     const actual = parseAddress(window.location.search);
     if (stateHref(actual) === stateHref(stateRef.current)) return;
     stateRef.current = actual;
+    shuffleRef.current?.remove();
     leavingRef.current = takeScreen();
     setState(actual);
   }, []);
@@ -437,7 +464,8 @@ export function HomePicker({
     });
   });
 
-  const apply = useCallback((next: HomeState) => {
+  const apply = useCallback((next: HomeState, keepShuffle = false) => {
+    if (!keepShuffle) shuffleRef.current?.remove();
     stateRef.current = next;
     keepScreenStill();
     leavingRef.current = takeScreen();
@@ -477,7 +505,37 @@ export function HomePicker({
     const currentPool = poolFor(entries, current.activity, current.time, current.pieces).entries;
     if (currentPool.length < 2) return;
     const shown = currentPick(currentPool, current.slug);
-    apply({ ...current, slug: nextSlug(currentPool, shown?.slug ?? null) });
+    const slug = nextSlug(currentPool, shown?.slug ?? null);
+    const to = currentPick(currentPool, slug);
+    if (shown === null || to === null) return;
+    const fillersFrom = fillersFor(currentPool, shown);
+    const fillersTo = fillersFor(currentPool, to);
+    const host = stackHostRef.current;
+    const sources = sourcesRef.current;
+    apply({ ...current, slug }, true);
+    if (host === null || sources === null) return;
+    const makeSleeve = (entry: HomeEntry): HTMLElement | null => {
+      const source = sources.querySelector<HTMLElement>(
+        `[data-shuffle-slug="${CSS.escape(entry.slug)}"]`,
+      );
+      if (source === null) return null;
+      const clone = source.cloneNode(true) as HTMLElement;
+      for (const img of clone.querySelectorAll("img")) {
+        img.loading = "eager";
+        img.decoding = "sync";
+        img.draggable = false;
+      }
+      return clone;
+    };
+    shuffleRef.current ??= createShuffle();
+    shuffleRef.current.turn({
+      host,
+      makeSleeve,
+      from: shown,
+      fillersFrom,
+      to,
+      fillersTo,
+    });
   };
 
   const kindLabel = pick === null ? null : KIND_LABELS[pick.kind];
@@ -549,6 +607,7 @@ export function HomePicker({
           </div>
         </>
       )}
+      <div ref={stackHostRef} className="shuffle-host" aria-hidden="true" />
     </article>
   );
 
@@ -568,6 +627,49 @@ export function HomePicker({
   const more = (
     <RecordBlocks key="more" heading={heading} entries={other} seen={warm ? other.length : 0} />
   );
+
+  // The crate must not compete with the cover on the screen for the network.
+  useEffect(() => {
+    let timer = 0;
+    const fill = () => {
+      timer = window.setTimeout(() => setCrate(true), 300);
+    };
+    if (document.readyState === "complete") fill();
+    else window.addEventListener("load", fill, { once: true });
+    return () => {
+      window.removeEventListener("load", fill);
+      clearTimeout(timer);
+    };
+  }, []);
+
+  // The next few covers wait in the DOM, loaded and decoded before the crate is flicked.
+  const sourceEntries: HomeEntry[] = [];
+  if (crate && pool.entries.length > 1 && pick !== null) {
+    const start = Math.max(0, pool.entries.indexOf(pick));
+    const count = Math.min(pool.entries.length, 6);
+    for (let step = 0; step < count; step++) {
+      const entry = pool.entries[(start + step) % pool.entries.length];
+      if (entry !== undefined && !sourceEntries.some((item) => item.slug === entry.slug)) {
+        sourceEntries.push(entry);
+      }
+    }
+  }
+
+  useEffect(() => {
+    primeCovers(sourceEntries);
+  });
+
+  // Keep the temporary stack over the cover while the record under it changes height.
+  useLayoutEffect(() => {
+    shuffleRef.current?.place();
+  });
+
+  useEffect(() => {
+    return () => {
+      shuffleRef.current?.remove();
+      shuffleRef.current = null;
+    };
+  }, []);
 
   // The covers of the neighbouring choices are ready before the key is pressed.
   const warmUp = (target: EventTarget) => {
@@ -600,6 +702,23 @@ export function HomePicker({
           </span>
           {phone ? [controls, record, more] : [record, controls, more]}
         </main>
+        <div ref={sourcesRef} className="shuffle-pool" hidden aria-hidden="true">
+          {sourceEntries.map((entry) => {
+            const color = entryColor(entry);
+            const cover = entry.cover;
+            const shape = cover === null ? "" : cover.width < cover.height ? " portrait" : "";
+            return (
+              <span
+                key={entry.slug}
+                data-shuffle-slug={entry.slug}
+                className={`sleeve${shape}`}
+                style={{ "--bg": color, "--ink": inkFor(color) } as CSSProperties}
+              >
+                <Cover entry={entry} loading="eager" />
+              </span>
+            );
+          })}
+        </div>
       </div>
     </PageTransition>
   );
