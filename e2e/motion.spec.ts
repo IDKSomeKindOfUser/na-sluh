@@ -177,6 +177,37 @@ function centerOfBox(box: Box): Point {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
 }
 
+/**
+ * Makes the circle's transition move exactly 1/60 s per drawn frame, so that a slow machine sees
+ * every radius a fast one does. `__inkHold` stops the first transition there until it is replaced.
+ * Start it before the recorder: it has to move the circle before the recorder looks.
+ */
+async function stepInk(page: Page, selector: string, hold: number) {
+  await page.evaluate(
+    ({ selector, hold }) => {
+      let first: Animation | null = null;
+      const tick = () => {
+        const ink = document.querySelector(selector)?.querySelector(".ink");
+        for (const animation of ink?.getAnimations() ?? []) {
+          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "clip-path")
+            continue;
+          if (animation.playState === "finished") continue;
+          first ??= animation;
+          const paused = animation.playState === "paused";
+          let next = paused ? Number(animation.currentTime) + 1000 / 60 : 0;
+          if (animation === first) next = Math.min(next, hold);
+          animation.pause();
+          if (next >= Number(animation.effect?.getComputedTiming().endTime)) animation.finish();
+          else animation.currentTime = next;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },
+    { selector, hold },
+  );
+}
+
 async function startInkRecorder(page: Page, selector: string) {
   await page.evaluate((selector) => {
     const frames: InkFrame[] = [];
@@ -928,6 +959,8 @@ test("3. leaving in the middle of growth reverses without a radius jump over 35 
     await page.mouse.move(1, 1);
     await waitForNoInk(page, selector);
 
+    // Held a third of the way, so the pointer always leaves a circle that is still growing.
+    await stepInk(page, selector, 60);
     await startInkRecorder(page, selector);
     await page.mouse.move(point.x, point.y);
     await page.waitForFunction(

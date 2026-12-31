@@ -12,6 +12,35 @@ type SelectName = (typeof SELECTS)[number]["name"];
 const DESKTOP_ONLY = "Mouse tests only run in the desktop project";
 const TOUCH_ONLY = "Touch tests only run in the phone project";
 
+/**
+ * Makes the CSS transition of `selector` move exactly 1/60 s per drawn frame, so a slow machine
+ * sees every position that a fast one does.
+ */
+async function stepTransition(page: Page, selector: string, pseudo: string | null = null) {
+  await page.evaluate(
+    ({ selector, pseudo }) => {
+      const tick = () => {
+        const node = document.querySelector(selector);
+        for (const animation of node?.getAnimations({ subtree: true }) ?? []) {
+          const effect = animation.effect;
+          if (!(animation instanceof CSSTransition) || !(effect instanceof KeyframeEffect))
+            continue;
+          if (effect.target !== node || effect.pseudoElement !== pseudo) continue;
+          if (animation.playState === "finished") continue;
+          const next =
+            animation.playState === "paused" ? Number(animation.currentTime) + 1000 / 60 : 0;
+          animation.pause();
+          if (next >= Number(effect.getComputedTiming().endTime)) animation.finish();
+          else animation.currentTime = next;
+        }
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    },
+    { selector, pseudo },
+  );
+}
+
 test.afterEach(async ({ page }) => {
   const errors = (await page.consoleMessages())
     .filter((message) => message.type() === "error")
@@ -634,6 +663,7 @@ test.describe("home slider and toggle", () => {
     if (expectedLabel === undefined) throw new Error("No next time stop");
     const expectedFinal = expectedKnobX(before, newStop);
 
+    await stepTransition(page, ".knob", "::before");
     await page.evaluate(() => {
       const win = window as unknown as {
         __knobFrames?: {
@@ -673,8 +703,9 @@ test.describe("home slider and toggle", () => {
             stable = 0;
             last = transform;
           }
-          const elapsed = performance.now() - start;
-          if (elapsed > 1200 || (elapsed > 120 && stable >= 5)) {
+          // Counted in frames, not in milliseconds: the transition moves one frame at a time.
+          const drawn = win.__knobFrames?.length ?? 0;
+          if (drawn > 72 || (drawn > 7 && stable >= 5)) {
             win.__knobDone = true;
             return;
           }
@@ -703,7 +734,7 @@ test.describe("home slider and toggle", () => {
     await page.waitForFunction(
       () => (window as unknown as { __knobDone?: boolean }).__knobDone === true,
       undefined,
-      { timeout: 5000 },
+      { timeout: 15000 },
     );
     const frames = await page.evaluate(
       () =>
@@ -763,6 +794,7 @@ test.describe("home slider and toggle", () => {
     const initialX = translateX(initialTransform);
     expect(initialX).not.toBeNull();
 
+    await stepTransition(page, ".toggle .traveller");
     await page.evaluate(() => {
       const win = window as unknown as {
         __toggleFrames?: { t: number; transform: string; pressed: string | null }[];
@@ -792,8 +824,9 @@ test.describe("home slider and toggle", () => {
             stable = 0;
             last = transform;
           }
-          const elapsed = performance.now() - start;
-          if (elapsed > 1200 || (elapsed > 120 && stable >= 5)) {
+          // Counted in frames, not in milliseconds: the transition moves one frame at a time.
+          const drawn = win.__toggleFrames?.length ?? 0;
+          if (drawn > 72 || (drawn > 7 && stable >= 5)) {
             win.__toggleDone = true;
             return;
           }
@@ -809,7 +842,7 @@ test.describe("home slider and toggle", () => {
     await page.waitForFunction(
       () => (window as unknown as { __toggleDone?: boolean }).__toggleDone === true,
       undefined,
-      { timeout: 5000 },
+      { timeout: 15000 },
     );
     const frames = await page.evaluate(
       () =>
