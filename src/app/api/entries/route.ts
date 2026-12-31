@@ -3,6 +3,8 @@ import { entriesBySlugs } from "@/catalog/home-entries";
 import { sharedDatabase } from "@/db/client";
 
 const MAX_SLUGS = 500;
+/** 500 адресов занимают заметно меньше; большее тело не разбирается. */
+const MAX_BODY_CHARS = 128 * 1024;
 const NO_STORE = { "Cache-Control": "no-store" };
 
 function badRequest(): Response {
@@ -24,7 +26,9 @@ export async function POST(request: Request): Promise<Response> {
   await connection();
   let body: unknown;
   try {
-    body = await request.json();
+    const text = await request.text();
+    if (text.length > MAX_BODY_CHARS) return badRequest();
+    body = JSON.parse(text);
   } catch {
     return badRequest();
   }
