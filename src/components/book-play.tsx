@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EpisodePlay } from "@/components/episode-play";
-import { OutIcon, PlayIcon } from "@/components/icons";
+import { OutIcon, PauseIcon, PlayIcon } from "@/components/icons";
 import { formatEpisodeDuration } from "@/home/format";
 import { useLang, useTexts } from "@/i18n/client";
 import { toggleTrack } from "@/player/player";
@@ -78,7 +78,7 @@ export function BookButton({ tracks }: { tracks: Track[] }) {
       <span className="cap" aria-hidden={lang === "en" ? true : undefined}>
         <span className="book-go-text">
           <span className="book-go-main">
-            <PlayIcon />
+            {playing ? <PauseIcon /> : <PlayIcon />}
             {mainLabel}
           </span>
           {subTitle === null ? null : (

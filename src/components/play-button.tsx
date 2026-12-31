@@ -7,7 +7,7 @@ import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
 import { browserStorage } from "@/player/store";
 import { usePlayer } from "@/player/use-player";
-import { PlayIcon } from "./icons";
+import { PauseIcon, PlayIcon } from "./icons";
 
 /** The main play button of the newest playable podcast episode. */
 export function PlayTrackButton({ track }: { track: Track }) {
@@ -47,7 +47,7 @@ export function PlayTrackButton({ track }: { track: Track }) {
       <span className="cap">
         <span className="book-go-text">
           <span className="book-go-main">
-            <PlayIcon />
+            {playing ? <PauseIcon /> : <PlayIcon />}
             {mainLabel}
           </span>
         </span>

@@ -145,6 +145,14 @@ export function PlayIcon() {
   );
 }
 
+export function PauseIcon() {
+  return (
+    <svg aria-hidden="true" className="i-play i-pause" viewBox="0 0 24 24">
+      <path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor" stroke="none" />
+    </svg>
+  );
+}
+
 export function ShuffleIcon() {
   return (
     <svg aria-hidden="true" className="i-shuffle" viewBox="0 0 24 24">
