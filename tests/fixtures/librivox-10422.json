@@ -1,0 +1,309 @@
+{
+  "books": [
+    {
+      "id": "10422",
+      "title": "Вешние воды (Veshnie Vody)",
+      "description": "Основное повествование ведётся как воспоминания 52-летнего дворянина и помещика Санина о событиях 30-летней давности, случившихся в его жизни, когда он путешествовал по Германии. (Wikipedia)<br /><br />English translation of this novel is <a href=\"https://librivox.org/the-torrents-of-spring-by-ivan-turgenev/\">also available as a Librivox audiobook</a>",
+      "url_text_source": "https://archive.org/details/polnoesobraneso8v9turg",
+      "language": "Russian",
+      "copyright_year": "1872",
+      "num_sections": "18",
+      "url_rss": "https://librivox.org/rss/10422",
+      "url_zip_file": "https://archive.org/compress/veshnie_vody_1607_librivox/formats=64KBPS MP3&file=/veshnie_vody_1607_librivox.zip",
+      "url_project": "https://ru.wikipedia.org/wiki/??????_????",
+      "url_librivox": "https://librivox.org/by-ivan-turgenev/",
+      "url_other": "",
+      "totaltime": "05:19:03",
+      "totaltimesecs": 19143,
+      "authors": [
+        {
+          "id": "1364",
+          "first_name": "Ivan",
+          "last_name": "Turgenev",
+          "dob": "1818",
+          "dod": "1883"
+        }
+      ],
+      "url_iarchive": "https://archive.org/details/veshnie_vody_1607_librivox",
+      "sections": [
+        {
+          "id": "356603",
+          "section_number": "1",
+          "title": "Главы I-III",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_01_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1101",
+          "file_name": "veshniyevody_01_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356604",
+          "section_number": "2",
+          "title": "Главы IV-VII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_02_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1267",
+          "file_name": "veshniyevody_02_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356605",
+          "section_number": "3",
+          "title": "Главы VIII-XI",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_03_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1090",
+          "file_name": "veshniyevody_03_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356606",
+          "section_number": "4",
+          "title": "Главы XII-XV",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_04_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "924",
+          "file_name": "veshniyevody_04_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356607",
+          "section_number": "5",
+          "title": "Главы XVI-XVII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_05_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1126",
+          "file_name": "veshniyevody_05_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356608",
+          "section_number": "6",
+          "title": "Главы XVIII-XX",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_06_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "990",
+          "file_name": "veshniyevody_06_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356609",
+          "section_number": "7",
+          "title": "Главы XXI-XXII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_07_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1204",
+          "file_name": "veshniyevody_07_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356610",
+          "section_number": "8",
+          "title": "Главы  XXIII-XXIV",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_08_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1092",
+          "file_name": "veshniyevody_08_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356611",
+          "section_number": "9",
+          "title": "Главы  XXV-XXVI",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_09_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "901",
+          "file_name": "veshniyevody_09_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356612",
+          "section_number": "10",
+          "title": "Главы  XXVII-XXVIII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_10_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1006",
+          "file_name": "veshniyevody_10_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356613",
+          "section_number": "11",
+          "title": "Главы  XXIX-XXX",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_11_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "925",
+          "file_name": "veshniyevody_11_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356614",
+          "section_number": "12",
+          "title": "Главы  XXXI-XXXII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_12_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "990",
+          "file_name": "veshniyevody_12_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356615",
+          "section_number": "13",
+          "title": "Главы  XXXIII-XXXIV",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_13_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "921",
+          "file_name": "veshniyevody_13_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356616",
+          "section_number": "14",
+          "title": "Главы  XXXV-XXXVI",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_14_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1227",
+          "file_name": "veshniyevody_14_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356617",
+          "section_number": "15",
+          "title": "Главы  XXXVII-XXXVIII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_15_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "916",
+          "file_name": "veshniyevody_15_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356618",
+          "section_number": "16",
+          "title": "Главы XXXIX-XL",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_16_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1359",
+          "file_name": "veshniyevody_16_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356619",
+          "section_number": "17",
+          "title": "Главы XLI-XLII",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_17_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1066",
+          "file_name": "veshniyevody_17_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        },
+        {
+          "id": "356620",
+          "section_number": "18",
+          "title": "Главы XLIII-XLIV",
+          "listen_url": "https://www.archive.org/download/veshnie_vody_1607_librivox/veshniyevody_18_turgenev_64kb.mp3",
+          "language": "English",
+          "playtime": "1038",
+          "file_name": "veshniyevody_18_turgenev_128kb.mp3",
+          "readers": [
+            {
+              "reader_id": "8169",
+              "display_name": "tovarisch"
+            }
+          ]
+        }
+      ],
+      "genres": [
+        {
+          "id": "20",
+          "name": "Literary Fiction"
+        }
+      ],
+      "translators": []
+    }
+  ]
+}
