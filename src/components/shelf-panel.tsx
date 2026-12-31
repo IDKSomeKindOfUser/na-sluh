@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useLang, useTexts } from "@/i18n/client";
 import {
   addLink,
   canAddLink,
@@ -27,10 +28,6 @@ import { OUT } from "@/motion/moves";
 import { keepScreenStill } from "@/motion/still";
 import { Fold, usePresenceList } from "./fold";
 
-const UNSAVED_ALERT = "Браузер не даёт сохранять отметки. Они пропадут после закрытия вкладки.";
-const FILE_ERROR = "Файл не подошёл. Отметки не изменены.";
-const SHELF_FULL_ALERT = "Полка заполнена. Уберите часть ссылок.";
-const DUPLICATE_ALERT = "Такая ссылка уже есть";
 const ADDRESS_ALERT_ID = "shelf-address-alert";
 const REMOVE_MS = 355;
 const RESTORE_MS = 480;
@@ -42,12 +39,19 @@ interface RestoreStart {
   duration: number;
 }
 
+type NoticeKey = "fileError" | "full" | "duplicate" | "urlError" | "imported";
+
 interface Notice {
   kind: "status" | "alert";
-  text: string;
+  /** The text is taken from the dictionary at render, so it follows the page language. */
+  key: NoticeKey;
   source: "address" | "file" | "restore";
   /** Out of date but still takes its place, so the rows below do not move. */
   cleared?: boolean;
+}
+
+function hasCyrillic(value: string): boolean {
+  return /[а-яё]/i.test(value);
 }
 
 interface RemovedLink {
@@ -113,6 +117,8 @@ function ShelfRow({
   onRemove,
   onRestore,
 }: ShelfRowProps) {
+  const t = useTexts();
+  const lang = useLang();
   const rowRef = useRef<HTMLDivElement>(null);
   const previousKind = useRef(row.kind);
 
@@ -150,16 +156,16 @@ function ShelfRow({
         className="shelf-row"
         style={row.entry.height > 0 ? { minHeight: row.entry.height } : undefined}
       >
-        <span>Ссылка убрана.</span>
+        <span>{t.shelf.removed}</span>
         <button
           key="undo"
           type="button"
           className="link"
-          aria-label={`Вернуть «${row.entry.link.title}»`}
+          aria-label={t.shelf.undoAria(row.entry.link.title)}
           ref={(node) => undoRef(row.url, node)}
           onClick={() => onRestore(row.url)}
         >
-          Вернуть
+          {t.shelf.undo}
         </button>
       </div>
     );
@@ -168,7 +174,13 @@ function ShelfRow({
   return (
     <div ref={rowRef} className="shelf-row">
       <div className="shelf-main">
-        <a className="shelf-link" href={row.link.url} target="_blank" rel="noopener noreferrer">
+        <a
+          className="shelf-link"
+          href={row.link.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          lang={lang === "en" && hasCyrillic(row.link.title) ? "ru" : undefined}
+        >
           {row.link.title}
         </a>
         <span className="shelf-url">{row.link.url}</span>
@@ -177,17 +189,18 @@ function ShelfRow({
         key="remove"
         type="button"
         className="link"
-        aria-label={`Убрать «${row.link.title}»`}
+        aria-label={t.shelf.removeAria(row.link.title)}
         ref={(node) => removeRef(row.link.url, node)}
         onClick={() => onRemove(row.link.url)}
       >
-        Убрать
+        {t.shelf.remove}
       </button>
     </div>
   );
 }
 
 export function ShelfPanel() {
+  const t = useTexts();
   const state = useShelf();
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -248,7 +261,14 @@ export function ShelfPanel() {
     latestRemovedUrl !== null && !liveByUrl.has(latestRemovedUrl)
       ? (removedMap?.get(latestRemovedUrl) ?? null)
       : null;
-  const statusText = latestRemoved === null ? "" : `Ссылка убрана: ${latestRemoved.link.title}`;
+  const noticeText: Record<NoticeKey, string> = {
+    fileError: t.shelf.fileError,
+    full: t.shelf.full,
+    duplicate: t.shelf.duplicate,
+    urlError: t.shelf.urlError,
+    imported: t.shelf.imported,
+  };
+  const statusText = latestRemoved === null ? "" : t.shelf.removedStatus(latestRemoved.link.title);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -276,19 +296,19 @@ export function ShelfPanel() {
     } else if (outcome === "url") {
       setNotice({
         kind: "alert",
-        text: "Нужен адрес, начинающийся с http:// или https://",
+        key: "urlError",
         source: "address",
       });
       urlInputRef.current?.focus();
     } else if (outcome === "full") {
       setNotice({
         kind: "alert",
-        text: SHELF_FULL_ALERT,
+        key: "full",
         source: "address",
       });
       urlInputRef.current?.focus();
     } else {
-      setNotice({ kind: "alert", text: DUPLICATE_ALERT, source: "address" });
+      setNotice({ kind: "alert", key: "duplicate", source: "address" });
       urlInputRef.current?.focus();
     }
   };
@@ -337,7 +357,7 @@ export function ShelfPanel() {
       return { order, removed };
     });
     setNotice((current) =>
-      current?.text === DUPLICATE_ALERT || current?.text === SHELF_FULL_ALERT
+      current?.key === "duplicate" || current?.key === "full"
         ? { ...current, cleared: true }
         : current,
     );
@@ -396,7 +416,7 @@ export function ShelfPanel() {
 
     if (outcome === "full") {
       restoreStartsRef.current.delete(urlToRestore);
-      setNotice({ kind: "alert", text: SHELF_FULL_ALERT, source: "restore" });
+      setNotice({ kind: "alert", key: "full", source: "restore" });
       return;
     }
 
@@ -417,7 +437,7 @@ export function ShelfPanel() {
     const objectUrl = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = objectUrl;
-    anchor.download = "na-sluh-otmetki.json";
+    anchor.download = t.shelf.downloadName;
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
@@ -433,7 +453,7 @@ export function ShelfPanel() {
     const seq = ++loadSeq.current;
     if (file.size > MAX_FILE_BYTES) {
       keepScreenStill();
-      setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
+      setNotice({ kind: "alert", key: "fileError", source: "file" });
       return;
     }
 
@@ -442,21 +462,21 @@ export function ShelfPanel() {
         if (loadSeq.current !== seq) return;
         keepScreenStill();
         if (!importShelf(emptyShelf(), text).ok) {
-          setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
+          setNotice({ kind: "alert", key: "fileError", source: "file" });
           return;
         }
         if (applyImport(text)) {
           setRemovedRows(null);
           setLatestRemovedUrl(null);
-          setNotice({ kind: "status", text: "Отметки из файла добавлены.", source: "file" });
+          setNotice({ kind: "status", key: "imported", source: "file" });
         } else {
-          setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
+          setNotice({ kind: "alert", key: "fileError", source: "file" });
         }
       },
       () => {
         if (loadSeq.current !== seq) return;
         keepScreenStill();
-        setNotice({ kind: "alert", text: FILE_ERROR, source: "file" });
+        setNotice({ kind: "alert", key: "fileError", source: "file" });
       },
     );
   };
@@ -465,15 +485,13 @@ export function ShelfPanel() {
     <>
       <section className="more shelf" aria-labelledby="shelf-heading">
         <div className="section-head wrap">
-          <h2 id="shelf-heading">Моя полка</h2>
+          <h2 id="shelf-heading">{t.shelf.heading}</h2>
         </div>
         <div className="wrap">
-          <p className="shelf-note">
-            Свои ссылки на то, что слушаете. Они хранятся только в этом браузере.
-          </p>
+          <p className="shelf-note">{t.shelf.note}</p>
           <form className="shelf-form" onSubmit={submit} noValidate>
             <label>
-              Адрес
+              {t.shelf.address}
               <span className="field">
                 <input
                   ref={urlInputRef}
@@ -495,12 +513,12 @@ export function ShelfPanel() {
               </span>
             </label>
             <label>
-              Название
+              {t.shelf.titleLabel}
               <span className="field">
                 <input
                   type="text"
                   name="title"
-                  placeholder="Необязательно"
+                  placeholder={t.shelf.titlePlaceholder}
                   maxLength={200}
                   autoComplete="off"
                   value={title}
@@ -509,26 +527,26 @@ export function ShelfPanel() {
               </span>
             </label>
             <button type="submit" className="action">
-              <span className="cap">Добавить</span>
+              <span className="cap">{t.shelf.add}</span>
             </button>
           </form>
           <Fold className="fold-message" open={!state.saved} grow={false}>
             {!state.saved ? (
               <p className="shelf-message" role="alert">
-                {UNSAVED_ALERT}
+                {t.mark.unsaved}
               </p>
             ) : null}
           </Fold>
           <Fold className="fold-message" open={notice !== null} grow={false}>
             {notice !== null ? (
               <p
-                key={notice.cleared ? `cleared:${notice.text}` : notice.text}
+                key={notice.cleared ? `cleared:${notice.key}` : notice.key}
                 id={notice.source === "address" ? ADDRESS_ALERT_ID : undefined}
                 className="shelf-message"
                 role={notice.cleared ? undefined : notice.kind}
                 style={notice.cleared ? { visibility: "hidden" } : undefined}
               >
-                {notice.text}
+                {noticeText[notice.key]}
               </p>
             ) : null}
           </Fold>
@@ -572,13 +590,13 @@ export function ShelfPanel() {
       </section>
       <section className="more file-box" aria-labelledby="file-heading">
         <div className="section-head wrap">
-          <h2 id="file-heading">Файл с отметками</h2>
+          <h2 id="file-heading">{t.shelf.fileHeading}</h2>
         </div>
         <div className="wrap">
           <div className="file-actions">
             <button type="button" className="action" onClick={download}>
               <span className="cap">
-                Скачать файл
+                {t.shelf.download}
                 <span className="tape" aria-hidden="true" />
                 <svg className="check-icon" aria-hidden="true" viewBox="0 0 24 24">
                   <path className="check" d="m5 12 5 5 9-11" />
@@ -586,7 +604,7 @@ export function ShelfPanel() {
               </span>
             </button>
             <label className="action file-button">
-              <span className="cap">Загрузить из файла</span>
+              <span className="cap">{t.shelf.upload}</span>
               <input
                 type="file"
                 accept=".json,application/json"
@@ -596,7 +614,7 @@ export function ShelfPanel() {
             </label>
           </div>
           <p className="shelf-note" id="file-hint">
-            Подходит файл .json, скачанный с этого сайта, до 1 МБ.
+            {t.shelf.fileHint}
           </p>
         </div>
       </section>

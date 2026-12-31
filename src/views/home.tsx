@@ -9,27 +9,29 @@ import { currentPick, poolFor } from "@/home/recommend";
 import { parseState } from "@/home/state";
 import type { HomeState } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME } from "@/site";
+import { texts } from "@/i18n/texts";
+import { DEFAULT_OG_IMAGE } from "@/site";
 
 export function homeMetadata(lang: Lang): Metadata {
+  const t = texts(lang);
   const url = localPath(lang, "/");
   return {
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
+    title: t.site.name,
+    description: t.site.description,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       locale: "ru_RU",
-      siteName: SITE_NAME,
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
+      siteName: t.site.name,
+      title: t.site.name,
+      description: t.site.description,
       url,
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
+      title: t.site.name,
+      description: t.site.description,
       images: [DEFAULT_OG_IMAGE],
     },
   };

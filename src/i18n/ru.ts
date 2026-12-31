@@ -181,6 +181,7 @@ export const ru = {
     emptyText: "Под это дело записей ещё нет.",
     fallback: "Под такое время ничего нет, вот ближайшее.",
     another: "Другое",
+    recordingsInRussian: "Записи на русском.",
   },
   mark: {
     stem: "Отлож",

@@ -343,7 +343,14 @@ function sign(topic: string, index: number, seed: number): ReactNode {
         index,
         <>
           <Path d="M-76-63H76V36H-15L-56 72V36H-76Z" />
-          <text y={12} textAnchor="middle" fontSize={76} fontWeight={800} fill="var(--bg)">
+          <text
+            y={12}
+            textAnchor="middle"
+            fontSize={76}
+            fontWeight={800}
+            fill="var(--bg)"
+            lang="ru"
+          >
             Я
           </text>
         </>,
@@ -361,7 +368,7 @@ function sign(topic: string, index: number, seed: number): ReactNode {
             <text x={-42} y={15}>
               A
             </text>
-            <text x={42} y={27}>
+            <text x={42} y={27} lang="ru">
               Б
             </text>
           </g>

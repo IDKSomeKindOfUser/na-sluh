@@ -22,11 +22,8 @@ import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
-
-const CATALOG_TITLE = `Каталог — ${SITE_NAME}`;
-const CATALOG_DESCRIPTION =
-  "Каталог аудиокниг, подкастов и YouTube-каналов: выберите, что послушать, пока заняты руки.";
 
 interface CatalogData {
   topics: TopicOption[];
@@ -76,25 +73,28 @@ export async function catalogMetadata(
   // A number past the end shows the last page, so the canonical address names what is shown.
   const page = !filtered && requested.page > 1 ? (await loadCatalog(requested)).result.page : 1;
   const canonical = localPath(lang, page > 1 ? `/catalog?page=${page}` : "/catalog");
+  const t = texts(lang);
+  const title = t.catalog.title(t.site.name);
+  const description = t.catalog.description;
 
   return {
-    title: CATALOG_TITLE,
-    description: CATALOG_DESCRIPTION,
+    title,
+    description,
     alternates: { canonical },
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
       locale: "ru_RU",
       siteName: SITE_NAME,
-      title: CATALOG_TITLE,
-      description: CATALOG_DESCRIPTION,
+      title,
+      description,
       url: canonical,
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
-      title: CATALOG_TITLE,
-      description: CATALOG_DESCRIPTION,
+      title,
+      description,
       images: [DEFAULT_OG_IMAGE],
     },
   };
@@ -111,6 +111,7 @@ export async function CatalogPageView({
   // leads to one route, so a static copy for the bare address would also answer for the filters.
   const requested = parseFilters(searchParams);
   const { topics, filters, result } = await loadCatalog(requested);
+  const t = texts(lang);
 
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
@@ -130,33 +131,31 @@ export async function CatalogPageView({
         <main id="main" tabIndex={-1} className="browse">
           <CatalogPendingProvider>
             <div className="wrap">
-              <h1>Каталог</h1>
+              <h1>{t.nav.catalog}</h1>
               <CatalogControls filters={filters} topics={topics} total={result.total} />
             </div>
             <CatalogResults>
-              <h2 className="sr">Результаты</h2>
+              <h2 className="sr">{t.results.heading}</h2>
               <MovingPatch entries={result.entries} seen={3} />
               {result.entries.length === 0 ? (
                 <div className="empty wrap">
-                  <h2>Ничего не найдено</h2>
-                  <p>Измените запрос или сбросьте фильтры.</p>
+                  <h2>{t.catalog.emptyTitle}</h2>
+                  <p>{t.catalog.emptyText}</p>
                   <Tangle />
                 </div>
               ) : null}
               {result.pages > 1 ? (
-                <nav className="pagination wrap" aria-label="Страницы">
+                <nav className="pagination wrap" aria-label={t.catalog.pagesAria}>
                   {previous !== null ? (
                     <PendingLink className="link" href={previous}>
                       <BackIcon />
-                      Назад
+                      {t.catalog.prev}
                     </PendingLink>
                   ) : null}
-                  <span>
-                    Страница {result.page} из {result.pages}
-                  </span>
+                  <span>{t.catalog.pageOf(result.page, result.pages)}</span>
                   {next !== null ? (
                     <PendingLink className="link" href={next} prefetch>
-                      Дальше
+                      {t.catalog.next}
                       <ArrowIcon />
                     </PendingLink>
                   ) : null}

@@ -9,7 +9,8 @@ import { OfflineWorker } from "@/components/offline-worker";
 import { PageFade } from "@/components/page-fade";
 import { TransitionOrigin } from "@/components/transition-origin";
 import { type Lang, localPath } from "@/i18n/lang";
-import { DEFAULT_OG_IMAGE, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/site";
+import { texts } from "@/i18n/texts";
+import { DEFAULT_OG_IMAGE, siteUrl } from "@/site";
 import "../app/globals.css";
 import "../app/transitions.css";
 import "../app/motion.css";
@@ -32,24 +33,25 @@ const onest = Onest({
 });
 
 export function rootMetadata(lang: Lang): Metadata {
+  const { name, description } = texts(lang).site;
   const url = localPath(lang, "/");
   return {
     metadataBase: new URL(siteUrl()),
-    title: SITE_NAME,
-    description: SITE_DESCRIPTION,
+    title: name,
+    description,
     openGraph: {
       type: "website",
       locale: "ru_RU",
-      siteName: SITE_NAME,
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
+      siteName: name,
+      title: name,
+      description,
       url,
       images: [DEFAULT_OG_IMAGE],
     },
     twitter: {
       card: "summary_large_image",
-      title: SITE_NAME,
-      description: SITE_DESCRIPTION,
+      title: name,
+      description,
       images: [DEFAULT_OG_IMAGE],
     },
     icons: {
@@ -74,7 +76,7 @@ export function RootShell({ lang, Provider, children }: RootShellProps) {
       <body>
         <Provider>
           <a className="skip" href="#main">
-            К содержимому
+            {texts(lang).skip.toContent}
           </a>
           <FocusMain />
           <OfflineWorker />

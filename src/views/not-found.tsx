@@ -6,8 +6,10 @@ import { PendingLink } from "@/components/pending-link";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import { type Lang, localPath } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 
 export function NotFoundView({ lang }: { lang: Lang }) {
+  const t = texts(lang);
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
   return (
@@ -19,9 +21,9 @@ export function NotFoundView({ lang }: { lang: Lang }) {
         <PageColor color={bg} />
         <SiteHeader lang={lang} />
         <main id="main" tabIndex={-1} className="wrap error">
-          <h1>Такой записи нет</h1>
+          <h1>{t.notFound.heading}</h1>
           <PendingLink className="link" href={localPath(lang, "/catalog")}>
-            В каталог
+            {t.nav.toCatalog}
             <ArrowIcon />
           </PendingLink>
         </main>

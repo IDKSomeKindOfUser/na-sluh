@@ -11,25 +11,19 @@ import {
   useState,
   useTransition,
 } from "react";
-import { type CatalogFilters, catalogHref, QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
+import { type CatalogFilters, catalogHref, QUERY_LIMIT } from "@/catalog/filters";
 import type { TopicOption } from "@/catalog/queries";
-import { KIND_LABELS } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
-import { useLang } from "@/i18n/client";
+import { useLang, useTexts } from "@/i18n/client";
 import { localPath } from "@/i18n/lang";
+import { topicName } from "@/i18n/topics";
 import { move, OUT } from "@/motion/moves";
 import { useCatalogPending } from "./catalog-pending";
 import { SearchIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 import { SelectField } from "./select-field";
 
-const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
-const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
 const DEBOUNCE_MS = 300;
-const RESET_LETTERS = Array.from("Сбросить фильтры", (letter, index) => ({
-  key: `${index}:${letter}`,
-  letter,
-}));
 
 interface Fields {
   query: string;
@@ -66,6 +60,13 @@ function filtersFrom(fields: Fields): CatalogFilters {
 export function CatalogControls({ filters, topics, total }: CatalogFiltersProps) {
   const router = useRouter();
   const lang = useLang();
+  const t = useTexts();
+  const kinds = Object.entries(t.kinds) as [Kind, string][];
+  const sittings = Object.entries(t.sittings) as [Sitting, string][];
+  const resetLetters = Array.from(t.filters.reset, (letter, index) => ({
+    key: `${index}:${letter}`,
+    letter,
+  }));
   const resetHref = localPath(lang, "/catalog");
   const [isPending, startTransition] = useTransition();
   const setCatalogPending = useCatalogPending()?.setPending;
@@ -193,12 +194,12 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
       <form role="search" action={resetHref} method="get" onSubmit={submit}>
         <div className="filters">
           <label>
-            Поиск
+            {t.search.label}
             <span className="field">
               <input
                 type="search"
                 name="q"
-                placeholder="Название или автор"
+                placeholder={t.search.placeholder}
                 maxLength={QUERY_LIMIT}
                 autoComplete="off"
                 value={fields.query}
@@ -209,38 +210,41 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
           </label>
           <SelectField
             name="topic"
-            label="Тема"
+            label={t.filter.topic}
             value={fields.topic}
             options={[
-              { value: "", label: "Все темы" },
-              ...topics.map((topic) => ({ value: topic.id, label: topic.name })),
+              { value: "", label: t.filter.allTopics },
+              ...topics.map((topic) => {
+                const name = topicName(lang, topic.name);
+                return { value: topic.id, label: name.text, lang: name.lang };
+              }),
             ]}
             onChange={(next) => changeSelect({ topic: next })}
           />
           <SelectField
             name="kind"
-            label="Формат"
+            label={t.filter.format}
             value={fields.kind}
             options={[
-              { value: "", label: "Все форматы" },
-              ...KINDS.map(([id, label]) => ({ value: id, label })),
+              { value: "", label: t.filter.allFormats },
+              ...kinds.map(([id, label]) => ({ value: id, label })),
             ]}
             onChange={(next) => changeSelect({ kind: next as Kind | "" })}
           />
           <SelectField
             name="sitting"
-            label="Сколько времени"
+            label={t.filter.time}
             value={fields.sitting}
             options={[
-              { value: "", label: "Любое" },
-              ...SITTINGS.map(([id, label]) => ({ value: id, label })),
+              { value: "", label: t.filter.any },
+              ...sittings.map(([id, label]) => ({ value: id, label })),
             ]}
             onChange={(next) => changeSelect({ sitting: next as Sitting | "" })}
           />
         </div>
         <noscript>
           <button type="submit" className="action">
-            <span className="cap">Найти</span>
+            <span className="cap">{t.filters.submit}</span>
           </button>
         </noscript>
       </form>
@@ -249,15 +253,15 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
         aria-busy={isPending ? "true" : undefined}
       >
         {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
-        <span role="status">Найдено · {total}</span>
+        <span role="status">{t.results.count(total)}</span>
         <PendingLink
           className="link reset"
           href={resetHref}
           onClick={reset}
-          aria-label="Сбросить фильтры"
+          aria-label={t.filters.reset}
         >
           <span className="label" aria-hidden="true">
-            {RESET_LETTERS.map(({ key, letter }) => (
+            {resetLetters.map(({ key, letter }) => (
               <span key={key} className="letter" data-letter={letter}>
                 {letter}
               </span>

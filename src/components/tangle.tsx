@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useRef } from "react";
-import { useLang } from "@/i18n/client";
+import { useLang, useTexts } from "@/i18n/client";
 import { localPath } from "@/i18n/lang";
 import { cue, ease, type Spring, spring } from "@/motion/spring";
 
@@ -24,6 +24,7 @@ interface Winding {
 export function Tangle() {
   const router = useRouter();
   const lang = useLang();
+  const t = useTexts();
   const catalogHref = localPath(lang, "/catalog");
   const svgRef = useRef<SVGSVGElement>(null);
   const winding = useRef<Winding | null>(null);
@@ -101,7 +102,7 @@ export function Tangle() {
         </g>
       </svg>
       <Link className="action tangle-reset" href={catalogHref} prefetch onClick={reset}>
-        <span className="cap">Сбросить</span>
+        <span className="cap">{t.tangle.reset}</span>
       </Link>
     </div>
   );

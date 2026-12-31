@@ -6,15 +6,17 @@ import { SavedView } from "@/components/saved-view";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Lang } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 
-export function savedMetadata(_lang: Lang): Metadata {
+export function savedMetadata(lang: Lang): Metadata {
   return {
-    title: "Отложенное — На слух",
+    title: texts(lang).saved.title,
     robots: { index: false, follow: false },
   };
 }
 
 export function SavedPageView({ lang }: { lang: Lang }) {
+  const t = texts(lang);
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
 
@@ -28,11 +30,11 @@ export function SavedPageView({ lang }: { lang: Lang }) {
         <SiteHeader lang={lang} current="saved" />
         <main id="main" tabIndex={-1} className="browse">
           <div className="wrap">
-            <h1>Отложенное</h1>
+            <h1>{t.nav.saved}</h1>
           </div>
           <noscript>
             <div className="empty wrap">
-              <p>Отметки хранятся в браузере. Чтобы увидеть их, включите JavaScript.</p>
+              <p>{t.saved.noscript}</p>
             </div>
           </noscript>
           <Suspense fallback={null}>

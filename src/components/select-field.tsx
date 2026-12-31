@@ -19,6 +19,8 @@ import { DownIcon } from "./icons";
 export interface SelectFieldOption {
   value: string;
   label: string;
+  /** Marks a label that stays in Russian on an English page. */
+  lang?: "ru";
 }
 
 interface SelectFieldProps {
@@ -405,7 +407,7 @@ export function SelectField({ name, label, value, options, onChange, face }: Sel
       onKeyDown={onSelectKeyDown}
     >
       {options.map((option) => (
-        <option key={option.value} value={option.value}>
+        <option key={option.value} value={option.value} lang={option.lang}>
           {option.label}
         </option>
       ))}
@@ -477,7 +479,9 @@ export function SelectField({ name, label, value, options, onChange, face }: Sel
                     <path d="M3.2 8.4 6.4 11.6 12.8 4.6" />
                   </svg>
                 </span>
-                <span className="option-label">{option.label}</span>
+                <span className="option-label" lang={option.lang}>
+                  {option.label}
+                </span>
               </div>
             );
           })}

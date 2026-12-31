@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { type CSSProperties, cache } from "react";
+import { type CSSProperties, cache, Fragment } from "react";
 import { entryBySlug, similarTo } from "@/catalog/queries";
 import { BookListen } from "@/components/book-listen";
 import { ChannelVideos } from "@/components/channel-videos";
@@ -18,8 +18,9 @@ import { VideoListen } from "@/components/video-listen";
 import { sharedDatabase } from "@/db/client";
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
-import { ACTIVITIES } from "@/home/recommend";
 import { type Lang, localPath } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
+import { sourceName, topicName } from "@/i18n/topics";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
 
 const getEntry = cache(async (slug: string) => {
@@ -28,15 +29,16 @@ const getEntry = cache(async (slug: string) => {
 
 export async function itemMetadata(lang: Lang, slug: string): Promise<Metadata> {
   const entry = await getEntry(slug);
+  const t = texts(lang);
   if (entry === null) {
     return {
-      title: `Такой записи нет — ${SITE_NAME}`,
+      title: t.item.missingTitle(t.site.name),
       robots: { index: false, follow: true },
     };
   }
-  const title = `${entry.title} — ${SITE_NAME}`;
+  const title = t.record.titleWithSite(entry.title, t.site.name);
   const note = entry.note?.trim();
-  const base = `${entry.author} · ${KIND_LABELS[entry.kind]} · ${entry.topic}`;
+  const base = `${entry.author} · ${t.kinds[entry.kind]} · ${topicName(lang, entry.topic).text}`;
   const description = note ? `${base}. ${note}` : base;
   const canonical = localPath(lang, `/item/${entry.slug}`);
   const image =
@@ -83,17 +85,14 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
   const bg = entryColor(entry);
   const ink = inkFor(bg);
   const size = titleSize(entry.title);
-  const kindLabel = KIND_LABELS[entry.kind];
-  const showAuthor = entry.author.toLowerCase() !== kindLabel.toLowerCase();
-  const activities = entry.activities.flatMap((id) => {
-    const name = ACTIVITIES.find((item) => item.id === id)?.name;
-    return name === undefined ? [] : [name];
-  });
-  const actionWord = main.isSearch ? "Искать" : "Где слушать";
-  const mainParts = [main.source];
+  const t = texts(lang);
+  const kindLabel = t.kinds[entry.kind];
+  const showAuthor = entry.author.toLowerCase() !== KIND_LABELS[entry.kind].toLowerCase();
+  const activities = entry.activities.map((id) => t.activities[id].name);
+  const topic = topicName(lang, entry.topic);
+  const actionWord = main.isSearch ? t.action.search : t.record.whereToListen;
+  const mainSource = sourceName(lang, main.source);
   const mainNarrator = main.narrator?.trim();
-  if (mainNarrator) mainParts.push(`читает ${mainNarrator}`);
-  if (main.paid) mainParts.push("платно");
   const others = entry.links.slice(1);
   const channelUrl =
     entry.kind === "youtube"
@@ -112,7 +111,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
           <div className="wrap">
             <PendingLink href={localPath(lang, "/catalog")} className="back">
               <BackIcon />
-              Каталог
+              {t.nav.catalog}
             </PendingLink>
             <article className="feature">
               <Art entry={entry} linked={false} lang={lang} />
@@ -121,22 +120,28 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                 <div className="meta">
                   <SoundIcon />
                   <span>{kindLabel}</span>
-                  <span>{entry.topic}</span>
+                  <span lang={topic.lang}>{topic.text}</span>
                   {main.durationMinutes !== null ? (
                     <span>
-                      <span className="nowrap">{formatDuration(main.durationMinutes)}</span>
+                      <span className="nowrap">{formatDuration(main.durationMinutes, lang)}</span>
                     </span>
                   ) : null}
-                  {entry.ownerPick ? <span className="owner">Выбор автора</span> : null}
+                  {entry.ownerPick ? <span className="owner">{t.item.authorPick}</span> : null}
                 </div>
-                <h1>{entry.title}</h1>
-                {showAuthor ? <p className="author">{entry.author}</p> : null}
+                <h1 lang="ru">{entry.title}</h1>
+                {showAuthor ? (
+                  <p className="author" lang="ru">
+                    {entry.author}
+                  </p>
+                ) : null}
                 {entry.note !== null && entry.note !== "" ? (
-                  <p className="note">{entry.note}</p>
+                  <p className="note" lang="ru">
+                    {entry.note}
+                  </p>
                 ) : null}
                 {activities.length > 0 ? (
                   <p className="suited">
-                    Когда слушать
+                    {t.item.whenListen}
                     <br />
                     <strong>{activities.join(" · ")}</strong>
                   </p>
@@ -147,7 +152,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                     href={main.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    aria-label={`${actionWord} · ${main.source} (в новой вкладке)`}
+                    aria-label={t.a11y.actionAria(actionWord, mainSource.text)}
                   >
                     <span className="cap">
                       {actionWord}
@@ -159,33 +164,62 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                     </span>
                   </a>
                 </div>
-                <p className="platform">{mainParts.join(" · ")}</p>
+                <p className="platform">
+                  <span lang={mainSource.lang}>{mainSource.text}</span>
+                  {mainNarrator ? (
+                    <>
+                      {" · "}
+                      {t.record.narratedBy("")}
+                      <span lang="ru">{mainNarrator}</span>
+                    </>
+                  ) : null}
+                  {main.paid ? (
+                    <>
+                      {" · "}
+                      {t.record.paid}
+                    </>
+                  ) : null}
+                </p>
                 <MarkButtons slug={entry.slug} />
               </div>
             </article>
             {others.length > 0 ? (
               <section className="also" aria-labelledby="also-heading">
-                <h2 id="also-heading">Где ещё</h2>
+                <h2 id="also-heading">{t.item.elsewhereHeading}</h2>
                 <ul>
                   {others.map((link) => {
-                    const parts = [link.source];
+                    const source = sourceName(lang, link.source);
                     const narrator = link.narrator?.trim();
-                    if (narrator) parts.push(`читает ${narrator}`);
+                    const parts = [
+                      <span key="source" lang={source.lang}>
+                        {source.text}
+                      </span>,
+                      narrator ? (
+                        <Fragment key="narrator">
+                          {" · "}
+                          {t.record.narratedBy("")}
+                          <span lang="ru">{narrator}</span>
+                        </Fragment>
+                      ) : null,
+                      link.durationMinutes !== null ? (
+                        <Fragment key="duration">
+                          {" · "}
+                          <span className="nowrap">
+                            {formatDuration(link.durationMinutes, lang)}
+                          </span>
+                        </Fragment>
+                      ) : null,
+                      link.paid ? (
+                        <Fragment key="paid">
+                          {" · "}
+                          {t.record.paid}
+                        </Fragment>
+                      ) : null,
+                    ];
                     return (
                       <li key={link.url}>
                         <a href={link.url} target="_blank" rel="noopener noreferrer">
-                          <span>
-                            {parts.join(" · ")}
-                            {link.durationMinutes !== null ? (
-                              <>
-                                {" · "}
-                                <span className="nowrap">
-                                  {formatDuration(link.durationMinutes)}
-                                </span>
-                              </>
-                            ) : null}
-                            {link.paid ? " · платно" : ""}
-                          </span>
+                          <span>{parts}</span>
                           <OutIcon />
                         </a>
                       </li>
@@ -218,7 +252,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
             />
           </div>
           {similar.length > 0 ? (
-            <RecordBlocks heading="Похожее" entries={similar} lang={lang} />
+            <RecordBlocks heading={t.item.similarHeading} entries={similar} lang={lang} />
           ) : null}
         </main>
       </div>

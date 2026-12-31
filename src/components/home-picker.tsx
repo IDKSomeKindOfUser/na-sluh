@@ -18,8 +18,9 @@ import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
 import { parseState, stateHref } from "@/home/state";
 import type { Activity, HomeEntry, HomeState } from "@/home/types";
-import { useLang } from "@/i18n/client";
+import { useLang, useTexts } from "@/i18n/client";
 import { localPath } from "@/i18n/lang";
+import { sourceName, topicName } from "@/i18n/topics";
 import { createShuffle, primeCovers, type ShuffleController } from "@/motion/shuffle";
 import { keepScreenStill } from "@/motion/still";
 import { AddressWatcher } from "./address-watcher";
@@ -227,6 +228,7 @@ function washCircle(): { cx: number; cy: number; radius: number } {
 const STAYING_TEXT = [
   "header a",
   ".controls h2",
+  ".controls .recordings",
   ".controls .duration",
   ".controls .toggle",
   ".controls .ends span",
@@ -244,6 +246,7 @@ export function HomePicker({
   children?: ReactNode;
 }) {
   const lang = useLang();
+  const t = useTexts();
   const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
   const pendingPress = useRef<(() => void) | null>(null);
@@ -287,12 +290,13 @@ export function HomePicker({
   const other = otherPicks(pool.entries, pick);
   const bg = pick === null ? DEFAULT_COLOR : entryColor(pick);
   const ink = inkFor(bg);
-  const heading = ACTIVITIES.find((item) => item.id === state.activity)?.heading ?? "";
+  const heading = t.activities[state.activity]?.heading ?? "";
   const pickTitle = pick?.title ?? null;
 
   useEffect(() => {
-    document.title = pickTitle === null ? "На слух" : `${pickTitle} — На слух`;
-  }, [pickTitle]);
+    document.title =
+      pickTitle === null ? t.site.name : t.record.titleWithSite(pickTitle, t.site.name);
+  }, [pickTitle, t]);
 
   // The new colour spreads in a circle from the cover. Every change adds a layer
   // above the old ones, so a rapid click never rolls the screen back to an older colour.
@@ -576,15 +580,17 @@ export function HomePicker({
   };
 
   const kindLabel = pick === null ? null : KIND_LABELS[pick.kind];
-  const actionWord = pick?.link.isSearch ? "Искать" : "Слушать";
+  const actionWord = pick?.link.isSearch ? t.action.search : t.home.actionListen;
+  const topic = pick === null ? null : topicName(lang, pick.topic);
+  const source = pick === null ? null : sourceName(lang, pick.link.source);
   const size = pick === null ? "" : titleSize(pick.title);
 
   const record = (
     <article key="record" className="feature wrap">
       {pick === null ? (
         <div className="copy">
-          <h1>Пока пусто</h1>
-          <p className="note">Под это дело записей ещё нет.</p>
+          <h1>{t.home.emptyTitle}</h1>
+          <p className="note">{t.home.emptyText}</p>
         </div>
       ) : (
         <>
@@ -592,31 +598,35 @@ export function HomePicker({
           <div className={size === "" ? "copy" : `copy ${size}`}>
             <div className="meta">
               <SoundIcon />
-              <span>{KIND_LABELS[pick.kind]}</span>
-              <span>{pick.topic}</span>
+              <span>{t.kinds[pick.kind]}</span>
+              <span lang={topic?.lang}>{topic?.text}</span>
               {pick.link.durationMinutes !== null ? (
                 <span>
-                  <span className="nowrap">{formatDuration(pick.link.durationMinutes)}</span>
+                  <span className="nowrap">{formatDuration(pick.link.durationMinutes, lang)}</span>
                 </span>
               ) : null}
             </div>
-            <h1>
+            <h1 lang="ru">
               <PendingLink href={localPath(lang, `/item/${pick.slug}`)}>{pick.title}</PendingLink>
             </h1>
             {kindLabel !== null && pick.author.toLowerCase() !== kindLabel.toLowerCase() ? (
-              <p className="author">{pick.author}</p>
+              <p className="author" lang="ru">
+                {pick.author}
+              </p>
             ) : null}
-            {pick.note !== null && pick.note !== "" ? <p className="note">{pick.note}</p> : null}
-            {pool.fallback ? (
-              <p className="note">Под такое время ничего нет, вот ближайшее.</p>
+            {pick.note !== null && pick.note !== "" ? (
+              <p className="note" lang="ru">
+                {pick.note}
+              </p>
             ) : null}
+            {pool.fallback ? <p className="note">{t.home.fallback}</p> : null}
             <div className="actions">
               <a
                 className="action"
                 href={pick.link.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${actionWord} · ${pick.link.source} (в новой вкладке)`}
+                aria-label={t.a11y.actionAria(actionWord, source?.text ?? pick.link.source)}
               >
                 <span className="cap">
                   {actionWord}
@@ -634,12 +644,12 @@ export function HomePicker({
                 onClick={() => afterPress(chooseAnother)}
               >
                 <ShuffleIcon />
-                Другое
+                {t.home.another}
               </button>
             </div>
-            <p className="platform">
-              {pick.link.source}
-              {pick.link.paid ? " · платно" : ""}
+            <p className="platform" lang={source?.lang}>
+              {source?.text}
+              {pick.link.paid ? ` · ${t.record.paid}` : ""}
             </p>
           </div>
         </>
@@ -758,7 +768,7 @@ export function HomePicker({
           onPointerOver={(event) => warmUp(event.target)}
           onFocus={(event) => warmUp(event.target)}
         >
-          <span className="sr" aria-live="polite">
+          <span className="sr" aria-live="polite" lang={pickTitle === null ? undefined : "ru"}>
             {pickTitle ?? ""}
           </span>
           {phone ? [controls, record, more] : [record, controls, more]}

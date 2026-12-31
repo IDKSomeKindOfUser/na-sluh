@@ -21,6 +21,11 @@
   white-space: nowrap;
 }
 
+/* English keeps the same drum with a shorter tail ("Save" + "" / "d"). */
+:lang(en) .drum {
+  min-width: 0.66em;
+}
+
 .drum-word,
 .drum-ghost {
   display: inline-block;

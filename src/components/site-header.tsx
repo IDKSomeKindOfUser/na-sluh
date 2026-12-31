@@ -1,4 +1,5 @@
 import { type Lang, localPath } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 import { BookmarkIcon, CatalogueIcon, LogoIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
@@ -25,23 +26,24 @@ function Reel() {
 }
 
 export function SiteHeader({ lang, current }: { lang: Lang; current?: "catalog" | "saved" }) {
+  const t = texts(lang);
   return (
     <header className="row wrap">
       <PendingLink
         href={localPath(lang, "/")}
         className="brand"
-        aria-label="На слух"
+        aria-label={t.site.name}
         draggable={false}
       >
         <LogoIcon />
-        <span className="label" aria-hidden="true">
+        <span className="label" aria-hidden="true" lang="ru">
           {[..."На слух"].map((char) => (
             <span className="letter" key={char}>
               {char}
             </span>
           ))}
         </span>
-        <span className="cassette" aria-hidden="true">
+        <span className="cassette" aria-hidden="true" lang="ru">
           <span className="cassette-label">
             <b>Б</b>На слух
           </span>
@@ -51,7 +53,7 @@ export function SiteHeader({ lang, current }: { lang: Lang; current?: "catalog" 
           </span>
         </span>
       </PendingLink>
-      <nav aria-label="Разделы">
+      <nav aria-label={t.nav.sections}>
         {/* The catalogue is rendered on request, so it is loaded in full ahead of the click. */}
         <PendingLink
           href={localPath(lang, "/catalog")}
@@ -59,15 +61,15 @@ export function SiteHeader({ lang, current }: { lang: Lang; current?: "catalog" 
           aria-current={current === "catalog" ? "page" : undefined}
         >
           <CatalogueIcon />
-          Каталог
+          {t.nav.catalog}
         </PendingLink>
         <PendingLink
           href={localPath(lang, "/saved")}
-          aria-label="Отложенное"
+          aria-label={t.nav.saved}
           aria-current={current === "saved" ? "page" : undefined}
         >
           <BookmarkIcon />
-          <span className="nav-label">Отложенное</span>
+          <span className="nav-label">{t.nav.saved}</span>
         </PendingLink>
       </nav>
     </header>

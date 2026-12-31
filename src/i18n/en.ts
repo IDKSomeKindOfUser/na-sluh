@@ -180,6 +180,7 @@ export const en: Texts = {
     emptyText: "There is nothing for this yet.",
     fallback: "Nothing fits this time. Here is the closest.",
     another: "Another one",
+    recordingsInRussian: "Recordings are in Russian.",
   },
   mark: {
     stem: "Save",

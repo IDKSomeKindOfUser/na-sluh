@@ -9,6 +9,7 @@ import {
 } from "react";
 import { ACTIVITIES, TIME_LABELS } from "@/home/recommend";
 import type { Activity, HomeState } from "@/home/types";
+import { useLang, useTexts } from "@/i18n/client";
 import { kick } from "@/motion/moves";
 import { KeyCap } from "./cap";
 
@@ -25,8 +26,11 @@ interface HomeControlsProps {
 }
 
 export function HomeControls({ state, phone, onActivity, onTime, onPieces }: HomeControlsProps) {
+  const lang = useLang();
+  const t = useTexts();
+  const times = t.times;
   const { time } = state;
-  const label = TIME_LABELS[time] ?? TIME_LABELS[1];
+  const label = times[time] ?? times[1] ?? "";
   const knob = (time / STOP_COUNT) * 100;
   const scaleRef = useRef<HTMLDivElement>(null);
   const knobRef = useRef<HTMLDivElement>(null);
@@ -177,37 +181,55 @@ export function HomeControls({ state, phone, onActivity, onTime, onPieces }: Hom
           <span className="ball" />
         </span>
       </span>
-      <span className="label">Кусками</span>
+      <span className="label">{t.sittings.parts}</span>
     </button>
   );
 
   return (
-    <section className="controls wrap" aria-label="Подбор">
+    <section className="controls wrap" aria-label={t.home.controlsAria}>
       <div>
-        <h2>Что делаете?</h2>
+        <h2>{t.home.question}</h2>
+        {lang === "en" ? (
+          <p
+            className="recordings"
+            style={{
+              color: "var(--ink)",
+              opacity: 1,
+              fontSize: "0.875rem",
+              fontWeight: 500,
+              lineHeight: 1.35,
+              marginBottom: 10,
+            }}
+          >
+            {t.home.recordingsInRussian}
+          </p>
+        ) : null}
         <div className="keys">
-          {ACTIVITIES.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className="key"
-              aria-pressed={pressedKey === item.id}
-              onClick={() => {
-                onActivity(item.id);
-                setPressedKey(item.id);
-              }}
-            >
-              <KeyCap activity={item.id} name={item.name} short={item.short} />
-            </button>
-          ))}
+          {ACTIVITIES.map((item) => {
+            const words = t.activities[item.id];
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className="key"
+                aria-pressed={pressedKey === item.id}
+                onClick={() => {
+                  onActivity(item.id);
+                  setPressedKey(item.id);
+                }}
+              >
+                <KeyCap activity={item.id} name={words.name} short={words.short} />
+              </button>
+            );
+          })}
         </div>
       </div>
       <div className="time">
         <div className="row time-head">
           <label className="duration" htmlFor="duration">
-            <span className="full">Время · </span>
+            <span className="full">{t.home.timePrefix}</span>
             <span id="amount" ref={amountRef}>
-              {TIME_LABELS.map((text, index) => {
+              {times.map((text, index) => {
                 const base = index === time ? "now" : index < time ? "past" : "";
                 const className =
                   index === leavingIndex ? `${base} leaving`.trim() : base || undefined;
@@ -240,7 +262,7 @@ export function HomeControls({ state, phone, onActivity, onTime, onPieces }: Hom
               max={STOP_COUNT}
               step="1"
               value={time}
-              aria-label="Сколько времени"
+              aria-label={t.filter.time}
               aria-valuetext={label}
               onChange={changeTime}
               onPointerDown={startDrag}
@@ -261,8 +283,8 @@ export function HomeControls({ state, phone, onActivity, onTime, onPieces }: Hom
             </div>
           </div>
           <div className="row ends">
-            <span>20 минут</span>
-            <span>2 часа</span>
+            <span>{times[0]}</span>
+            <span>{times[STOP_COUNT]}</span>
           </div>
         </div>
         {phone ? toggle : null}

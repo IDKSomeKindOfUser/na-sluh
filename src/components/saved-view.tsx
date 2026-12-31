@@ -5,8 +5,9 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
 import { KIND_LABELS } from "@/home/format";
 import type { HomeEntry, Kind, Sitting } from "@/home/types";
-import { useLang } from "@/i18n/client";
+import { useLang, useTexts } from "@/i18n/client";
 import { localPath } from "@/i18n/lang";
+import { topicName } from "@/i18n/topics";
 import { filterSaved, type SavedFilters } from "@/marks/filter";
 import type { Status } from "@/marks/marks";
 import { loadSavedEntries, savedEntry } from "@/marks/saved-entries";
@@ -19,8 +20,8 @@ import { PendingLink } from "./pending-link";
 import { SelectField } from "./select-field";
 import { ShelfPanel } from "./shelf-panel";
 
-const KINDS = Object.entries(KIND_LABELS) as [Kind, string][];
-const SITTINGS = Object.entries(SITTING_LABELS) as [Sitting, string][];
+const KINDS = Object.keys(KIND_LABELS) as Kind[];
+const SITTINGS = Object.keys(SITTING_LABELS) as Sitting[];
 const EMPTY_FILTERS: SavedFilters = { query: "", topic: "", kind: "", sitting: "" };
 
 function filtersFromParams(query: string): SavedFilters {
@@ -30,8 +31,8 @@ function filtersFromParams(query: string): SavedFilters {
   return {
     query: (params.get("q") ?? "").slice(0, QUERY_LIMIT),
     topic: params.get("topic") ?? "",
-    kind: KINDS.some(([id]) => id === kind) ? kind : "",
-    sitting: SITTINGS.some(([id]) => id === sitting) ? sitting : "",
+    kind: KINDS.some((id) => id === kind) ? kind : "",
+    sitting: SITTINGS.some((id) => id === sitting) ? sitting : "",
   };
 }
 
@@ -69,6 +70,7 @@ function MarkSection({
 
 export function SavedView() {
   const lang = useLang();
+  const t = useTexts();
   const state = useShelf();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
@@ -172,7 +174,7 @@ export function SavedView() {
 
   const wantOpen = want.length > 0;
   const topics = Array.from(new Set(want.map((entry) => entry.topic))).sort((a, b) =>
-    a.localeCompare(b, "ru"),
+    topicName(lang, a).text.localeCompare(topicName(lang, b).text, lang),
   );
   const active: SavedFilters = {
     ...fields,
@@ -223,12 +225,12 @@ export function SavedView() {
               <form onSubmit={submit}>
                 <div className="filters">
                   <label>
-                    Поиск
+                    {t.search.label}
                     <span className="field">
                       <input
                         type="search"
                         name="q"
-                        placeholder="Название или автор"
+                        placeholder={t.search.placeholder}
                         maxLength={QUERY_LIMIT}
                         autoComplete="off"
                         value={active.query}
@@ -241,31 +243,40 @@ export function SavedView() {
                   </label>
                   <SelectField
                     name="topic"
-                    label="Тема"
+                    label={t.filter.topic}
                     value={active.topic}
                     options={[
-                      { value: "", label: "Все темы" },
-                      ...topics.map((topic) => ({ value: topic, label: topic })),
+                      { value: "", label: t.filter.allTopics },
+                      ...topics.map((topic) => {
+                        const name = topicName(lang, topic);
+                        return { value: topic, label: name.text, lang: name.lang };
+                      }),
                     ]}
                     onChange={(next) => change({ topic: next })}
                   />
                   <SelectField
                     name="kind"
-                    label="Формат"
+                    label={t.filter.format}
                     value={active.kind}
                     options={[
-                      { value: "", label: "Все форматы" },
-                      ...KINDS.map(([id, text]) => ({ value: id, label: text })),
+                      { value: "", label: t.filter.allFormats },
+                      ...(Object.entries(t.kinds) as [Kind, string][]).map(([id, text]) => ({
+                        value: id,
+                        label: text,
+                      })),
                     ]}
                     onChange={(next) => change({ kind: next })}
                   />
                   <SelectField
                     name="sitting"
-                    label="Длительность"
+                    label={t.saved.filterDuration}
                     value={active.sitting}
                     options={[
-                      { value: "", label: "Любая" },
-                      ...SITTINGS.map(([id, text]) => ({ value: id, label: text })),
+                      { value: "", label: t.saved.filterAny },
+                      ...(Object.entries(t.sittings) as [Sitting, string][]).map(([id, text]) => ({
+                        value: id,
+                        label: text,
+                      })),
                     ]}
                     onChange={(next) => change({ sitting: next })}
                   />
@@ -273,47 +284,52 @@ export function SavedView() {
               </form>
               <div className="row results">
                 {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
-                <span role="status">Найдено · {shown.length}</span>
+                <span role="status">{t.results.count(shown.length)}</span>
                 <button type="button" className="link" onClick={reset}>
-                  Сбросить фильтры
+                  {t.filters.reset}
                 </button>
               </div>
             </div>
-            <h2 className="sr">Результаты</h2>
+            <h2 className="sr">{t.results.heading}</h2>
           </Fold>
           <MovingPatch entries={shown} />
           <Fold open={!loading && wantOpen && shown.length === 0} className="fold-empty">
             <div className="empty wrap">
-              <h2>Ничего не найдено</h2>
-              <p>Измените запрос или сбросьте фильтры.</p>
+              <h2>{t.catalog.emptyTitle}</h2>
+              <p>{t.catalog.emptyText}</p>
             </div>
           </Fold>
           <Fold open={!loading && !wantOpen} className="fold-empty">
             <div className="empty wrap">
-              <h2>Пока ничего не отложено</h2>
+              <h2>{t.saved.nothingSaved}</h2>
               <p>
                 <PendingLink className="link" href={localPath(lang, "/catalog")}>
-                  В каталог
+                  {t.nav.toCatalog}
                 </PendingLink>
               </p>
             </div>
           </Fold>
-          <MarkSection id="on-heading" title="Слушаю" entries={on} open={on.length > 0} />
-          <MarkSection id="done-heading" title="Дослушано" entries={done} open={done.length > 0} />
-          <MarkSection id="no-heading" title="Не зашло" entries={no} open={no.length > 0} />
+          <MarkSection id="on-heading" title={t.mark.listening} entries={on} open={on.length > 0} />
+          <MarkSection
+            id="done-heading"
+            title={t.mark.done}
+            entries={done}
+            open={done.length > 0}
+          />
+          <MarkSection id="no-heading" title={t.mark.notForMe} entries={no} open={no.length > 0} />
         </>
       ) : failed ? (
         <div className="empty wrap saved-message">
-          <h2>Не получилось загрузить записи</h2>
-          <p>Отметки на месте. Проверьте интернет и попробуйте ещё раз.</p>
+          <h2>{t.saved.loadFailed}</h2>
+          <p>{t.saved.loadFailedText}</p>
           <button type="button" className="action" onClick={retry}>
-            <span className="cap">Попробовать ещё</span>
+            <span className="cap">{t.saved.retry}</span>
           </button>
         </div>
       ) : slow ? (
         <div className="empty wrap saved-message">
           {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
-          <p role="status">Загружаем…</p>
+          <p role="status">{t.saved.loading}</p>
         </div>
       ) : null}
       <ShelfPanel />

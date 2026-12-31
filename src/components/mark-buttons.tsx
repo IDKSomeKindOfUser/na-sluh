@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useTexts } from "@/i18n/client";
 import { setMark } from "@/marks/marks";
 import { updateShelf, useShelf } from "@/marks/use-shelf";
 import { Fold } from "./fold";
 import { BookmarkIcon, DoneIcon } from "./icons";
 
 export function MarkButtons({ slug }: { slug: string }) {
+  const t = useTexts();
   const state = useShelf();
   const mark = state === null ? undefined : state.shelf.marks[slug];
   const [live, setLive] = useState(false);
@@ -28,6 +30,8 @@ export function MarkButtons({ slug }: { slug: string }) {
 
   const want = mark === "want";
   const unsaved = state !== null && !state.saved;
+  const offWord = `${t.mark.stem}${t.mark.off}`;
+  const onWord = `${t.mark.stem}${t.mark.on}`;
 
   return (
     <>
@@ -36,15 +40,19 @@ export function MarkButtons({ slug }: { slug: string }) {
           type="button"
           className="link mark-want"
           aria-pressed={want}
-          aria-label={want ? "Отложено" : "Отложить"}
+          aria-label={want ? onWord : offWord}
           onClick={() => toggle("want")}
         >
           <BookmarkIcon />
           <span className="mark-label">
-            {"Отлож"}
+            {t.mark.stem}
             <span className="drum">
-              <span className="drum-word">{want ? "ено" : "ить"}</span>
-              <span className="drum-ghost" aria-hidden="true" data-other={want ? "ить" : "ено"} />
+              <span className="drum-word">{want ? t.mark.on : t.mark.off}</span>
+              <span
+                className="drum-ghost"
+                aria-hidden="true"
+                data-other={want ? t.mark.off : t.mark.on}
+              />
             </span>
           </span>
         </button>
@@ -55,13 +63,13 @@ export function MarkButtons({ slug }: { slug: string }) {
           onClick={() => toggle("done")}
         >
           <DoneIcon />
-          <span className="mark-label">Дослушано</span>
+          <span className="mark-label">{t.mark.done}</span>
         </button>
       </div>
       <Fold className="fold-alert" open={unsaved} grow={false}>
         {unsaved ? (
           <p className="mark-alert" role="alert">
-            Браузер не даёт сохранять отметки. Они пропадут после закрытия вкладки.
+            {t.mark.unsaved}
           </p>
         ) : null}
       </Fold>
