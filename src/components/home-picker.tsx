@@ -12,6 +12,7 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
+import { flushSync } from "react-dom";
 import { entryColor } from "@/home/drawn";
 import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
@@ -188,13 +189,13 @@ function layBelow({ el, opening }: Leaving, wash: Element) {
   window.addEventListener("scroll", follow, { passive: true });
 }
 
-/** Opens one part of the new screen in the circle of the wash. */
-function openPart(part: Element, cx: number, cy: number, radius: number) {
+/** Measure the new screen before any of the circles change its styles. */
+function openingFor(part: Element, cx: number, cy: number, radius: number) {
   const box = part.getBoundingClientRect();
   // The cover is turned, and the circle starts from its centre.
   const at = part.matches(".art") ? "50% 50%" : `${cx - box.left}px ${cy - box.top}px`;
   const frames = [0, radius].map((r) => ({ clipPath: `circle(${r}px at ${at})` }));
-  circles.add(part.animate(frames, WASH_TIMING));
+  return () => circles.add(part.animate(frames, WASH_TIMING));
 }
 
 /** How far from the centre the circle must come before a sliding part may move. */
@@ -242,6 +243,7 @@ export function HomePicker({
 }) {
   const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
+  const pendingPress = useRef<(() => void) | null>(null);
   const [warm, setWarm] = useState(false);
   const [crate, setCrate] = useState(false);
   const skipWashRef = useRef(false);
@@ -270,6 +272,7 @@ export function HomePicker({
   const syncAddress = useCallback(() => {
     const actual = parseAddress(window.location.search);
     if (stateHref(actual) === stateHref(stateRef.current)) return;
+    pendingPress.current = null;
     stateRef.current = actual;
     shuffleRef.current?.remove();
     leavingRef.current = takeScreen();
@@ -300,6 +303,7 @@ export function HomePicker({
 
   useLayoutEffect(() => {
     return () => {
+      pendingPress.current = null;
       for (const animation of fadeRef.current) animation.cancel();
       fadeRef.current = [];
       const layers = layersRef.current;
@@ -351,10 +355,10 @@ export function HomePicker({
     const { cx, cy, radius } = washCircle();
     const old = leavingRef.current;
     leavingRef.current = [];
+    const roots = document.querySelectorAll(`${FEATURE}, ${HEADING}, ${LIST}`);
+    const openings = [...roots].flatMap(partsOf).map((part) => openingFor(part, cx, cy, radius));
     for (const piece of old) layBelow(piece, wash);
-    for (const root of document.querySelectorAll(`${FEATURE}, ${HEADING}, ${LIST}`)) {
-      for (const part of partsOf(root)) openPart(part, cx, cy, radius);
-    }
+    for (const open of openings) open();
 
     const layerEl = document.createElement("div");
     layerEl.className = "wash-layer";
@@ -411,6 +415,7 @@ export function HomePicker({
     const list = document.querySelector(LIST);
     if (old.length === 0 || wash === null || list === null) return;
     const { cx, cy, radius } = washCircle();
+    const openList = openingFor(list, cx, cy, radius);
     // Where the new list is shorter nothing covers the old one, so it melts away.
     const melt = (el: HTMLElement, duration: number) => {
       el.animate([{ opacity: 1 }, { opacity: 0 }], {
@@ -425,7 +430,7 @@ export function HomePicker({
       piece.el.querySelector(":scope > .link")?.remove();
       melt(piece.el, piece.el.matches(".patch") ? WASH_DURATION : FAST_MS);
     }
-    openPart(list, cx, cy, radius);
+    openList();
     // One title at a time: the new one waits until the old one is gone. The link does not change.
     document.querySelector(`${HEADING} h2`)?.animate([{ opacity: 0 }, { opacity: 1 }], {
       duration: FAST_MS,
@@ -446,14 +451,19 @@ export function HomePicker({
     slidesRef.current = [];
     const { cx, cy, radius } = washCircle();
     const running = layersRef.current.at(-1)?.anim.playState === "running";
-    SLIDING.forEach((selector, index) => {
+    const moves = SLIDING.map((selector, index) => {
       const part = document.querySelector(selector);
       const top = from[index];
-      if (part === null || top === undefined) return;
+      if (part === null || top === undefined) return undefined;
       const shift = top - part.getBoundingClientRect().top;
-      if (Math.abs(shift) < 1) return;
+      if (Math.abs(shift) < 1) return undefined;
       // They start when the circle is near: earlier they would lie over the old text.
       const reach = washReachMs(slideReach(part, shift, cx, cy), radius);
+      return { part, shift, reach };
+    });
+    for (const move of moves) {
+      if (move === undefined) continue;
+      const { part, shift, reach } = move;
       slidesRef.current.push(
         part.animate([{ transform: `translateY(${shift}px)` }, { transform: "none" }], {
           duration: MOVE_MS,
@@ -462,18 +472,18 @@ export function HomePicker({
           fill: "backwards",
         }),
       );
-    });
+    }
   });
 
   const apply = useCallback((next: HomeState, keepShuffle = false) => {
     if (!keepShuffle) shuffleRef.current?.remove();
     stateRef.current = next;
-    keepScreenStill();
     leavingRef.current = takeScreen();
     // Read before the change; includes a slide still running, so it continues from there.
     slidingFromRef.current = SLIDING.map(
       (selector) => document.querySelector(selector)?.getBoundingClientRect().top,
     );
+    keepScreenStill();
     // Together, so the address never names a record that is not on the screen.
     window.history.replaceState(null, "", stateHref(next));
     setState(next);
@@ -489,17 +499,37 @@ export function HomePicker({
     apply({ ...next, slug: listed(current) && listed(next) ? current.slug : null });
   };
 
+  // Let the button and its gesture paint first. A second input must see the
+  // preceding choice even if it arrives before the browser draws that frame.
+  const afterPress = (change: () => void) => {
+    pendingPress.current?.();
+    if (prefersReducedMotion()) {
+      change();
+      return;
+    }
+    const commit = () => {
+      if (pendingPress.current !== commit) return;
+      pendingPress.current = null;
+      flushSync(change);
+    };
+    pendingPress.current = commit;
+    requestAnimationFrame(() => window.setTimeout(commit, 0));
+  };
+
   const chooseActivity = (activity: Activity) => {
-    if (activity !== stateRef.current.activity) choose({ activity });
+    afterPress(() => {
+      if (activity !== stateRef.current.activity) choose({ activity });
+    });
   };
 
   const chooseTime = (time: number) => {
+    pendingPress.current?.();
     if (time !== stateRef.current.time || stateRef.current.pieces) {
       choose({ time, pieces: false });
     }
   };
 
-  const togglePieces = () => choose({ pieces: !stateRef.current.pieces });
+  const togglePieces = () => afterPress(() => choose({ pieces: !stateRef.current.pieces }));
 
   const chooseAnother = () => {
     const current = stateRef.current;
@@ -595,7 +625,7 @@ export function HomePicker({
                 type="button"
                 className="link another"
                 data-none={pool.entries.length < 2 || undefined}
-                onClick={chooseAnother}
+                onClick={() => afterPress(chooseAnother)}
               >
                 <ShuffleIcon />
                 Другое
@@ -615,9 +645,7 @@ export function HomePicker({
   const controls = (
     <HomeControls
       key="controls"
-      activity={state.activity}
-      time={state.time}
-      pieces={state.pieces}
+      state={state}
       phone={phone}
       onActivity={chooseActivity}
       onTime={chooseTime}

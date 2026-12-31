@@ -3,11 +3,12 @@ import {
   type CSSProperties,
   type PointerEvent as ReactPointerEvent,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
 import { ACTIVITIES, TIME_LABELS } from "@/home/recommend";
-import type { Activity } from "@/home/types";
+import type { Activity, HomeState } from "@/home/types";
 import { kick } from "@/motion/moves";
 import { KeyCap } from "./cap";
 
@@ -16,24 +17,15 @@ const STOPS = Array.from({ length: TIME_LABELS.length }, (_, index) => index);
 const TOUCH_SLOP = 6;
 
 interface HomeControlsProps {
-  activity: Activity;
-  time: number;
-  pieces: boolean;
+  state: HomeState;
   phone: boolean;
   onActivity: (activity: Activity) => void;
   onTime: (time: number) => void;
   onPieces: () => void;
 }
 
-export function HomeControls({
-  activity,
-  time,
-  pieces,
-  phone,
-  onActivity,
-  onTime,
-  onPieces,
-}: HomeControlsProps) {
+export function HomeControls({ state, phone, onActivity, onTime, onPieces }: HomeControlsProps) {
+  const { time } = state;
   const label = TIME_LABELS[time] ?? TIME_LABELS[1];
   const knob = (time / STOP_COUNT) * 100;
   const scaleRef = useRef<HTMLDivElement>(null);
@@ -49,6 +41,14 @@ export function HomeControls({
   } | null>(null);
   const pendingTimeRef = useRef(time);
   const [leavingIndex, setLeavingIndex] = useState<number | null>(null);
+
+  // The key and switch can paint before the picker replaces the record.
+  const [pressedKey, setPressedKey] = useState(state.activity);
+  const [pressedPieces, setPressedPieces] = useState(state.pieces);
+  useLayoutEffect(() => {
+    setPressedKey(state.activity);
+    setPressedPieces(state.pieces);
+  }, [state]);
 
   useEffect(() => {
     if (dragRef.current !== null || pendingTimeRef.current === time) return;
@@ -163,7 +163,15 @@ export function HomeControls({
   // On a phone the switch stands to the right of the slider, on a computer above it.
   // Its place in the page follows, so Tab goes in the order on the screen.
   const toggle = (
-    <button className="toggle" type="button" aria-pressed={pieces} onClick={onPieces}>
+    <button
+      className="toggle"
+      type="button"
+      aria-pressed={pressedPieces}
+      onClick={() => {
+        onPieces();
+        setPressedPieces((pressed) => !pressed);
+      }}
+    >
       <span className="switch" aria-hidden="true">
         <span className="traveller">
           <span className="ball" />
@@ -183,8 +191,11 @@ export function HomeControls({
               key={item.id}
               type="button"
               className="key"
-              aria-pressed={activity === item.id}
-              onClick={() => onActivity(item.id)}
+              aria-pressed={pressedKey === item.id}
+              onClick={() => {
+                onActivity(item.id);
+                setPressedKey(item.id);
+              }}
             >
               <KeyCap activity={item.id} name={item.name} short={item.short} />
             </button>

@@ -115,8 +115,8 @@ function makeStack(host: HTMLElement, feature: HTMLElement, art: HTMLElement): H
   const stack = document.createElement("div");
   stack.className = "shuffle-stack";
   stack.setAttribute("aria-hidden", "true");
-  host.append(stack);
   placeStack(stack, feature, art);
+  host.append(stack);
   return stack;
 }
 
