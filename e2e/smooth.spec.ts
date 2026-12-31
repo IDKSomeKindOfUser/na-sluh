@@ -176,17 +176,40 @@ test("the controls slide when the new record is taller or shorter", async ({ pag
     index === null ? page.locator(".another") : page.locator(".key").nth(index),
   );
   for (const [order, button] of presses.entries()) {
-    const tops = await watch<number>(
-      page,
-      900,
-      `() => document.querySelector("main .controls").getBoundingClientRect().top + window.scrollY`,
-      () => button.evaluate((el: HTMLElement) => el.click()),
-    );
-    const way = Math.abs((tops.at(-1) ?? 0) - (tops[0] ?? 0));
+    // The slide itself is stopped and stepped by hand, so a slow frame cannot decide the result.
+    const slide = await button.evaluate(async (el: HTMLElement) => {
+      const controls = document.querySelector("main .controls") as HTMLElement;
+      const top = () => controls.getBoundingClientRect().top + window.scrollY;
+      const before = top();
+      el.click();
+      await Promise.resolve();
+      const animation = controls
+        .getAnimations()
+        .find((found) =>
+          (found.effect as KeyframeEffect).getKeyframes().some((frame) => "transform" in frame),
+        );
+      if (animation === undefined) return { before, after: top(), path: null };
+      const timing = (animation.effect as KeyframeEffect).getTiming();
+      const delay = Number(timing.delay);
+      animation.pause();
+      animation.currentTime = delay;
+      const from = top();
+      animation.currentTime = delay + Number(timing.duration) / 4;
+      const between = top();
+      animation.finish();
+      return { before, after: top(), path: { from, between } };
+    });
+    await expect(page.locator(".wash > *")).toHaveCount(0);
+    const way = Math.abs(slide.after - slide.before);
     if (way < 8) continue;
     moved += 1;
-    const steps = tops.slice(1).map((top, i) => Math.abs(top - (tops[i] ?? top)));
-    expect(Math.max(...steps), `press ${order}: ${way}px`).toBeLessThan(way * 0.8);
+    const label = `press ${order}: ${way}px`;
+    expect(slide.path, label).not.toBeNull();
+    const from = slide.path?.from ?? Number.NaN;
+    const between = slide.path?.between ?? Number.NaN;
+    expect(Math.abs(from - slide.before), label).toBeLessThanOrEqual(1);
+    expect(between, label).toBeGreaterThan(Math.min(slide.before, slide.after));
+    expect(between, label).toBeLessThan(Math.max(slide.before, slide.after));
   }
   const phone = (page.viewportSize()?.width ?? 0) <= 740;
   if (!phone) expect(moved).toBeGreaterThan(0);

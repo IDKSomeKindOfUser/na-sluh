@@ -142,7 +142,8 @@ function isCircleClip(frame: KeyframeSnapshot): boolean {
 }
 
 function circleCentre(clip: string): { x: number; y: number } | null {
-  const match = /circle\([^)]*?\bat\s+(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s*\)/i.exec(clip);
+  // Firefox writes the radius as `calc(…)`, so the brackets before "at" may be nested.
+  const match = /circle\(.*?\bat\s+(-?[\d.]+)(?:px)?\s+(-?[\d.]+)(?:px)?\s*\)/i.exec(clip);
   if (match?.[1] === undefined || match[2] === undefined) return null;
   return { x: Number(match[1]), y: Number(match[2]) };
 }

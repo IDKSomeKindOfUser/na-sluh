@@ -3,8 +3,10 @@ import addedLinks from "../data/added-links.json";
 import covers from "../data/covers.json";
 import legacy from "../data/legacy-items.json";
 import linkFacts from "../data/link-facts.json";
+import shows from "../data/podcast-shows.json";
 import { PAGE_SIZE, QUERY_LIMIT, SITTING_LABELS } from "../src/catalog/filters";
 import { type LegacyData, prepareLegacy } from "../src/catalog/legacy";
+import type { PodcastShow } from "../src/catalog/shows";
 import { KIND_LABELS } from "../src/home/format";
 import { ACTIVITIES } from "../src/home/recommend";
 import type { Activity, Kind, Sitting } from "../src/home/types";
@@ -82,6 +84,23 @@ for (const [order, record] of prepared.entries()) {
     cover: record.entry.cover ?? null,
     addedOn: record.entry.addedOn ?? null,
     links,
+  });
+}
+
+for (const [index, show] of (shows as PodcastShow[]).entries()) {
+  published.push({
+    order: prepared.length + index,
+    legacyId: "",
+    slug: show.slug,
+    title: show.title,
+    author: show.author,
+    kind: "podcast",
+    topicId: show.topicId,
+    activities: show.activities,
+    sitting: show.sitting,
+    cover: null,
+    addedOn: null,
+    links: [{ url: show.link, isSearch: false, position: 0 }],
   });
 }
 
