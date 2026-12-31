@@ -19,7 +19,7 @@ const ru = {
   googlePolicy: "Политика конфиденциальности Google",
   youtubeTerms: "Условия использования YouTube",
   youtubeLoad:
-    "Когда вы включаете книгу с YouTube, страница загружает скрипт с youtube.com и плеер с youtube-nocookie.com. Google получает запрос посетителя и может хранить данные в браузере.",
+    "Когда вы включаете книгу с YouTube, страница загружает скрипт с youtube.com и плеер с youtube-nocookie.com. Google получает запрос посетителя и может хранить данные в браузере. Если вы нажали «Войти в YouTube», сайт запоминает это в браузере, и дальше плеер загружается с youtube.com: ему доступен ваш вход.",
   librivox:
     "Звук книг LibriVox загружается с archive.org, а выпусков подкастов — с серверов их площадок. Эти сайты видят запрос посетителя. Ссылки на akniga открывают akniga.org, и этот сайт тоже видит запрос.",
   contact: {
@@ -47,7 +47,7 @@ const en: typeof ru = {
   googlePolicy: "Google Privacy Policy",
   youtubeTerms: "YouTube Terms of Service",
   youtubeLoad:
-    "When you play a book from YouTube, the page loads a script from youtube.com and a player from youtube-nocookie.com. Google receives the visitor's request and may store data in the browser.",
+    "When you play a book from YouTube, the page loads a script from youtube.com and a player from youtube-nocookie.com. Google receives the visitor's request and may store data in the browser. If you have pressed “Sign in to YouTube”, the site remembers it in the browser and loads the player from youtube.com from then on, where your sign-in applies.",
   librivox:
     "Audio for LibriVox books is loaded from archive.org, and podcast episodes come from their hosts' servers. These sites see the visitor's request. Links to akniga open akniga.org, and that site also sees the request.",
   contact: {

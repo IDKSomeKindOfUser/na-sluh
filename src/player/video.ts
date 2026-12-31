@@ -2,6 +2,12 @@
 
 const API_URL = "https://www.youtube.com/iframe_api";
 const FRAME_HOST = "https://www.youtube-nocookie.com";
+// The cookieless host never sees the visitor's YouTube login, so a visitor who
+// asked to sign in gets the player from youtube.com from then on.
+const SIGNED_IN_HOST = "https://www.youtube.com";
+const SIGN_IN_KEY = "nasluh-yt-signin";
+export const SIGN_IN_URL =
+  "https://accounts.google.com/ServiceLogin?service=youtube&continue=https%3A%2F%2Fwww.youtube.com%2F";
 const POLL_MS = 250;
 
 interface YtPlayer {
@@ -101,6 +107,26 @@ function stopPolling(): void {
   if (polling === undefined) return;
   clearInterval(polling);
   polling = undefined;
+}
+
+let signInAsked = false;
+
+export function allowSignIn(): void {
+  signInAsked = true;
+  try {
+    localStorage.setItem(SIGN_IN_KEY, "1");
+  } catch {
+    // Storage is closed: the choice lasts until the page is left.
+  }
+}
+
+function frameHost(): string {
+  try {
+    if (localStorage.getItem(SIGN_IN_KEY) === "1") return SIGNED_IN_HOST;
+  } catch {
+    // Storage is closed: only the choice made on this page counts.
+  }
+  return signInAsked ? SIGNED_IN_HOST : FRAME_HOST;
 }
 
 function deckOfHost(): HTMLElement | null {
@@ -286,7 +312,7 @@ function maybeCreatePlayer(): void {
   try {
     created = new Ctor(box, {
       videoId: currentSession.videoId,
-      host: FRAME_HOST,
+      host: frameHost(),
       width: "100%",
       height: "100%",
       playerVars: { playsinline: 1, rel: 0, origin: location.origin },
