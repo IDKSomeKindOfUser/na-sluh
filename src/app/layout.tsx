@@ -14,6 +14,10 @@ import "./keys.css";
 import "./cards.css";
 import "./marks.css";
 import "./controls.css";
+import "./deck.css";
+import "./fresh.css";
+import "./toys.css";
+import "./shuffle.css";
 
 const onest = Onest({
   subsets: ["latin", "cyrillic"],
