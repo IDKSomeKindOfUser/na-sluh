@@ -57,7 +57,7 @@ test("English pages link only to English pages", async ({ page }) => {
 test("a choice in the address is drawn on the English home page too", async ({ request }) => {
   const title = async (path: string) => {
     const html = await (await request.get(path)).text();
-    return /<h1[^>]*>(.*?)<\/h1>/s.exec(html)?.[1]?.replace(/<[^>]+>/g, "");
+    return /<h1[^>]*>([\s\S]*?)<\/h1>/.exec(html)?.[1]?.replace(/<[^>]+>/g, "");
   };
   for (const query of ["", "?do=train", "?do=sleep&time=120"]) {
     expect(await title(`/en${query}`), query).toBe(await title(`/${query}`));
