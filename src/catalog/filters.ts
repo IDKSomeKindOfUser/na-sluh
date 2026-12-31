@@ -1,16 +1,13 @@
 import { kindEnum, sittingEnum } from "@/db/schema";
 import type { Kind, Sitting } from "@/home/types";
+import { type Lang, localPath } from "@/i18n/lang";
+
+export { SITTING_LABELS } from "./sitting-labels";
 
 export const PAGE_SIZE = 24;
 /** A topic is offered in the filter once it has this many records. */
 export const TOPIC_THRESHOLD = 10;
 export const QUERY_LIMIT = 100;
-
-export const SITTING_LABELS: Record<Sitting, string> = {
-  short: "20–30 минут",
-  hour: "45–90 минут",
-  parts: "Кусками",
-};
 
 /** What the visitor chose in the catalogue. It lives in the page address. */
 export interface CatalogFilters {
@@ -68,7 +65,7 @@ export function parseFilters(
   };
 }
 
-export function catalogHref(filters: CatalogFilters): string {
+export function catalogHref(filters: CatalogFilters, lang: Lang = "ru"): string {
   const params = new URLSearchParams();
   if (filters.query !== "") params.set("q", filters.query);
   if (filters.topic !== null) params.set("topic", filters.topic);
@@ -76,7 +73,7 @@ export function catalogHref(filters: CatalogFilters): string {
   if (filters.sitting !== null) params.set("sitting", filters.sitting);
   if (filters.page !== 1) params.set("page", String(filters.page));
   const query = params.toString();
-  return query === "" ? "/catalog" : `/catalog?${query}`;
+  return localPath(lang, query === "" ? "/catalog" : `/catalog?${query}`);
 }
 
 export function searchTerms(query: string): string[] {

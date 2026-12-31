@@ -1,5 +1,6 @@
 import { ACTIVITIES, TIME_MINUTES } from "@/home/recommend";
 import type { Activity, HomeState } from "@/home/types";
+import { type Lang, localPath } from "@/i18n/lang";
 
 const DEFAULT_ACTIVITY: Activity = "cook";
 const DEFAULT_TIME = 1;
@@ -24,7 +25,7 @@ export function parseState(params: Record<string, string | string[] | undefined>
   return { activity, time, pieces, slug };
 }
 
-export function stateHref(state: HomeState): string {
+export function stateHref(state: HomeState, lang: Lang = "ru"): string {
   const parts: string[] = [];
   if (state.activity !== DEFAULT_ACTIVITY) parts.push(`do=${state.activity}`);
   if (state.time !== DEFAULT_TIME) {
@@ -33,5 +34,5 @@ export function stateHref(state: HomeState): string {
   }
   if (state.pieces) parts.push("pieces=1");
   if (state.slug !== null) parts.push(`pick=${state.slug}`);
-  return parts.length === 0 ? "/" : `/?${parts.join("&")}`;
+  return localPath(lang, parts.length === 0 ? "/" : `/?${parts.join("&")}`);
 }

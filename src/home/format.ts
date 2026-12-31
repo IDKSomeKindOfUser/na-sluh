@@ -1,4 +1,5 @@
 import type { Kind } from "@/home/types";
+import type { Lang } from "@/i18n/lang";
 
 export const DEFAULT_COLOR = "#086775";
 
@@ -29,16 +30,21 @@ export function inkFor(color: string): "#ffffff" | "#111111" | "#000000" {
   return "#000000";
 }
 
-export function formatDuration(minutes: number): string {
+export function formatDuration(minutes: number, lang: Lang = "ru"): string {
   const hours = Math.floor(minutes / 60);
   const rest = minutes % 60;
+  if (lang === "en") {
+    if (hours === 0) return `${rest} min`;
+    if (rest === 0) return `${hours} h`;
+    return `${hours} h ${rest} min`;
+  }
   if (hours === 0) return `${rest} мин`;
   if (rest === 0) return `${hours} ч`;
   return `${hours} ч ${rest} мин`;
 }
 
-export function formatEpisodeDuration(seconds: number): string {
-  return formatDuration(Math.max(1, Math.round(seconds / 60)));
+export function formatEpisodeDuration(seconds: number, lang: Lang = "ru"): string {
+  return formatDuration(Math.max(1, Math.round(seconds / 60)), lang);
 }
 
 export function titleSize(title: string): "" | "long" | "longer" {

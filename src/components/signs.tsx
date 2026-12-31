@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from "react";
 import { caption, hash } from "@/home/drawn";
+import { TOPIC_ID_BY_NAME } from "@/i18n/topics";
 
 interface Paint {
   fill?: string;
@@ -391,33 +392,10 @@ function sign(topic: string, index: number, seed: number): ReactNode {
   }
 }
 
-// Topic names come from legacy.ts: client code gets the name, never the import.
-const TOPIC_BY_NAME: Record<string, string> = {
-  Игры: "games",
-  Кино: "film",
-  AI: "ai",
-  "Искусственный интеллект": "ai",
-  Наука: "sci",
-  История: "hist",
-  Бизнес: "biz",
-  Художка: "fic",
-  Проза: "fic",
-  Детективы: "detective",
-  Детектив: "detective",
-  "Фантастика и фэнтези": "fantasy",
-  Классика: "classic",
-  Психология: "psychology",
-  Здоровье: "health",
-  Путешествия: "travel",
-  Языки: "languages",
-  Детское: "kids",
-  Детям: "kids",
-};
-
 /** Drawn cover «Знаки»: the same slug, title and topic always give the same picture. */
 export function DrawnCover({ slug, title, topic }: { slug: string; title: string; topic: string }) {
   const seed = hash(slug);
-  const id = TOPIC_BY_NAME[topic] ?? "";
+  const id = TOPIC_ID_BY_NAME[topic] ?? "";
   const index = seed % 3;
   const mirror = seed & 1 && id !== "languages" && id !== "biz" ? -1 : 1;
   const scale = (72 + ((seed >>> 15) % 16)) / 100;

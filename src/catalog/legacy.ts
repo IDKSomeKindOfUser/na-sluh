@@ -71,7 +71,7 @@ export interface PreparedEntry {
   links: NewLink[];
 }
 
-const TOPIC_ROWS = [
+export const TOPIC_ROWS = [
   { id: "games", name: "Игры", position: 0 },
   { id: "film", name: "Кино", position: 1 },
   { id: "ai", name: "AI", position: 2 },
@@ -89,7 +89,7 @@ const TOPIC_ROWS = [
   { id: "kids", name: "Детское", position: 14 },
 ];
 
-const SOURCE_ROWS = [
+export const SOURCE_ROWS = [
   { id: "yandex-books", name: "Яндекс Книги", host: "books.yandex.ru" },
   { id: "yandex-music", name: "Яндекс Музыка", host: "music.yandex.ru" },
   { id: "youtube", name: "YouTube", host: "www.youtube.com" },
