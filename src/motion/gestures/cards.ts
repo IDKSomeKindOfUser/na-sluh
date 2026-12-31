@@ -65,7 +65,7 @@ export const gestures: Gesture[] = [
     },
   },
   {
-    selector: 'header nav a[href="/catalog"]',
+    selector: 'header nav a[href="/catalog"], header nav a[href="/en/catalog"]',
     press(el) {
       parts(el, ".i-catalogue rect", (rect, i) => {
         kick(rect, { y: -3.5, r: -6 }, 620, (HOPS[i % 4] ?? 0) * 60);

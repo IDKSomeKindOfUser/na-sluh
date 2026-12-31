@@ -5,6 +5,8 @@ import { type FormEvent, useEffect, useRef, useState } from "react";
 import { QUERY_LIMIT, SITTING_LABELS } from "@/catalog/filters";
 import { KIND_LABELS } from "@/home/format";
 import type { HomeEntry, Kind, Sitting } from "@/home/types";
+import { useLang } from "@/i18n/client";
+import { localPath } from "@/i18n/lang";
 import { filterSaved, type SavedFilters } from "@/marks/filter";
 import type { Status } from "@/marks/marks";
 import { loadSavedEntries, savedEntry } from "@/marks/saved-entries";
@@ -66,6 +68,7 @@ function MarkSection({
 }
 
 export function SavedView() {
+  const lang = useLang();
   const state = useShelf();
   const searchParams = useSearchParams();
   const queryString = searchParams.toString();
@@ -181,7 +184,11 @@ export function SavedView() {
     const query = savedQuery(next);
     ownWritesRef.current.add(query);
     lastWrittenRef.current = query;
-    window.history.replaceState(null, "", query === "" ? "/saved" : `/saved?${query}`);
+    window.history.replaceState(
+      null,
+      "",
+      localPath(lang, query === "" ? "/saved" : `/saved?${query}`),
+    );
   };
   const change = (patch: Partial<SavedFilters>) => {
     keepScreenStill();
@@ -285,7 +292,7 @@ export function SavedView() {
             <div className="empty wrap">
               <h2>Пока ничего не отложено</h2>
               <p>
-                <PendingLink className="link" href="/catalog">
+                <PendingLink className="link" href={localPath(lang, "/catalog")}>
                   В каталог
                 </PendingLink>
               </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { stripLang } from "@/i18n/lang";
 import { setFlyingCover } from "./flying-cover";
 
 interface ActiveViewTransition {
@@ -71,7 +72,8 @@ export function TransitionOrigin() {
 
       const anchor = sameOriginLink(event.target);
       if (anchor === null) return;
-      setFlyingCover(/^\/item\/([^/]+)$/.exec(anchor.pathname)?.[1] ?? null);
+      const { path } = stripLang(anchor.pathname);
+      setFlyingCover(/^\/item\/([^/]+)$/.exec(path)?.[1] ?? null);
 
       let x = event.clientX;
       let y = event.clientY;

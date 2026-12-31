@@ -12,7 +12,7 @@ function springOf(el: Element): string {
 
 /** The save bookmark in the header dips, as the saved list receives a record. */
 function dip(): void {
-  const savedNav = document.querySelector('header a[href="/saved"]');
+  const savedNav = document.querySelector('header a[href="/saved"], header a[href="/en/saved"]');
   if (savedNav === null) return;
   parts(savedNav, ".i-bookmark", (el) => kick(el, { y: 4, sy: 0.1 }, 640));
 }
@@ -117,7 +117,7 @@ export const gestures: Gesture[] = [
     },
   },
   {
-    selector: 'header a[href="/saved"]',
+    selector: 'header a[href="/saved"], header a[href="/en/saved"]',
     press() {
       dip();
     },

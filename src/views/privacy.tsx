@@ -4,14 +4,17 @@ import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
+import { type Lang, localPath } from "@/i18n/lang";
 
-export const metadata: Metadata = {
-  title: "Конфиденциальность — На слух",
-  description: "Что сайт «На слух» хранит в браузере и какие запросы уходят на другие сайты.",
-  alternates: { canonical: "/privacy" },
-};
+export function privacyMetadata(lang: Lang): Metadata {
+  return {
+    title: "Конфиденциальность — На слух",
+    description: "Что сайт «На слух» хранит в браузере и какие запросы уходят на другие сайты.",
+    alternates: { canonical: localPath(lang, "/privacy") },
+  };
+}
 
-export default function PrivacyPage() {
+export function PrivacyPageView({ lang }: { lang: Lang }) {
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
 
@@ -22,7 +25,7 @@ export default function PrivacyPage() {
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader />
+        <SiteHeader lang={lang} />
         <main id="main" tabIndex={-1} className="browse privacy">
           <div className="wrap">
             <h1>Конфиденциальность</h1>

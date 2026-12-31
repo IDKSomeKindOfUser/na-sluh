@@ -4,6 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
+import { useLang } from "@/i18n/client";
+import { localPath } from "@/i18n/lang";
 import { keepScreenStill } from "@/motion/still";
 import {
   attachVideo,
@@ -53,6 +55,7 @@ export default function VideoDeck() {
 }
 
 function OpenVideoDeck() {
+  const lang = useLang();
   const root = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
@@ -436,7 +439,7 @@ function OpenVideoDeck() {
               <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
                 Условия YouTube
               </a>
-              <Link href="/privacy">Конфиденциальность</Link>
+              <Link href={localPath(lang, "/privacy")}>Конфиденциальность</Link>
             </div>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { type Lang, localPath } from "@/i18n/lang";
 import { BookmarkIcon, CatalogueIcon, LogoIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
@@ -23,10 +24,15 @@ function Reel() {
   );
 }
 
-export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
+export function SiteHeader({ lang, current }: { lang: Lang; current?: "catalog" | "saved" }) {
   return (
     <header className="row wrap">
-      <PendingLink href="/" className="brand" aria-label="На слух" draggable={false}>
+      <PendingLink
+        href={localPath(lang, "/")}
+        className="brand"
+        aria-label="На слух"
+        draggable={false}
+      >
         <LogoIcon />
         <span className="label" aria-hidden="true">
           {[..."На слух"].map((char) => (
@@ -48,7 +54,7 @@ export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
       <nav aria-label="Разделы">
         {/* The catalogue is rendered on request, so it is loaded in full ahead of the click. */}
         <PendingLink
-          href="/catalog"
+          href={localPath(lang, "/catalog")}
           prefetch
           aria-current={current === "catalog" ? "page" : undefined}
         >
@@ -56,7 +62,7 @@ export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
           Каталог
         </PendingLink>
         <PendingLink
-          href="/saved"
+          href={localPath(lang, "/saved")}
           aria-label="Отложенное"
           aria-current={current === "saved" ? "page" : undefined}
         >

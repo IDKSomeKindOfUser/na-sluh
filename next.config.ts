@@ -42,11 +42,18 @@ const nextConfig: NextConfig = {
     return {
       beforeFiles: [
         // The bare home page is static. With a choice in the address the server draws that choice.
-        ...["do", "time", "pieces", "pick"].map((key) => ({
-          source: "/",
-          destination: "/with-query/home",
-          has: [{ type: "query" as const, key }],
-        })),
+        ...["do", "time", "pieces", "pick"].flatMap((key) => [
+          {
+            source: "/",
+            destination: "/with-query/home",
+            has: [{ type: "query" as const, key }],
+          },
+          {
+            source: "/en",
+            destination: "/en/with-query/home",
+            has: [{ type: "query" as const, key }],
+          },
+        ]),
       ],
     };
   },
@@ -56,11 +63,11 @@ const nextConfig: NextConfig = {
       { source: "/sitemap.xml", headers: [cacheHeader] },
       // Next marks the catalogue as uncacheable, but it holds nothing personal. Only documents:
       // a failed router request answers 200 with the error inside and must not be kept.
-      {
-        source: "/catalog",
-        missing: [{ type: "header", key: "rsc" }],
+      ...["/catalog", "/en/catalog"].map((source) => ({
+        source,
+        missing: [{ type: "header" as const, key: "rsc" }],
         headers: [{ key: "Vercel-CDN-Cache-Control", value: cacheHeader.value }],
-      },
+      })),
       {
         source: "/covers/:path*",
         headers: [
@@ -74,10 +81,10 @@ const nextConfig: NextConfig = {
         source: "/:icon(icon-192.png|icon-512.png|icon-maskable-512.png|og.png)",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },
-      {
-        source: "/with-query/:path*",
+      ...["/with-query/:path*", "/en/with-query/:path*"].map((source) => ({
+        source,
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
-      },
+      })),
     ];
   },
 };

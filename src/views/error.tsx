@@ -4,12 +4,7 @@ import type { CSSProperties } from "react";
 import { useEffect } from "react";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 
-export default function ErrorPage({
-  retry,
-}: {
-  error: Error & { digest?: string };
-  retry: () => void;
-}) {
+export function ErrorView({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   useEffect(() => {
     document.documentElement.style.backgroundColor = DEFAULT_COLOR;
   }, []);

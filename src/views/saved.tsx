@@ -5,15 +5,16 @@ import { PageTransition } from "@/components/page-transition";
 import { SavedView } from "@/components/saved-view";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
+import type { Lang } from "@/i18n/lang";
 
-export const revalidate = 3600;
+export function savedMetadata(_lang: Lang): Metadata {
+  return {
+    title: "Отложенное — На слух",
+    robots: { index: false, follow: false },
+  };
+}
 
-export const metadata: Metadata = {
-  title: "Отложенное — На слух",
-  robots: { index: false, follow: false },
-};
-
-export default function SavedPage() {
+export function SavedPageView({ lang }: { lang: Lang }) {
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
 
@@ -24,7 +25,7 @@ export default function SavedPage() {
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader current="saved" />
+        <SiteHeader lang={lang} current="saved" />
         <main id="main" tabIndex={-1} className="browse">
           <div className="wrap">
             <h1>Отложенное</h1>

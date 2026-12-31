@@ -5,7 +5,7 @@ const baseURL = "http://localhost:3100";
 export default defineConfig({
   testDir: "e2e",
   retries: 0,
-  use: { baseURL, browserName: "chromium", trace: "retain-on-failure" },
+  use: { baseURL, browserName: "chromium", locale: "ru-RU", trace: "retain-on-failure" },
   projects: [
     { name: "desktop", use: { viewport: { width: 1440, height: 900 } } },
     {

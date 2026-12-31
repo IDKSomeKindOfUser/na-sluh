@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type CSSProperties, cache } from "react";
-import { entryBySlug, similarTo, sitemapEntries } from "@/catalog/queries";
+import { entryBySlug, similarTo } from "@/catalog/queries";
 import { BookListen } from "@/components/book-listen";
 import { ChannelVideos } from "@/components/channel-videos";
 import { Art } from "@/components/cover";
@@ -19,22 +19,14 @@ import { sharedDatabase } from "@/db/client";
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { ACTIVITIES } from "@/home/recommend";
+import { type Lang, localPath } from "@/i18n/lang";
 import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
-
-export const revalidate = 3600;
 
 const getEntry = cache(async (slug: string) => {
   return entryBySlug(await sharedDatabase(), slug);
 });
 
-// Links load records ahead only when the build has drawn at least one of them.
-export async function generateStaticParams() {
-  const slugs = await sitemapEntries(await sharedDatabase());
-  return slugs.slice(0, 300).map((slug) => ({ slug }));
-}
-
-export async function generateMetadata({ params }: PageProps<"/item/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
+export async function itemMetadata(lang: Lang, slug: string): Promise<Metadata> {
   const entry = await getEntry(slug);
   if (entry === null) {
     return {
@@ -46,7 +38,7 @@ export async function generateMetadata({ params }: PageProps<"/item/[slug]">): P
   const note = entry.note?.trim();
   const base = `${entry.author} · ${KIND_LABELS[entry.kind]} · ${entry.topic}`;
   const description = note ? `${base}. ${note}` : base;
-  const canonical = `/item/${entry.slug}`;
+  const canonical = localPath(lang, `/item/${entry.slug}`);
   const image =
     entry.cover === null
       ? DEFAULT_OG_IMAGE
@@ -78,8 +70,7 @@ export async function generateMetadata({ params }: PageProps<"/item/[slug]">): P
   };
 }
 
-export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
-  const { slug } = await params;
+export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string }) {
   const db = await sharedDatabase();
   const entry = await getEntry(slug);
   if (entry === null) notFound();
@@ -116,15 +107,15 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader />
+        <SiteHeader lang={lang} />
         <main id="main" tabIndex={-1} className="detail">
           <div className="wrap">
-            <PendingLink href="/catalog" className="back">
+            <PendingLink href={localPath(lang, "/catalog")} className="back">
               <BackIcon />
               Каталог
             </PendingLink>
             <article className="feature">
-              <Art entry={entry} linked={false} />
+              <Art entry={entry} linked={false} lang={lang} />
               <RecordSpin />
               <div className={size === "" ? "copy" : `copy ${size}`}>
                 <div className="meta">
@@ -211,7 +202,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                 color={bg}
               />
             ) : null}
-            {channelUrl === undefined ? null : <ChannelVideos url={channelUrl} />}
+            {channelUrl === undefined ? null : <ChannelVideos url={channelUrl} lang={lang} />}
             <BookListen
               slug={entry.slug}
               show={entry.title}
@@ -226,7 +217,9 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
               color={bg}
             />
           </div>
-          {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
+          {similar.length > 0 ? (
+            <RecordBlocks heading="Похожее" entries={similar} lang={lang} />
+          ) : null}
         </main>
       </div>
     </PageTransition>

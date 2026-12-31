@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { type MouseEvent, useEffect, useRef } from "react";
+import { useLang } from "@/i18n/client";
+import { localPath } from "@/i18n/lang";
 import { cue, ease, type Spring, spring } from "@/motion/spring";
 
 const LINE =
@@ -21,6 +23,8 @@ interface Winding {
 /** The empty search result: the tangled tape, and a reset that winds it into the reel. */
 export function Tangle() {
   const router = useRouter();
+  const lang = useLang();
+  const catalogHref = localPath(lang, "/catalog");
   const svgRef = useRef<SVGSVGElement>(null);
   const winding = useRef<Winding | null>(null);
   const leaving = useRef(false);
@@ -48,14 +52,14 @@ export function Tangle() {
     paint(0);
     const queue = cue();
     winding.current = { pull, queue };
-    router.prefetch("/catalog");
+    router.prefetch(catalogHref);
 
     return () => {
       pull.stop();
       queue.stop();
       winding.current = null;
     };
-  }, [router]);
+  }, [router, catalogHref]);
 
   const reset = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
@@ -67,7 +71,7 @@ export function Tangle() {
     if (leaving.current) return;
     leaving.current = true;
     current.pull.to(1);
-    current.queue.play([[NAVIGATE_AT, () => router.push("/catalog", { scroll: false })]]);
+    current.queue.play([[NAVIGATE_AT, () => router.push(catalogHref, { scroll: false })]]);
   };
 
   return (
@@ -96,7 +100,7 @@ export function Tangle() {
           <circle cx="65" cy="76" r="8" fill="var(--black)" stroke="none" />
         </g>
       </svg>
-      <Link className="action tangle-reset" href="/catalog" prefetch onClick={reset}>
+      <Link className="action tangle-reset" href={catalogHref} prefetch onClick={reset}>
         <span className="cap">Сбросить</span>
       </Link>
     </div>

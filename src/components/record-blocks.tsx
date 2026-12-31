@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
+import { type Lang, localPath } from "@/i18n/lang";
 import { Cover } from "./cover";
 import { FlyingCover } from "./flying-cover";
 import { ArrowIcon } from "./icons";
@@ -11,10 +12,12 @@ export function RecordCard({
   entry,
   neighbour,
   loading,
+  lang,
 }: {
   entry: HomeEntry;
   neighbour: HomeEntry;
   loading: "lazy" | "eager";
+  lang: Lang;
 }) {
   const bg = entryColor(entry);
   const next = entryColor(neighbour);
@@ -22,7 +25,7 @@ export function RecordCard({
   return (
     <PendingLink
       className="block"
-      href={`/item/${entry.slug}`}
+      href={localPath(lang, `/item/${entry.slug}`)}
       style={{ "--bg": bg, "--ink": inkFor(bg), "--neighbour": next } as CSSProperties}
     >
       <FlyingCover slug={entry.slug}>
@@ -52,10 +55,12 @@ export function RecordCard({
 /** `seen` is how many cards the first screen shows: their covers do not wait for the layout. */
 function RecordPatch({
   entries,
+  lang,
   className,
   seen = 0,
 }: {
   entries: HomeEntry[];
+  lang: Lang;
   className?: string;
   seen?: number;
 }) {
@@ -67,6 +72,7 @@ function RecordPatch({
           entry={entry}
           neighbour={entries[(index + 1) % entries.length] ?? entry}
           loading={index < seen ? "eager" : "lazy"}
+          lang={lang}
         />
       ))}
     </div>
@@ -76,22 +82,24 @@ function RecordPatch({
 export function RecordBlocks({
   heading,
   entries,
+  lang,
   seen,
 }: {
   heading: string;
   entries: HomeEntry[];
+  lang: Lang;
   seen?: number;
 }) {
   return (
     <section className="more">
       <div className="section-head wrap">
         <h2>{heading}</h2>
-        <PendingLink className="link" href="/catalog">
+        <PendingLink className="link" href={localPath(lang, "/catalog")}>
           Весь каталог
           <ArrowIcon />
         </PendingLink>
       </div>
-      <RecordPatch entries={entries} seen={seen} />
+      <RecordPatch entries={entries} lang={lang} seen={seen} />
     </section>
   );
 }

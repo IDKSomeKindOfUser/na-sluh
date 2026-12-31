@@ -1,4 +1,5 @@
 import type { HomeEntry } from "@/home/types";
+import { type Lang, localPath } from "@/i18n/lang";
 import { FlyingCover } from "./flying-cover";
 import { PendingLink } from "./pending-link";
 import { DrawnCover } from "./signs";
@@ -32,9 +33,11 @@ export function Cover({
 
 export function Art({
   entry,
+  lang,
   linked = true,
 }: {
   entry: Pick<HomeEntry, "slug" | "title" | "topic" | "cover">;
+  lang: Lang;
   linked?: boolean;
 }) {
   const cover = entry.cover;
@@ -68,7 +71,7 @@ export function Art({
   return (
     <PendingLink
       className={className}
-      href={`/item/${entry.slug}`}
+      href={localPath(lang, `/item/${entry.slug}`)}
       aria-label={`Подробнее о «${entry.title}»`}
       tabIndex={-1}
     >

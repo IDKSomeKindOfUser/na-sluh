@@ -4,6 +4,8 @@ import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
+import { useLang } from "@/i18n/client";
+import { stripLang } from "@/i18n/lang";
 import { reducedMotion } from "@/motion/engine";
 import { keepScreenStill } from "@/motion/still";
 import { Cover } from "./cover";
@@ -80,7 +82,8 @@ interface PatchSnapshot {
 
 function slugOf(element: Element): string {
   const href = element.getAttribute("href") ?? "";
-  return href.startsWith("/item/") ? href.slice("/item/".length) : "";
+  const { path } = stripLang(href);
+  return path.startsWith("/item/") ? path.slice("/item/".length) : "";
 }
 
 /** Where the pictures of the cards are, counted from the corner of the mosaic. */
@@ -263,6 +266,7 @@ function takeSnapshot(
  * places, the new ones appear and the old ones melt. `seen` is how many the first screen shows.
  */
 export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?: number }) {
+  const lang = useLang();
   const rootRef = useRef<HTMLDivElement>(null);
   const snapshotRef = useRef<PatchSnapshot>({
     order: [],
@@ -655,6 +659,7 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
           entry={entry}
           neighbour={entries[(index + 1) % entries.length] ?? entry}
           loading={index < seen ? "eager" : "lazy"}
+          lang={lang}
         />
       ))}
       {/* Ghosts are divs, so :last-of-type among the card links still finds the last card. */}

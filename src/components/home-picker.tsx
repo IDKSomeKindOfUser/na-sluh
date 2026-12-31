@@ -18,6 +18,8 @@ import { DEFAULT_COLOR, formatDuration, inkFor, KIND_LABELS, titleSize } from "@
 import { ACTIVITIES, currentPick, nextSlug, otherPicks, poolFor } from "@/home/recommend";
 import { parseState, stateHref } from "@/home/state";
 import type { Activity, HomeEntry, HomeState } from "@/home/types";
+import { useLang } from "@/i18n/client";
+import { localPath } from "@/i18n/lang";
 import { createShuffle, primeCovers, type ShuffleController } from "@/motion/shuffle";
 import { keepScreenStill } from "@/motion/still";
 import { AddressWatcher } from "./address-watcher";
@@ -241,6 +243,7 @@ export function HomePicker({
   initialState: HomeState;
   children?: ReactNode;
 }) {
+  const lang = useLang();
   const [state, setState] = useState<HomeState>(() => initialState);
   const stateRef = useRef(state);
   const pendingPress = useRef<(() => void) | null>(null);
@@ -475,19 +478,22 @@ export function HomePicker({
     }
   });
 
-  const apply = useCallback((next: HomeState, keepShuffle = false) => {
-    if (!keepShuffle) shuffleRef.current?.remove();
-    stateRef.current = next;
-    leavingRef.current = takeScreen();
-    // Read before the change; includes a slide still running, so it continues from there.
-    slidingFromRef.current = SLIDING.map(
-      (selector) => document.querySelector(selector)?.getBoundingClientRect().top,
-    );
-    keepScreenStill();
-    // Together, so the address never names a record that is not on the screen.
-    window.history.replaceState(null, "", stateHref(next));
-    setState(next);
-  }, []);
+  const apply = useCallback(
+    (next: HomeState, keepShuffle = false) => {
+      if (!keepShuffle) shuffleRef.current?.remove();
+      stateRef.current = next;
+      leavingRef.current = takeScreen();
+      // Read before the change; includes a slide still running, so it continues from there.
+      slidingFromRef.current = SLIDING.map(
+        (selector) => document.querySelector(selector)?.getBoundingClientRect().top,
+      );
+      keepScreenStill();
+      // Together, so the address never names a record that is not on the screen.
+      window.history.replaceState(null, "", stateHref(next, lang));
+      setState(next);
+    },
+    [lang],
+  );
 
   // A pick stays only if it was in the list before the change and is in the new one:
   // a record named by the address but never on the screen must not surface later.
@@ -582,7 +588,7 @@ export function HomePicker({
         </div>
       ) : (
         <>
-          <Art entry={pick} />
+          <Art entry={pick} lang={lang} />
           <div className={size === "" ? "copy" : `copy ${size}`}>
             <div className="meta">
               <SoundIcon />
@@ -595,7 +601,7 @@ export function HomePicker({
               ) : null}
             </div>
             <h1>
-              <PendingLink href={`/item/${pick.slug}`}>{pick.title}</PendingLink>
+              <PendingLink href={localPath(lang, `/item/${pick.slug}`)}>{pick.title}</PendingLink>
             </h1>
             {kindLabel !== null && pick.author.toLowerCase() !== kindLabel.toLowerCase() ? (
               <p className="author">{pick.author}</p>
@@ -654,7 +660,13 @@ export function HomePicker({
   );
 
   const more = (
-    <RecordBlocks key="more" heading={heading} entries={other} seen={warm ? other.length : 0} />
+    <RecordBlocks
+      key="more"
+      heading={heading}
+      entries={other}
+      lang={lang}
+      seen={warm ? other.length : 0}
+    />
   );
 
   // The crate must not compete with the cover on the screen for the network.

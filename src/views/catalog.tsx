@@ -21,6 +21,7 @@ import { Tangle } from "@/components/tangle";
 import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
+import { type Lang, localPath } from "@/i18n/lang";
 import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
 
 const CATALOG_TITLE = `Каталог — ${SITE_NAME}`;
@@ -66,12 +67,15 @@ function loadCatalog(filters: CatalogFilters): Promise<CatalogData> {
   );
 }
 
-export async function generateMetadata({ searchParams }: PageProps<"/catalog">): Promise<Metadata> {
-  const requested = parseFilters(await searchParams);
+export async function catalogMetadata(
+  lang: Lang,
+  searchParams: Record<string, string | string[] | undefined>,
+): Promise<Metadata> {
+  const requested = parseFilters(searchParams);
   const filtered = isFilteredCatalog(requested);
   // A number past the end shows the last page, so the canonical address names what is shown.
   const page = !filtered && requested.page > 1 ? (await loadCatalog(requested)).result.page : 1;
-  const canonical = page > 1 ? `/catalog?page=${page}` : "/catalog";
+  const canonical = localPath(lang, page > 1 ? `/catalog?page=${page}` : "/catalog");
 
   return {
     title: CATALOG_TITLE,
@@ -96,17 +100,24 @@ export async function generateMetadata({ searchParams }: PageProps<"/catalog">):
   };
 }
 
-export default async function CatalogPage({ searchParams }: PageProps<"/catalog">) {
+export async function CatalogPageView({
+  lang,
+  searchParams,
+}: {
+  lang: Lang;
+  searchParams: Record<string, string | string[] | undefined>;
+}) {
   // Rendered on the server for every address: the client router assumes that one path always
   // leads to one route, so a static copy for the bare address would also answer for the filters.
-  const requested = parseFilters(await searchParams);
+  const requested = parseFilters(searchParams);
   const { topics, filters, result } = await loadCatalog(requested);
 
   const bg = DEFAULT_COLOR;
   const ink = inkFor(bg);
-  const previous = result.page > 1 ? catalogHref({ ...filters, page: result.page - 1 }) : null;
+  const previous =
+    result.page > 1 ? catalogHref({ ...filters, page: result.page - 1 }, lang) : null;
   const next =
-    result.page < result.pages ? catalogHref({ ...filters, page: result.page + 1 }) : null;
+    result.page < result.pages ? catalogHref({ ...filters, page: result.page + 1 }, lang) : null;
 
   return (
     <PageTransition>
@@ -115,7 +126,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader current="catalog" />
+        <SiteHeader lang={lang} current="catalog" />
         <main id="main" tabIndex={-1} className="browse">
           <CatalogPendingProvider>
             <div className="wrap">

@@ -1,5 +1,6 @@
 import { OutIcon } from "@/components/icons";
 import { formatEpisodeDuration } from "@/home/format";
+import { type Lang, localPath } from "@/i18n/lang";
 import { loadChannelVideos } from "@/youtube/load";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("ru-RU", {
@@ -18,7 +19,7 @@ function formatDate(publishedAt: string): string {
     .join(" ");
 }
 
-export async function ChannelVideos({ url }: { url: string }) {
+export async function ChannelVideos({ url, lang }: { url: string; lang: Lang }) {
   const videos = await loadChannelVideos(url);
   if (videos.length === 0) return null;
 
@@ -55,7 +56,7 @@ export async function ChannelVideos({ url }: { url: string }) {
         <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
           Условия YouTube
         </a>{" "}
-        <a href="/privacy">Конфиденциальность</a>
+        <a href={localPath(lang, "/privacy")}>Конфиденциальность</a>
       </p>
     </section>
   );
