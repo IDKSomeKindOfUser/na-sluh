@@ -775,7 +775,7 @@ export function HomePicker({
                 className={`sleeve${shape}`}
                 style={{ "--bg": color, "--ink": inkFor(color) } as CSSProperties}
               >
-                <Cover entry={entry} loading="eager" />
+                <Cover entry={entry} loading="eager" lang={lang} />
               </span>
             );
           })}

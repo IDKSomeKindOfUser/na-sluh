@@ -1,4 +1,5 @@
 import type { Texts } from "./ru";
+import { SHARED } from "./shared";
 
 export const en: Texts = {
   site: {
@@ -10,12 +11,7 @@ export const en: Texts = {
     speed: (speed: number) => `${speed}×`,
     dateLocale: "en-GB",
   },
-  kinds: {
-    podcast: "Podcast",
-    youtube: "YouTube channel",
-    audiobook: "Audiobook",
-    audio_drama: "Audio drama",
-  },
+  kinds: SHARED.en.kinds,
   sittings: {
     short: "20–30 minutes",
     hour: "45–90 minutes",
@@ -74,7 +70,7 @@ export const en: Texts = {
     paid: "paid",
     whereToListen: "Where to listen",
     listenHere: "Listen here",
-    allCatalog: "Full catalog",
+    allCatalog: SHARED.en.allCatalog,
   },
   action: {
     search: "Search",
@@ -170,7 +166,7 @@ export const en: Texts = {
     youtubeTerms: "YouTube Terms",
   },
   cover: {
-    detailsAria: (title: string) => `More about “${title}”`,
+    detailsAria: SHARED.en.detailsAria,
   },
   fresh: {
     heading: "Latest episodes",
@@ -219,7 +215,7 @@ export const en: Texts = {
     downloadName: "na-sluh-otmetki.json",
   },
   signs: {
-    noCover: "No cover",
+    noCover: SHARED.en.noCover,
   },
   tangle: {
     reset: "Reset",

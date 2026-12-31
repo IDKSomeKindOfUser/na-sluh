@@ -1,5 +1,6 @@
 import type { HomeEntry } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
+import { sharedTexts } from "@/i18n/shared";
 import { FlyingCover } from "./flying-cover";
 import { PendingLink } from "./pending-link";
 import { DrawnCover } from "./signs";
@@ -9,12 +10,14 @@ const RINGS = [219, 242, 269, 299];
 export function Cover({
   entry,
   loading,
+  lang,
 }: {
   entry: Pick<HomeEntry, "cover" | "slug" | "title" | "topic">;
+  lang: Lang;
   loading?: "lazy" | "eager";
 }) {
   if (entry.cover === null) {
-    return <DrawnCover slug={entry.slug} title={entry.title} topic={entry.topic} />;
+    return <DrawnCover slug={entry.slug} title={entry.title} topic={entry.topic} lang={lang} />;
   }
   const { src, width, height } = entry.cover;
   return (
@@ -62,7 +65,7 @@ export function Art({
       </span>
       <FlyingCover slug={entry.slug}>
         <span className="sleeve">
-          <Cover entry={entry} />
+          <Cover entry={entry} lang={lang} />
         </span>
       </FlyingCover>
     </>
@@ -72,7 +75,7 @@ export function Art({
     <PendingLink
       className={className}
       href={localPath(lang, `/item/${entry.slug}`)}
-      aria-label={`Подробнее о «${entry.title}»`}
+      aria-label={sharedTexts(lang).detailsAria(entry.title)}
       tabIndex={-1}
     >
       {content}

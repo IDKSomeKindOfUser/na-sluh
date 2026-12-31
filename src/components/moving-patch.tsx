@@ -2,10 +2,11 @@
 
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { entryColor } from "@/home/drawn";
-import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
+import { formatDuration, inkFor } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { useLang } from "@/i18n/client";
 import { stripLang } from "@/i18n/lang";
+import { sharedTexts } from "@/i18n/shared";
 import { reducedMotion } from "@/motion/engine";
 import { keepScreenStill } from "@/motion/still";
 import { Cover } from "./cover";
@@ -126,6 +127,7 @@ function carryCover(root: DOMRect, element: HTMLElement, from: Box): Animation |
 }
 
 function GhostCard({ ghost }: { ghost: GhostEntry }) {
+  const lang = useLang();
   const { entry } = ghost;
   const bg = entryColor(entry);
   const duration = entry.link.durationMinutes;
@@ -167,10 +169,11 @@ function GhostCard({ ghost }: { ghost: GhostEntry }) {
           visibility: ghost.into === undefined ? undefined : "hidden",
         }}
       >
-        <Cover entry={entry} loading="eager" />
+        <Cover entry={entry} loading="eager" lang={lang} />
       </div>
       <div>
         <h3
+          lang="ru"
           style={{
             fontSize: ghost.h3,
             fontWeight: ghost.h3Weight,
@@ -188,11 +191,11 @@ function GhostCard({ ghost }: { ghost: GhostEntry }) {
             marginTop: ghost.pMargin,
           }}
         >
-          {KIND_LABELS[entry.kind]}
+          {sharedTexts(lang).kinds[entry.kind]}
           {duration !== null ? (
             <>
               {" · "}
-              <span className="nowrap">{formatDuration(duration)}</span>
+              <span className="nowrap">{formatDuration(duration, lang)}</span>
             </>
           ) : null}
         </p>

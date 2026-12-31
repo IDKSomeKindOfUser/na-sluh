@@ -1,7 +1,8 @@
 import { SITTING_LABELS } from "@/catalog/sitting-labels";
-import { KIND_LABELS } from "@/home/format";
+
 import { ACTIVITIES, TIME_LABELS } from "@/home/recommend";
 import { SITE_DESCRIPTION, SITE_NAME } from "@/site";
+import { SHARED } from "./shared";
 
 type ActivityId = (typeof ACTIVITIES)[number]["id"];
 type ActivityText = { name: string; short: string; heading: string };
@@ -21,7 +22,7 @@ export const ru = {
     speed: (speed: number) => `${String(speed).replace(".", ",")}×`,
     dateLocale: "ru-RU",
   },
-  kinds: KIND_LABELS,
+  kinds: SHARED.ru.kinds,
   sittings: SITTING_LABELS,
   times,
   activities,
@@ -70,7 +71,7 @@ export const ru = {
     paid: "платно",
     whereToListen: "Где слушать",
     listenHere: "Слушать здесь",
-    allCatalog: "Весь каталог",
+    allCatalog: SHARED.ru.allCatalog,
   },
   action: {
     search: "Искать",
@@ -166,7 +167,7 @@ export const ru = {
     youtubeTerms: "Условия YouTube",
   },
   cover: {
-    detailsAria: (title: string) => `Подробнее о «${title}»`,
+    detailsAria: SHARED.ru.detailsAria,
   },
   fresh: {
     heading: "Свежие выпуски",
@@ -215,7 +216,7 @@ export const ru = {
     downloadName: "na-sluh-otmetki.json",
   },
   signs: {
-    noCover: "Без обложки",
+    noCover: SHARED.ru.noCover,
   },
   tangle: {
     reset: "Сбросить",

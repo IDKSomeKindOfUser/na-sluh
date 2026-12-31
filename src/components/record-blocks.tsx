@@ -1,8 +1,9 @@
 import type { CSSProperties } from "react";
 import { entryColor } from "@/home/drawn";
-import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
+import { formatDuration, inkFor } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
+import { sharedTexts } from "@/i18n/shared";
 import { Cover } from "./cover";
 import { FlyingCover } from "./flying-cover";
 import { ArrowIcon } from "./icons";
@@ -33,17 +34,17 @@ export function RecordCard({
           <span className="record" aria-hidden="true">
             <span className="disc" />
           </span>
-          <Cover entry={entry} loading={loading} />
+          <Cover entry={entry} loading={loading} lang={lang} />
         </div>
       </FlyingCover>
       <div>
-        <h3>{entry.title}</h3>
+        <h3 lang="ru">{entry.title}</h3>
         <p>
-          {KIND_LABELS[entry.kind]}
+          {sharedTexts(lang).kinds[entry.kind]}
           {duration !== null ? (
             <>
               {" · "}
-              <span className="nowrap">{formatDuration(duration)}</span>
+              <span className="nowrap">{formatDuration(duration, lang)}</span>
             </>
           ) : null}
         </p>
@@ -95,7 +96,7 @@ export function RecordBlocks({
       <div className="section-head wrap">
         <h2>{heading}</h2>
         <PendingLink className="link" href={localPath(lang, "/catalog")}>
-          Весь каталог
+          {sharedTexts(lang).allCatalog}
           <ArrowIcon />
         </PendingLink>
       </div>

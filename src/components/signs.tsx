@@ -1,5 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { caption, hash } from "@/home/drawn";
+import type { Lang } from "@/i18n/lang";
+import { sharedTexts } from "@/i18n/shared";
 import { TOPIC_ID_BY_NAME } from "@/i18n/topics";
 
 interface Paint {
@@ -393,7 +395,17 @@ function sign(topic: string, index: number, seed: number): ReactNode {
 }
 
 /** Drawn cover «Знаки»: the same slug, title and topic always give the same picture. */
-export function DrawnCover({ slug, title, topic }: { slug: string; title: string; topic: string }) {
+export function DrawnCover({
+  slug,
+  title,
+  topic,
+  lang = "ru",
+}: {
+  slug: string;
+  title: string;
+  topic: string;
+  lang?: Lang;
+}) {
   const seed = hash(slug);
   const id = TOPIC_ID_BY_NAME[topic] ?? "";
   const index = seed % 3;
@@ -403,7 +415,12 @@ export function DrawnCover({ slug, title, topic }: { slug: string; title: string
   const y = 76 + ((seed >>> 20) % 7);
   const { lines, size } = caption(title);
   return (
-    <svg className="missing" viewBox="0 0 200 200" role="img" aria-label="Без обложки">
+    <svg
+      className="missing"
+      viewBox="0 0 200 200"
+      role="img"
+      aria-label={sharedTexts(lang).noCover}
+    >
       <rect width="200" height="200" fill="var(--bg)" />
       <Dot
         x={49 + ((seed >>> 6) % 103)}
@@ -416,7 +433,7 @@ export function DrawnCover({ slug, title, topic }: { slug: string; title: string
         {sign(id, index, seed)}
       </g>
       <Path d="M0 158H200V200H0Z" fill="var(--ink)" />
-      <g fill="var(--bg)" fontSize={size} fontWeight={800} textAnchor="middle">
+      <g lang="ru" fill="var(--bg)" fontSize={size} fontWeight={800} textAnchor="middle">
         {lines.map((line, i) => (
           <text
             key={`${i}:${line}`}
