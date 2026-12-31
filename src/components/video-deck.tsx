@@ -18,7 +18,12 @@ import {
   skip,
   toggle,
 } from "@/player/player";
-import { currentTrack, type SleepOption, SPEEDS } from "@/player/state";
+import {
+  currentTrack,
+  type Status as PlayerStatus,
+  type SleepOption,
+  SPEEDS,
+} from "@/player/state";
 import { formatClock } from "@/player/time";
 import { usePlayer, useShown } from "@/player/use-player";
 import { OutIcon } from "./icons";
@@ -56,6 +61,11 @@ function OpenVideoDeck() {
   ];
   const root = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const playRef = useRef<HTMLButtonElement>(null);
+  const pendingRetryFocus = useRef(false);
+  const focusBefore = useRef(false);
+  const previousStatus = useRef<PlayerStatus | null>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   const foldRef = useRef<HTMLButtonElement>(null);
   const expandedBefore = useRef(false);
@@ -63,6 +73,11 @@ function OpenVideoDeck() {
   const pathname = usePathname();
 
   const status = useShown((state) => state.status);
+  focusBefore.current =
+    typeof document !== "undefined" &&
+    root.current !== null &&
+    document.activeElement !== null &&
+    root.current.contains(document.activeElement);
   const track = useShown((state) => currentTrack(state));
   const position = useShown((state) => state.position);
   const duration = useShown((state) => state.duration);
@@ -101,7 +116,7 @@ function OpenVideoDeck() {
   // biome-ignore lint/correctness/useExhaustiveDependencies: a new page gets inert after navigation
   useEffect(() => {
     if (!sheet || !expanded) return;
-    const pages = [...document.querySelectorAll<HTMLElement>(".page")];
+    const pages = [...document.querySelectorAll<HTMLElement>(".page, .skip")];
     const before = pages.map((page) => page.inert);
     for (const page of pages) page.inert = true;
     return () => {
@@ -110,6 +125,35 @@ function OpenVideoDeck() {
       });
     };
   }, [sheet, expanded, pathname]);
+
+  useEffect(() => {
+    const before = previousStatus.current ?? status;
+    previousStatus.current = status;
+    const active = document.activeElement;
+    const inside = root.current !== null && active !== null && root.current.contains(active);
+    if (status === "failed") {
+      if (before !== "failed" && (focusBefore.current || pendingRetryFocus.current)) {
+        retryRef.current?.focus({ preventScroll: true });
+      }
+      pendingRetryFocus.current = false;
+      return;
+    }
+    if (
+      pendingRetryFocus.current &&
+      before !== status &&
+      (status === "playing" || status === "paused")
+    ) {
+      pendingRetryFocus.current = false;
+      if (
+        active === null ||
+        active === document.body ||
+        active === document.documentElement ||
+        inside
+      ) {
+        playRef.current?.focus({ preventScroll: true });
+      }
+    }
+  }, [status]);
 
   useEffect(() => {
     const was = expandedBefore.current;
@@ -321,7 +365,15 @@ function OpenVideoDeck() {
             </div>
             <div className="video-trouble" hidden={!failed}>
               <span>{t.video.unavailable}</span>
-              <button type="button" className="video-retry" onClick={() => retry()}>
+              <button
+                ref={retryRef}
+                type="button"
+                className="video-retry"
+                onClick={() => {
+                  pendingRetryFocus.current = true;
+                  retry();
+                }}
+              >
                 {t.video.retry}
               </button>
               <a href={watchUrl} target="_blank" rel="noopener noreferrer">
@@ -349,6 +401,7 @@ function OpenVideoDeck() {
               </span>
             </button>
             <button
+              ref={playRef}
               type="button"
               className="video-key video-play"
               aria-label={playName}
@@ -491,6 +544,8 @@ function OpenVideoDeck() {
         </button>
         <span className="video-mini-progress" aria-hidden="true" />
       </div>
+      {/* The visible message is hidden until the failure, so it cannot announce itself. */}
+      <output className="sr">{failed ? t.video.unavailable : ""}</output>
     </section>
   );
 }

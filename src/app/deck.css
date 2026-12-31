@@ -16,6 +16,7 @@ html[data-deck] .page {
   position: fixed;
   z-index: 150;
   inset: auto 0 0;
+  --accent-text: #ffcaa8;
   color: var(--ink);
   pointer-events: none;
   will-change: transform;
@@ -27,6 +28,7 @@ html[data-deck] .page {
 @supports (color: hsl(from red h s l)) {
   .deck {
     --accent: hsl(from var(--bg) calc(h + 190) 96 72);
+    --accent-text: hsl(from var(--accent) h s calc(l + 7));
   }
 }
 
@@ -234,7 +236,7 @@ html[data-deck] .page {
 
 .tape-note {
   flex: none;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
 }
 

@@ -205,6 +205,7 @@ export function ShelfPanel() {
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [added, setAdded] = useState(false);
   const [removedRows, setRemovedRows] = useState<RemovedRows | null>(null);
   const [latestRemovedUrl, setLatestRemovedUrl] = useState<string | null>(null);
   const [focusTarget, setFocusTarget] = useState<FocusTarget | null>(null);
@@ -268,7 +269,12 @@ export function ShelfPanel() {
     urlError: t.shelf.urlError,
     imported: t.shelf.imported,
   };
-  const statusText = latestRemoved === null ? "" : t.shelf.removedStatus(latestRemoved.link.title);
+  const statusText =
+    latestRemoved !== null
+      ? t.shelf.removedStatus(latestRemoved.link.title)
+      : added
+        ? t.shelf.addedStatus
+        : "";
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -293,7 +299,9 @@ export function ShelfPanel() {
       setNotice(null);
       setRemovedRows(null);
       setLatestRemovedUrl(null);
+      setAdded(true);
     } else if (outcome === "url") {
+      setAdded(false);
       setNotice({
         kind: "alert",
         key: "urlError",
@@ -301,6 +309,7 @@ export function ShelfPanel() {
       });
       urlInputRef.current?.focus();
     } else if (outcome === "full") {
+      setAdded(false);
       setNotice({
         kind: "alert",
         key: "full",
@@ -308,6 +317,7 @@ export function ShelfPanel() {
       });
       urlInputRef.current?.focus();
     } else {
+      setAdded(false);
       setNotice({ kind: "alert", key: "duplicate", source: "address" });
       urlInputRef.current?.focus();
     }
@@ -339,6 +349,7 @@ export function ShelfPanel() {
     }
     updateShelf((shelf) => removeLink(shelf, target));
     if (link === undefined) return;
+    setAdded(false);
     setRemovedRows((current) => {
       const order = current === null ? links.map((item) => item.url) : [...current.order];
       const known = new Set(order);
@@ -429,6 +440,7 @@ export function ShelfPanel() {
     });
     setLatestRemovedUrl((current) => (current === link.url ? null : current));
     setNotice((current) => (current !== null && current.source === "restore" ? null : current));
+    setAdded(false);
     setFocusTarget({ kind: "row", url: link.url });
   };
 
@@ -451,6 +463,7 @@ export function ShelfPanel() {
     if (file === undefined) return;
 
     const seq = ++loadSeq.current;
+    setAdded(false);
     if (file.size > MAX_FILE_BYTES) {
       keepScreenStill();
       setNotice({ kind: "alert", key: "fileError", source: "file" });

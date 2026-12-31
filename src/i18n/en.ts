@@ -111,7 +111,7 @@ export const en: Texts = {
     chapters: (count: number) => `Chapters: ${count}`,
     readBy: (name: string) => `Read by ${name}. `,
     librivoxNote: "LibriVox recording, public domain.",
-    librivoxAria: "Book page on LibriVox (opens in a new tab)",
+    librivoxAria: "Page on LibriVox (opens in a new tab)",
     librivoxLink: "Page on LibriVox",
   },
   player: {
@@ -201,6 +201,7 @@ export const en: Texts = {
     removeAria: (title: string) => `Remove “${title}”`,
     remove: "Remove",
     removedStatus: (title: string) => `Link removed: ${title}`,
+    addedStatus: "Link added",
     urlError: "Enter an address starting with http:// or https://",
     imported: "Marks added from the file.",
     heading: "My shelf",

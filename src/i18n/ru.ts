@@ -112,7 +112,7 @@ export const ru = {
     chapters: (count: number) => `Главы: ${count}`,
     readBy: (name: string) => `Читает ${name}. `,
     librivoxNote: "Запись LibriVox, общественное достояние.",
-    librivoxAria: "Страница книги на LibriVox (в новой вкладке)",
+    librivoxAria: "Страница на LibriVox (в новой вкладке)",
     librivoxLink: "Страница на LibriVox",
   },
   player: {
@@ -202,6 +202,7 @@ export const ru = {
     removeAria: (title: string) => `Убрать «${title}»`,
     remove: "Убрать",
     removedStatus: (title: string) => `Ссылка убрана: ${title}`,
+    addedStatus: "Ссылка добавлена",
     urlError: "Нужен адрес, начинающийся с http:// или https://",
     imported: "Отметки из файла добавлены.",
     heading: "Моя полка",

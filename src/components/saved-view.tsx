@@ -83,6 +83,8 @@ export function SavedView() {
   const [attempt, setAttempt] = useState(0);
   const [slow, setSlow] = useState(false);
   const [, setVersion] = useState(0);
+  const retryRef = useRef<HTMLButtonElement>(null);
+  const refocusRetry = useRef(false);
   const unknownRef = useRef(new Set<string>());
 
   const markedSlugs = state === null ? [] : Object.keys(state.shelf.marks);
@@ -150,6 +152,17 @@ export function SavedView() {
     };
   }, [state === null, marksKey, attempt]);
 
+  useEffect(() => {
+    if (failed) {
+      if (refocusRetry.current) {
+        refocusRetry.current = false;
+        retryRef.current?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (!loading) refocusRetry.current = false;
+  }, [failed, loading]);
+
   if (state === null) return null;
 
   const marks = state.shelf.marks;
@@ -207,6 +220,7 @@ export function SavedView() {
     event.preventDefault();
   };
   const retry = () => {
+    refocusRetry.current = true;
     setFailed(false);
     setAttempt((value) => value + 1);
   };
@@ -320,9 +334,11 @@ export function SavedView() {
         </>
       ) : failed ? (
         <div className="empty wrap saved-message">
-          <h2>{t.saved.loadFailed}</h2>
-          <p>{t.saved.loadFailedText}</p>
-          <button type="button" className="action" onClick={retry}>
+          <div role="alert">
+            <h2>{t.saved.loadFailed}</h2>
+            <p>{t.saved.loadFailedText}</p>
+          </div>
+          <button ref={retryRef} type="button" className="action" onClick={retry}>
             <span className="cap">{t.saved.retry}</span>
           </button>
         </div>

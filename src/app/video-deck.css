@@ -11,6 +11,7 @@ html[data-video] {
   --video-case: #232323;
   --video-lower: 240px;
   --accent: #fc9873;
+  --accent-text: #ffd2bd;
   position: fixed;
   z-index: 150;
   top: clamp(84px, 12vh, 120px);
@@ -34,6 +35,7 @@ html[data-video] {
 @supports (color: hsl(from red h s l)) {
   .video-deck {
     --accent: hsl(from var(--bg) calc(h + 190) 96 72);
+    --accent-text: hsl(from var(--accent) h s calc(l + 7));
   }
 }
 
@@ -339,7 +341,7 @@ html[data-video] {
   padding-inline: 5px;
   font-size: 0.94rem;
   font-weight: 700;
-  color: var(--accent);
+  color: var(--accent-text);
   white-space: nowrap;
 }
 
@@ -420,7 +422,7 @@ html[data-video] {
 }
 
 .video-trouble > span {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .video-retry {
@@ -437,7 +439,7 @@ html[data-video] {
   align-items: center;
   gap: 0.3em;
   min-height: 44px;
-  color: var(--accent);
+  color: var(--accent-text);
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 3px;
