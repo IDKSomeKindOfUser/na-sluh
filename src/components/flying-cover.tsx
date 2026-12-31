@@ -28,7 +28,13 @@ export function FlyingCover({ slug, children }: { slug: string; children: ReactN
     () => false,
   );
   return (
-    <ViewTransition name={`cover-${slug}`} share={flies ? "cover" : "none"} default="none">
+    // The key: React forgets a name only when its boundary goes, not when the name changes.
+    <ViewTransition
+      key={slug}
+      name={`cover-${slug}`}
+      share={flies ? "cover" : "none"}
+      default="none"
+    >
       {children}
     </ViewTransition>
   );
