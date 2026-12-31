@@ -111,7 +111,7 @@ function emptyReport(): BookReport {
  * One short line: the message goes to a public log. A database error of Drizzle carries
  * the whole query with book titles, so only its cause is kept.
  */
-function errorLine(error: unknown): string {
+export function errorLine(error: unknown): string {
   const source =
     error instanceof Error && "params" in error ? (error.cause ?? "Ошибка базы данных") : error;
   const message = source instanceof Error ? source.message : String(source);
@@ -159,7 +159,7 @@ async function readSitemaps(
 }
 
 /** Makes authors from the catalogue string "Иванов Иван, Петров Пётр и Сидоров Семён". */
-function splitAuthors(author: string): string[] {
+export function splitAuthors(author: string): string[] {
   return author
     .split(/\s*,\s*(?:и\s+)?|\s+и\s+/u)
     .map((name) => name.trim())
