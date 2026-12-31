@@ -17,6 +17,7 @@ import "./cards.css";
 import "./marks.css";
 import "./controls.css";
 import "./deck.css";
+import "./video-deck.css";
 import "./fresh.css";
 import "./toys.css";
 import "./shuffle.css";

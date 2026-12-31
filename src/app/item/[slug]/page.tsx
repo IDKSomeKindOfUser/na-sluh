@@ -14,6 +14,7 @@ import { PendingLink } from "@/components/pending-link";
 import { RecordBlocks } from "@/components/record-blocks";
 import { RecordSpin } from "@/components/record-spin";
 import { SiteHeader } from "@/components/site-header";
+import { VideoListen } from "@/components/video-listen";
 import { sharedDatabase } from "@/db/client";
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
@@ -214,6 +215,13 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
             <BookListen
               slug={entry.slug}
               show={entry.title}
+              cover={entry.cover?.src ?? null}
+              color={bg}
+            />
+            <VideoListen
+              slug={entry.slug}
+              title={entry.title}
+              author={entry.author}
               cover={entry.cover?.src ?? null}
               color={bg}
             />

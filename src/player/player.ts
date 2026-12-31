@@ -10,6 +10,16 @@ import {
   type Track,
 } from "./state";
 import { type PlayerStorage, readPlayer, savedPosition, savePosition, saveSpeed } from "./store";
+import {
+  pauseVideo,
+  playVideo,
+  resetVideoApi,
+  seekVideo,
+  setVideoHost,
+  setVideoSpeed,
+  startVideo,
+  stopVideo,
+} from "./video";
 
 /** A source that is silent for this long counts as one that does not answer. */
 const PATIENCE_MS = 20_000;
@@ -22,6 +32,7 @@ let loaded: string | null = null;
 let reportedAt = 0;
 let savedAt = 0;
 let patience: ReturnType<typeof setTimeout> | undefined;
+let pageHideBound = false;
 const listeners = new Set<() => void>();
 
 const storage: PlayerStorage = {
@@ -61,9 +72,30 @@ function follow(before: PlayerState): void {
   }
   if (track === null) {
     release();
+    stopVideo();
     return;
   }
+  const previous = currentTrack(before);
   const opened = state.status === "loading" && (changed || before.status === "failed");
+
+  if (track.videoId !== undefined) {
+    if (audio !== null && (changed || loaded !== null)) release();
+    if (opened) {
+      wait();
+      openVideo(track, state.position, state.speed);
+    } else if (state.status === "loading" && before.status !== "loading") wait();
+    if (state.status === "failed") {
+      stopVideo();
+      if (before.status !== "failed") resetVideoApi();
+    }
+    if (state.status === "paused" && before.status !== "paused") pauseVideo();
+    if (state.status === "paused" && before.status === "playing") remember(state);
+    if (state.status === "ended" && before.status !== "ended") remember(state);
+    if (state.speed !== before.speed) setVideoSpeed(state.speed);
+    return;
+  }
+
+  if (previous?.videoId !== undefined) stopVideo();
   if (opened) load(track, state.position);
   else if (state.status === "loading" && before.status !== "loading") wait();
 
@@ -74,6 +106,42 @@ function follow(before: PlayerState): void {
   if (state.status === "ended" && before.status !== "ended") remember(state);
   if (changed) describe(track);
   if (state.speed !== before.speed && audio !== null) audio.playbackRate = state.speed;
+}
+
+function bindPageHide(): void {
+  if (pageHideBound) return;
+  pageHideBound = true;
+  window.addEventListener("pagehide", () => remember(state));
+}
+
+function openVideo(track: Track, position: number, speed: number): void {
+  const videoId = track.videoId;
+  if (videoId === undefined) return;
+  bindPageHide();
+  startVideo({
+    videoId,
+    position,
+    speed,
+    events: {
+      onPlaying: () => dispatch({ type: "playing" }),
+      onPaused: () => dispatch({ type: "paused" }),
+      onWaiting: () => dispatch({ type: "waiting" }),
+      onEnded: () => dispatch({ type: "ended" }),
+      onFailed: () => {
+        if (state.status === "off") return;
+        remember(state);
+        dispatch({ type: "failed" });
+      },
+      onProgress: (current, elapsed) => {
+        if (state.status === "off") return;
+        dispatch({ type: "progress", position: current, elapsed });
+        if (performance.now() - savedAt > SAVE_EVERY_MS && state.status === "playing") {
+          remember(state);
+        }
+      },
+      onDuration: (duration) => dispatch({ type: "duration", duration }),
+    },
+  });
 }
 
 function wait(): void {
@@ -200,7 +268,9 @@ function describe(track: Track): void {
 }
 
 /** Where the video player wants the YouTube frame; null when it leaves the page. */
-export function attachVideo(_host: HTMLElement | null): void {}
+export function attachVideo(host: HTMLElement | null): void {
+  setVideoHost(host);
+}
 
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
@@ -246,6 +316,17 @@ export function resume(): void {
     retry();
     return;
   }
+  const track = currentTrack(state);
+  if (track?.videoId !== undefined) {
+    if (state.status !== "paused" && state.status !== "ended") return;
+    // Awake from the press on: the bookmark going down must not show the start we rewind to.
+    if (state.asleep) dispatch({ type: "sleep", option: "off" });
+    if (state.status === "ended") seek(0);
+    // At the very end, where the sleep timer stopped it, there is nothing left to play.
+    else if (state.duration !== null && state.position >= state.duration - 0.5) seek(0);
+    playVideo();
+    return;
+  }
   if (audio === null || (state.status !== "paused" && state.status !== "ended")) return;
   // Awake from the press on: the bookmark going down must not show the start we rewind to.
   if (state.asleep) dispatch({ type: "sleep", option: "off" });
@@ -261,7 +342,8 @@ export function retry(): void {
 
 export function seek(position: number): void {
   dispatch({ type: "seek", position });
-  if (audio !== null && loaded !== null) audio.currentTime = state.position;
+  if (currentTrack(state)?.videoId !== undefined) seekVideo(state.position);
+  else if (audio !== null && loaded !== null) audio.currentTime = state.position;
 }
 
 export function skip(by: number): void {
@@ -275,7 +357,9 @@ export function next(): void {
 function previous(): void {
   const index = state.index;
   dispatch({ type: "previous" });
-  if (state.index === index && audio !== null && loaded !== null) audio.currentTime = 0;
+  if (state.index !== index) return;
+  if (currentTrack(state)?.videoId !== undefined) seekVideo(0);
+  else if (audio !== null && loaded !== null) audio.currentTime = 0;
 }
 
 export function setSpeed(speed: number): void {
