@@ -199,6 +199,9 @@ function describe(track: Track): void {
   });
 }
 
+/** Where the video player wants the YouTube frame; null when it leaves the page. */
+export function attachVideo(_host: HTMLElement | null): void {}
+
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);

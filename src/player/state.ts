@@ -11,6 +11,8 @@ export interface Track {
   /** The picture and the colour of the show, for the player and the lock screen. */
   cover?: string;
   color?: string;
+  /** A YouTube recording: it plays in the video player, never through the audio element. */
+  videoId?: string;
 }
 
 export type Status = "off" | "loading" | "playing" | "paused" | "failed" | "ended";
