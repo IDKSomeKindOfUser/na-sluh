@@ -1,11 +1,9 @@
 import { type YoutubeRecording, youtubeRecording } from "@/books/youtube-queries";
-import { VideoPlay } from "@/components/video-play";
 import { sharedDatabase } from "@/db/client";
 import type { Lang } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
-import type { Track } from "@/player/state";
 
-async function loadRecording(slug: string): Promise<YoutubeRecording | null> {
+export async function loadRecording(slug: string): Promise<YoutubeRecording | null> {
   try {
     return await youtubeRecording(await sharedDatabase(), slug);
   } catch (error) {
@@ -21,29 +19,16 @@ interface VideoListenProps {
   cover: string | null;
   color: string;
   lang: Lang;
+  recording?: YoutubeRecording | null;
 }
 
-/** The YouTube recording of a book with its own "listen here" button. */
-export async function VideoListen({ slug, title, author, cover, color, lang }: VideoListenProps) {
-  const recording = await loadRecording(slug);
-  if (recording === null) return null;
+/**
+ * The note under a book whose recording is on the publisher's YouTube channel.
+ * The recording itself opens on YouTube; nothing is embedded here.
+ */
+export async function VideoListen({ slug, lang, recording }: VideoListenProps) {
+  const loaded = recording === undefined ? await loadRecording(slug) : recording;
+  if (loaded === null) return null;
 
-  const track: Track = {
-    id: recording.id,
-    slug,
-    show: author,
-    title,
-    audioUrl: recording.watchUrl,
-    pageUrl: recording.watchUrl,
-    durationSeconds: recording.durationSeconds,
-    videoId: recording.videoId,
-    ...(cover === null ? {} : { cover }),
-    color,
-  };
-
-  return (
-    <section className="also fresh book-listen late-in" aria-label={texts(lang).record.listenHere}>
-      <VideoPlay track={track} />
-    </section>
-  );
+  return <p className="book-note video-note">{texts(lang).record.youtubeNote}</p>;
 }

@@ -75,7 +75,7 @@ export function PrivacyPageView({ lang }: { lang: Lang }) {
                 </a>
                 {p.youtubeApi.after}
               </p>
-              <p>{p.youtubeLoad}</p>
+              <p>{p.youtubeLinks}</p>
               <p>{p.librivox}</p>
               <p>
                 {p.contact.before}

@@ -37,9 +37,17 @@ const loadCatalogCached = cache(
     topic: string | null,
     kind: Kind | null,
     sitting: Sitting | null,
+    here: boolean,
     page: number,
   ): Promise<CatalogData> => {
-    const requested: CatalogFilters = { query, topic, kind, sitting, page };
+    const requested: CatalogFilters = {
+      query,
+      topic,
+      kind,
+      sitting,
+      ...(here ? { here: true } : {}),
+      page,
+    };
     const db = await sharedDatabase();
     const [topics, initial] = await Promise.all([
       catalogTopics(db, topic),
@@ -60,6 +68,7 @@ function loadCatalog(filters: CatalogFilters): Promise<CatalogData> {
     filters.topic,
     filters.kind,
     filters.sitting,
+    filters.here === true,
     filters.page,
   );
 }

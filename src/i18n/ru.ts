@@ -72,6 +72,9 @@ export const ru = {
     paid: "платно",
     whereToListen: "Где слушать",
     listenHere: "Слушать здесь",
+    listenOnYouTube: "Слушать на YouTube",
+    youtubeNote: "Запись на YouTube-канале издательства АРДИС.",
+    openOnPrefix: "Открыть на",
     allCatalog: SHARED.ru.allCatalog,
   },
   action: {
@@ -109,6 +112,7 @@ export const ru = {
     allFormats: "Все форматы",
     time: "Сколько времени",
     any: "Любое",
+    here: "Можно слушать здесь",
   },
   book: {
     chapters: (count: number) => `Главы: ${count}`,
@@ -224,24 +228,6 @@ export const ru = {
   },
   tangle: {
     reset: "Сбросить",
-  },
-  video: {
-    region: "Плеер YouTube",
-    nowPlaying: "Сейчас играет",
-    collapse: "Свернуть",
-    channel: "Канал АРДИС",
-    positionRecording: "Позиция в записи",
-    unavailable: "Видео недоступно",
-    retry: "Повторить",
-    onYouTube: "На YouTube",
-    back15: "Назад на 15 секунд",
-    forward30: "Вперёд на 30 секунд",
-    hiddenWarning: "Видео скрыто. Воспроизведение остановлено.",
-    hideWarning: "Если скрыть видео, звук остановится.",
-    ardisNote: "Видео с канала издательства АРДИС на YouTube. Если скрыть видео, звук остановится.",
-    openAria: "Открыть на YouTube (в новой вкладке)",
-    openLink: "Открыть на YouTube",
-    expand: "Развернуть плеер",
   },
 };
 

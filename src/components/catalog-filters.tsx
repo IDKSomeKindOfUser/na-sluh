@@ -19,7 +19,7 @@ import { localPath } from "@/i18n/lang";
 import { topicName } from "@/i18n/topics";
 import { move, OUT } from "@/motion/moves";
 import { useCatalogPending } from "./catalog-pending";
-import { SearchIcon } from "./icons";
+import { PlayIcon, SearchIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 import { SelectField } from "./select-field";
 
@@ -30,6 +30,7 @@ interface Fields {
   topic: string;
   kind: Kind | "";
   sitting: Sitting | "";
+  here: boolean;
 }
 
 interface CatalogFiltersProps {
@@ -44,6 +45,7 @@ function fieldsFrom(filters: CatalogFilters): Fields {
     topic: filters.topic ?? "",
     kind: filters.kind ?? "",
     sitting: filters.sitting ?? "",
+    here: filters.here === true,
   };
 }
 
@@ -53,6 +55,7 @@ function filtersFrom(fields: Fields): CatalogFilters {
     topic: fields.topic === "" ? null : fields.topic,
     kind: fields.kind === "" ? null : fields.kind,
     sitting: fields.sitting === "" ? null : fields.sitting,
+    ...(fields.here ? { here: true } : {}),
     page: 1,
   };
 }
@@ -81,6 +84,7 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
   const serverTopic = filters.topic ?? "";
   const serverKind = filters.kind ?? "";
   const serverSitting = filters.sitting ?? "";
+  const serverHere = filters.here === true;
 
   const show = useCallback((next: Fields) => {
     fieldsRef.current = next;
@@ -118,8 +122,18 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
       topic: serverTopic,
       kind: serverKind,
       sitting: serverSitting,
+      here: serverHere,
     });
-  }, [serverHref, serverQuery, serverTopic, serverKind, serverSitting, show, stopTimer]);
+  }, [
+    serverHref,
+    serverQuery,
+    serverTopic,
+    serverKind,
+    serverSitting,
+    serverHere,
+    show,
+    stopTimer,
+  ]);
 
   useEffect(() => stopTimer, [stopTimer]);
 
@@ -162,6 +176,12 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
     applyNow(fieldsRef.current);
   };
 
+  const toggleHere = () => {
+    const next = { ...fieldsRef.current, here: !fieldsRef.current.here };
+    show(next);
+    applyNow(next);
+  };
+
   const reset = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
       return;
@@ -178,7 +198,7 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
       });
     }
     stopTimer();
-    show({ query: "", topic: "", kind: "", sitting: "" });
+    show({ query: "", topic: "", kind: "", sitting: "", here: false });
     if (latestHrefRef.current !== resetHref) {
       ownHrefsRef.current.add(resetHref);
       latestHrefRef.current = resetHref;
@@ -252,6 +272,20 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
         className={isPending ? "row results is-pending" : "row results"}
         aria-busy={isPending ? "true" : undefined}
       >
+        <button
+          type="button"
+          className="toggle playable"
+          aria-pressed={fields.here}
+          onClick={toggleHere}
+        >
+          <span className="switch" aria-hidden="true">
+            <span className="traveller">
+              <span className="ball" />
+            </span>
+          </span>
+          <PlayIcon />
+          {t.filter.here}
+        </button>
         {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
         <span role="status">{t.results.count(total)}</span>
         <PendingLink

@@ -26,7 +26,7 @@ import { keepScreenStill } from "@/motion/still";
 import { AddressWatcher } from "./address-watcher";
 import { Art, Cover } from "./cover";
 import { HomeControls } from "./home-controls";
-import { OutIcon, ShuffleIcon, SoundIcon } from "./icons";
+import { OutIcon, PlayIcon, ShuffleIcon, SoundIcon } from "./icons";
 import {
   FAST_MS,
   holdInk,
@@ -621,22 +621,31 @@ export function HomePicker({
             ) : null}
             {pool.fallback ? <p className="note">{t.home.fallback}</p> : null}
             <div className="actions">
-              <a
-                className="action"
-                href={pick.link.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t.a11y.actionAria(actionWord, source?.text ?? pick.link.source)}
-              >
-                <span className="cap">
-                  {actionWord}
-                  <OutIcon />
-                  <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
-                    <path d="M6 13Q18 28 6 43" />
-                    <path d="M12 5Q30 28 12 51" />
-                  </svg>
-                </span>
-              </a>
+              {pick.playable === true ? (
+                <PendingLink className="action" href={localPath(lang, `/item/${pick.slug}`)}>
+                  <span className="cap">
+                    <PlayIcon />
+                    {t.record.listenHere}
+                  </span>
+                </PendingLink>
+              ) : (
+                <a
+                  className="action"
+                  href={pick.link.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={t.a11y.actionAria(actionWord, source?.text ?? pick.link.source)}
+                >
+                  <span className="cap">
+                    {actionWord}
+                    <OutIcon />
+                    <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
+                      <path d="M6 13Q18 28 6 43" />
+                      <path d="M12 5Q30 28 12 51" />
+                    </svg>
+                  </span>
+                </a>
+              )}
               <button
                 type="button"
                 className="link another"

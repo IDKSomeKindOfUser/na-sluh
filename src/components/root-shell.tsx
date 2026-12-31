@@ -20,7 +20,6 @@ import "../app/cards.css";
 import "../app/marks.css";
 import "../app/controls.css";
 import "../app/deck.css";
-import "../app/video-deck.css";
 import "../app/fresh.css";
 import "../app/toys.css";
 import "../app/shuffle.css";

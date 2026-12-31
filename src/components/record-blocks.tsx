@@ -6,7 +6,7 @@ import { type Lang, localPath } from "@/i18n/lang";
 import { sharedTexts } from "@/i18n/shared";
 import { Cover } from "./cover";
 import { FlyingCover } from "./flying-cover";
-import { ArrowIcon } from "./icons";
+import { ArrowIcon, PlayIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
 export function RecordCard({
@@ -48,6 +48,16 @@ export function RecordCard({
             </>
           ) : null}
         </p>
+        {entry.playable === true ? (
+          <div className="cue">
+            <PlayIcon />
+            <span>
+              {entry.kind === "podcast"
+                ? sharedTexts(lang).listenEpisodesHere
+                : sharedTexts(lang).listenHere}
+            </span>
+          </div>
+        ) : null}
       </div>
     </PendingLink>
   );

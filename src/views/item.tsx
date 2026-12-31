@@ -2,25 +2,28 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { type CSSProperties, cache, Fragment } from "react";
 import { entryBySlug, similarTo } from "@/catalog/queries";
-import { BookListen } from "@/components/book-listen";
+import { BookListen, buildBookTracks, loadBook } from "@/components/book-listen";
+import { BookButton } from "@/components/book-play";
 import { ChannelVideos } from "@/components/channel-videos";
 import { Art } from "@/components/cover";
-import { FreshEpisodes } from "@/components/fresh-episodes";
+import { episodeTrack, FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
 import { MarkButtons } from "@/components/mark-buttons";
 import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { PendingLink } from "@/components/pending-link";
+import { PlayTrackButton } from "@/components/play-button";
 import { RecordBlocks } from "@/components/record-blocks";
 import { RecordSpin } from "@/components/record-spin";
 import { SiteHeader } from "@/components/site-header";
-import { VideoListen } from "@/components/video-listen";
+import { loadRecording, VideoListen } from "@/components/video-listen";
 import { sharedDatabase } from "@/db/client";
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { type Lang, localPath } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
 import { sourceName, topicName } from "@/i18n/topics";
+import { newestPlayableEpisode } from "@/podcasts/queries";
 import { absoluteUrl, languageAlternates, ogImage, ogLocale } from "@/site";
 
 const getEntry = cache(async (slug: string) => {
@@ -93,11 +96,51 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
   const actionWord = main.isSearch ? t.action.search : t.record.whereToListen;
   const mainSource = sourceName(lang, main.source);
   const mainNarrator = main.narrator?.trim();
-  const others = entry.links.slice(1);
   const channelUrl =
     entry.kind === "youtube"
       ? entry.links.find((link) => link.source.toLowerCase() === "youtube")?.url
       : undefined;
+
+  const [book, recording] = await Promise.all([loadBook(entry.slug), loadRecording(entry.slug)]);
+  const cover = entry.cover?.src ?? null;
+  const bookTracks =
+    book === null
+      ? null
+      : buildBookTracks(book, { slug: entry.slug, show: entry.title, cover, color: bg });
+  const podcastEpisode =
+    entry.kind === "podcast" && entry.playable === true
+      ? await newestPlayableEpisode(db, entry.slug)
+      : null;
+  const podcastTrack =
+    podcastEpisode === null
+      ? null
+      : episodeTrack(podcastEpisode, { slug: entry.slug, show: entry.author, cover, color: bg });
+  const playMain =
+    entry.playable === true
+      ? entry.kind === "podcast" && podcastTrack !== null
+        ? ({ kind: "track", track: podcastTrack } as const)
+        : bookTracks !== null
+          ? ({ kind: "book", tracks: bookTracks.tracks } as const)
+          : podcastTrack !== null
+            ? ({ kind: "track", track: podcastTrack } as const)
+            : null
+      : null;
+  const youtubeLink = playMain === null ? recording : null;
+  const others =
+    youtubeLink === null
+      ? entry.links.slice(1)
+      : entry.links.filter((link) => link.url !== youtubeLink.watchUrl);
+  // The line under the main button names what that button gives, not the first link.
+  const platform =
+    playMain?.kind === "book"
+      ? { source: sourceName(lang, "LibriVox"), narrator: book?.narrator?.trim(), paid: false }
+      : youtubeLink !== null
+        ? {
+            source: sourceName(lang, "YouTube"),
+            narrator: youtubeLink.narrator?.trim(),
+            paid: false,
+          }
+        : { source: mainSource, narrator: mainNarrator, paid: main.paid };
 
   return (
     <PageTransition>
@@ -147,39 +190,90 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                   </p>
                 ) : null}
                 <div className="actions">
-                  <a
-                    className="action"
-                    href={main.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={t.a11y.actionAria(actionWord, mainSource.text)}
-                  >
-                    <span className="cap">
-                      {actionWord}
-                      <OutIcon />
-                      <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
-                        <path d="M6 13Q18 28 6 43" />
-                        <path d="M12 5Q30 28 12 51" />
-                      </svg>
-                    </span>
-                  </a>
+                  {playMain !== null ? (
+                    <>
+                      {playMain.kind === "book" ? (
+                        <BookButton tracks={playMain.tracks} />
+                      ) : (
+                        <PlayTrackButton track={playMain.track} />
+                      )}
+                      <a
+                        className="link source"
+                        href={main.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        {t.record.openOnPrefix}{" "}
+                        <span lang={mainSource.lang}>{mainSource.text}</span>
+                        <span className="sr">{t.a11y.newTabName("")}</span>
+                        <OutIcon />
+                      </a>
+                    </>
+                  ) : youtubeLink !== null ? (
+                    <a
+                      className="action"
+                      href={youtubeLink.watchUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t.a11y.newTabName(t.record.listenOnYouTube)}
+                    >
+                      <span className="cap">
+                        {t.record.listenOnYouTube}
+                        <OutIcon />
+                        <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
+                          <path d="M6 13Q18 28 6 43" />
+                          <path d="M12 5Q30 28 12 51" />
+                        </svg>
+                      </span>
+                    </a>
+                  ) : (
+                    <a
+                      className="action"
+                      href={main.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={t.a11y.actionAria(actionWord, mainSource.text)}
+                    >
+                      <span className="cap">
+                        {actionWord}
+                        <OutIcon />
+                        <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
+                          <path d="M6 13Q18 28 6 43" />
+                          <path d="M12 5Q30 28 12 51" />
+                        </svg>
+                      </span>
+                    </a>
+                  )}
                 </div>
-                <p className="platform">
-                  <span lang={mainSource.lang}>{mainSource.text}</span>
-                  {mainNarrator ? (
-                    <>
-                      {" · "}
-                      {t.record.narratedBy("")}
-                      <span lang="ru">{mainNarrator}</span>
-                    </>
-                  ) : null}
-                  {main.paid ? (
-                    <>
-                      {" · "}
-                      {t.record.paid}
-                    </>
-                  ) : null}
-                </p>
+                {playMain === null ? (
+                  <VideoListen
+                    slug={entry.slug}
+                    title={entry.title}
+                    author={entry.author}
+                    cover={cover}
+                    color={bg}
+                    lang={lang}
+                    recording={recording}
+                  />
+                ) : null}
+                {youtubeLink !== null && !platform.narrator ? null : (
+                  <p className="platform">
+                    <span lang={platform.source.lang}>{platform.source.text}</span>
+                    {platform.narrator ? (
+                      <>
+                        {" · "}
+                        {t.record.narratedBy("")}
+                        <span lang="ru">{platform.narrator}</span>
+                      </>
+                    ) : null}
+                    {platform.paid ? (
+                      <>
+                        {" · "}
+                        {t.record.paid}
+                      </>
+                    ) : null}
+                  </p>
+                )}
                 <MarkButtons slug={entry.slug} />
               </div>
             </article>
@@ -244,14 +338,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
               cover={entry.cover?.src ?? null}
               color={bg}
               lang={lang}
-            />
-            <VideoListen
-              slug={entry.slug}
-              title={entry.title}
-              author={entry.author}
-              cover={entry.cover?.src ?? null}
-              color={bg}
-              lang={lang}
+              book={book}
             />
           </div>
           {similar.length > 0 ? (

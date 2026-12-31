@@ -2,6 +2,7 @@ import { and, asc, eq, exists, inArray, isNull, sql } from "drizzle-orm";
 import type { Database } from "@/db/client";
 import { entries, links, sources, topics } from "@/db/schema";
 import type { Activity, HomeEntry, Kind, Sitting } from "@/home/types";
+import { playableHereSql } from "./playable";
 
 export const homeEntryColumns = {
   id: entries.id,
@@ -18,6 +19,7 @@ export const homeEntryColumns = {
   coverWidth: entries.coverWidth,
   coverHeight: entries.coverHeight,
   color: entries.color,
+  playable: playableHereSql(),
 };
 
 export interface HomeEntryRow {
@@ -35,6 +37,7 @@ export interface HomeEntryRow {
   coverWidth: number | null;
   coverHeight: number | null;
   color: string | null;
+  playable: boolean;
 }
 
 export interface MainLinkRow {
@@ -112,6 +115,7 @@ export function toHomeEntries(
       addedOn: row.addedOn,
       cover: toCover(row.cover, row.coverWidth, row.coverHeight),
       color: row.color,
+      ...(row.playable ? { playable: true as const } : {}),
       link: {
         url: link.url,
         source: link.source,

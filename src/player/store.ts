@@ -50,6 +50,8 @@ function isNonNegativeNumber(value: unknown): value is number {
 
 function parsePosition(value: unknown): PositionRecord | null {
   if (!isRecord(value)) return null;
+  // Positions of recordings from the removed YouTube player are ignored.
+  if (value.videoId !== undefined) return null;
   if (!isNonNegativeNumber(value.at) || !isNonNegativeNumber(value.savedAt)) return null;
   return { at: value.at, savedAt: value.savedAt };
 }

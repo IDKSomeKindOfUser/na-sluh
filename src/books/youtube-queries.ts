@@ -3,7 +3,7 @@ import type { Database } from "../db/client";
 import { entries, episodes, links } from "../db/schema";
 
 export interface YoutubeRecording {
-  /** The id of the episode: the player saves positions under it. */
+  /** The id of the episode row in the database. */
   id: number;
   videoId: string;
   watchUrl: string;

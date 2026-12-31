@@ -5,6 +5,7 @@ import { byRecommended } from "@/home/recommend";
 import type { Activity, HomeEntry, Kind, Sitting } from "@/home/types";
 import { type CatalogFilters, PAGE_SIZE, searchTerms, TOPIC_THRESHOLD } from "./filters";
 import { homeEntryColumns, mainLinksByEntry, toCover, toHomeEntries } from "./home-entries";
+import { playableHereSql } from "./playable";
 
 const SLUG_PATTERN = /^[a-z0-9-]{1,200}$/;
 
@@ -46,6 +47,8 @@ export interface EntryDetail {
   ownerPick: boolean;
   cover: HomeEntry["cover"];
   color: string | null;
+  /** True when the record can be listened to on the site. */
+  playable?: true;
   /** Visible links only, main one first. Never empty. */
   links: EntryLink[];
 }
@@ -68,6 +71,7 @@ export async function searchCatalog(db: Database, filters: CatalogFilters): Prom
   if (filters.topic !== null) conditions.push(eq(entries.topicId, filters.topic));
   if (filters.kind !== null) conditions.push(eq(entries.kind, filters.kind));
   if (filters.sitting !== null) conditions.push(eq(entries.sitting, filters.sitting));
+  if (filters.here === true) conditions.push(playableHereSql());
 
   for (const term of searchTerms(filters.query)) {
     const pattern = `%${escapeLike(term)}%`;
@@ -172,6 +176,7 @@ export async function entryBySlug(db: Database, slug: string): Promise<EntryDeta
     ownerPick: row.ownerPick,
     cover: toCover(row.cover, row.coverWidth, row.coverHeight),
     color: row.color,
+    ...(row.playable ? { playable: true as const } : {}),
     links: linkRows.map((link) => ({
       url: link.url,
       source: link.source,

@@ -51,6 +51,24 @@ async function loadEpisodes(slug: string): Promise<Episode[]> {
   }
 }
 
+export function episodeTrack(
+  episode: Episode,
+  { slug, show, cover, color }: { slug: string; show: string; cover: string | null; color: string },
+): Track | null {
+  if (episode.audioUrl === undefined) return null;
+  return {
+    id: episode.id,
+    slug,
+    show,
+    title: episode.title,
+    audioUrl: episode.audioUrl,
+    pageUrl: episode.url,
+    durationSeconds: episode.durationSeconds,
+    ...(cover === null ? {} : { cover }),
+    color,
+  };
+}
+
 interface FreshEpisodesProps {
   slug: string;
   show: string;
@@ -67,19 +85,10 @@ export async function FreshEpisodes({ slug, show, cover, color, lang }: FreshEpi
   const tracks: Track[] = [];
   const trackIndex = new Map<number, number>();
   for (const episode of episodes) {
-    if (episode.audioUrl === undefined) continue;
+    const track = episodeTrack(episode, { slug, show, cover, color });
+    if (track === null) continue;
     trackIndex.set(episode.id, tracks.length);
-    tracks.push({
-      id: episode.id,
-      slug,
-      show,
-      title: episode.title,
-      audioUrl: episode.audioUrl,
-      pageUrl: episode.url,
-      durationSeconds: episode.durationSeconds,
-      ...(cover === null ? {} : { cover }),
-      color,
-    });
+    tracks.push(track);
   }
 
   return (

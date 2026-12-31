@@ -8,6 +8,8 @@ const ru = {
   allCatalog: "Весь каталог",
   detailsAria: (title: string) => `Подробнее о «${title}»`,
   noCover: "Без обложки",
+  listenHere: "Слушать здесь",
+  listenEpisodesHere: "Слушать выпуски здесь",
 };
 
 const en: typeof ru = {
@@ -20,6 +22,8 @@ const en: typeof ru = {
   allCatalog: "Full catalog",
   detailsAria: (title: string) => `More about “${title}”`,
   noCover: "No cover",
+  listenHere: "Listen here",
+  listenEpisodesHere: "Listen to episodes here",
 };
 
 export const SHARED = { ru, en };

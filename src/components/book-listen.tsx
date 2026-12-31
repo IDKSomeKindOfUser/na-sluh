@@ -1,11 +1,11 @@
-import { librivoxChapters } from "@/books/librivox-queries";
+import { type LibrivoxChapters, librivoxChapters } from "@/books/librivox-queries";
 import { type BookChapterRow, BookPlay } from "@/components/book-play";
 import { sharedDatabase } from "@/db/client";
 import type { Lang } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
 import type { Track } from "@/player/state";
 
-async function loadBook(slug: string) {
+export async function loadBook(slug: string): Promise<LibrivoxChapters | null> {
   try {
     return await librivoxChapters(await sharedDatabase(), slug);
   } catch (error) {
@@ -14,19 +14,23 @@ async function loadBook(slug: string) {
   }
 }
 
-interface BookListenProps {
+interface BookSource {
   slug: string;
   show: string;
   cover: string | null;
   color: string;
-  lang: Lang;
 }
 
-/** Chapters of a LibriVox book with its own "listen here" button. */
-export async function BookListen({ slug, show, cover, color, lang }: BookListenProps) {
-  const book = await loadBook(slug);
-  if (book === null) return null;
+export interface BookTracks {
+  tracks: Track[];
+  chapters: BookChapterRow[];
+  pageUrl: string;
+}
 
+export function buildBookTracks(
+  book: LibrivoxChapters,
+  { slug, show, cover, color }: BookSource,
+): BookTracks | null {
   const tracks: Track[] = [];
   const chapters: BookChapterRow[] = [];
   for (const chapter of book.chapters) {
@@ -50,14 +54,29 @@ export async function BookListen({ slug, show, cover, color, lang }: BookListenP
   }
   const first = tracks[0];
   if (first === undefined) return null;
+  return { tracks, chapters, pageUrl: first.pageUrl };
+}
+
+interface BookListenProps extends BookSource {
+  lang: Lang;
+  book?: LibrivoxChapters | null;
+}
+
+/** Chapters and source note of a LibriVox book. The main button lives by the title. */
+export async function BookListen({ slug, show, cover, color, lang, book }: BookListenProps) {
+  const loaded = book === undefined ? await loadBook(slug) : book;
+  if (loaded === null) return null;
+
+  const built = buildBookTracks(loaded, { slug, show, cover, color });
+  if (built === null) return null;
 
   return (
     <section className="also fresh book-listen late-in" aria-label={texts(lang).record.listenHere}>
       <BookPlay
-        tracks={tracks}
-        chapters={chapters}
-        narrator={book.narrator}
-        pageUrl={first.pageUrl}
+        tracks={built.tracks}
+        chapters={built.chapters}
+        narrator={loaded.narrator}
+        pageUrl={built.pageUrl}
       />
     </section>
   );

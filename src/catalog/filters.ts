@@ -16,6 +16,8 @@ export interface CatalogFilters {
   topic: string | null;
   kind: Kind | null;
   sitting: Sitting | null;
+  /** Only records that can be listened to on the site. */
+  here?: boolean;
   /** Starts at 1. */
   page: number;
 }
@@ -61,6 +63,7 @@ export function parseFilters(
     topic: parseTopic(singleValue(params.topic)),
     kind: parseKind(singleValue(params.kind)),
     sitting: parseSitting(singleValue(params.sitting)),
+    ...(singleValue(params.here) === "1" ? { here: true } : {}),
     page: parsePage(singleValue(params.page)),
   };
 }
@@ -71,6 +74,7 @@ export function catalogHref(filters: CatalogFilters, lang: Lang = "ru"): string 
   if (filters.topic !== null) params.set("topic", filters.topic);
   if (filters.kind !== null) params.set("kind", filters.kind);
   if (filters.sitting !== null) params.set("sitting", filters.sitting);
+  if (filters.here === true) params.set("here", "1");
   if (filters.page !== 1) params.set("page", String(filters.page));
   const query = params.toString();
   return localPath(lang, query === "" ? "/catalog" : `/catalog?${query}`);

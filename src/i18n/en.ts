@@ -71,6 +71,9 @@ export const en: Texts = {
     paid: "paid",
     whereToListen: "Where to listen",
     listenHere: "Listen here",
+    listenOnYouTube: "Listen on YouTube",
+    youtubeNote: "Recording on the ARDIS publishing house YouTube channel.",
+    openOnPrefix: "Open on",
     allCatalog: SHARED.en.allCatalog,
   },
   action: {
@@ -108,6 +111,7 @@ export const en: Texts = {
     allFormats: "All formats",
     time: "How long",
     any: "Any",
+    here: "Can listen here",
   },
   book: {
     chapters: (count: number) => `Chapters: ${count}`,
@@ -223,24 +227,5 @@ export const en: Texts = {
   },
   tangle: {
     reset: "Reset",
-  },
-  video: {
-    region: "YouTube player",
-    nowPlaying: "Now playing",
-    collapse: "Collapse",
-    channel: "ARDIS channel",
-    positionRecording: "Position in recording",
-    unavailable: "Video unavailable",
-    retry: "Retry",
-    onYouTube: "On YouTube",
-    back15: "Back 15 seconds",
-    forward30: "Forward 30 seconds",
-    hiddenWarning: "The video is hidden. Playback has stopped.",
-    hideWarning: "If you hide the video, the sound will stop.",
-    ardisNote:
-      "Video from the ARDIS publishing channel on YouTube. If you hide the video, the sound will stop.",
-    openAria: "Open on YouTube (opens in a new tab)",
-    openLink: "Open on YouTube",
-    expand: "Expand player",
   },
 };

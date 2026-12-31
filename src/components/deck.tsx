@@ -7,7 +7,7 @@ import { createDeck, type DeckMotion } from "@/motion/deck";
 import { kick, move } from "@/motion/moves";
 import { keepScreenStill } from "@/motion/still";
 import { close, next, setSleep, setSpeed, skip, toggle } from "@/player/player";
-import { currentTrack, type SleepOption, SPEEDS } from "@/player/state";
+import { type SleepOption, SPEEDS } from "@/player/state";
 import { firstStrip, moveStrip } from "@/player/strip";
 import { formatClock } from "@/player/time";
 import { usePlayer, useShown } from "@/player/use-player";
@@ -24,9 +24,7 @@ const sleepOption = (value: string): SleepOption =>
       : "off";
 
 export default function Deck() {
-  const on = usePlayer(
-    (state) => state.status !== "off" && currentTrack(state)?.videoId === undefined,
-  );
+  const on = usePlayer((state) => state.status !== "off");
   const [shown, setShown] = useState(on);
   if (on && !shown) setShown(true);
   return shown ? <OpenDeck onGone={() => setShown(false)} /> : null;
@@ -34,9 +32,7 @@ export default function Deck() {
 
 function OpenDeck({ onGone }: { onGone: () => void }) {
   const t = useTexts();
-  const open = usePlayer(
-    (state) => state.status !== "off" && currentTrack(state)?.videoId === undefined,
-  );
+  const open = usePlayer((state) => state.status !== "off");
   const status = useShown((state) => state.status);
   const queue = usePlayer((state) => state.queue);
   const index = usePlayer((state) => state.index);

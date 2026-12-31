@@ -11,7 +11,7 @@ export interface Track {
   /** The picture and the colour of the show, for the player and the lock screen. */
   cover?: string;
   color?: string;
-  /** A YouTube recording: it plays in the video player, never through the audio element. */
+  /** A recording saved by the removed YouTube player. It is ignored, never played as audio. */
   videoId?: string;
 }
 
@@ -78,15 +78,32 @@ function clampPosition(position: number, duration: number | null): number {
   return duration === null ? atLeastZero : Math.min(duration, atLeastZero);
 }
 
+function isAudioTrack(track: Track | undefined): track is Track {
+  return track !== undefined && track.videoId === undefined;
+}
+
 /** Switches to queue[index] from the start, keeping speed and a running sleep timer. */
 function openAt(state: PlayerState, queue: Track[], index: number, position: number): PlayerState {
-  const track = queue[index];
-  if (track === undefined) return state;
+  let found = -1;
+  let track: Track | undefined;
+  for (let at = index; at < queue.length; at += 1) {
+    const candidate = queue[at];
+    if (isAudioTrack(candidate)) {
+      found = at;
+      track = candidate;
+      break;
+    }
+  }
+  if (track === undefined || found < 0) return state;
+  const audio = queue.some((item) => !isAudioTrack(item))
+    ? queue.filter((item) => isAudioTrack(item))
+    : queue;
+  const audioIndex = queue.slice(0, found).filter((item) => isAudioTrack(item)).length;
   return {
     ...state,
     status: "loading",
-    queue,
-    index,
+    queue: audio,
+    index: audioIndex,
     position,
     duration: track.durationSeconds,
     asleep: false,
@@ -184,6 +201,7 @@ function applyEvent(state: PlayerState, event: PlayerEvent): PlayerState {
       ) {
         return state;
       }
+      if (!isAudioTrack(event.queue[event.index])) return state;
       return openAt(state, event.queue, event.index, event.position);
     }
     case "playing": {
@@ -235,10 +253,20 @@ function applyEvent(state: PlayerState, event: PlayerEvent): PlayerState {
   }
 }
 
+function withoutLegacyVideo(state: PlayerState): PlayerState {
+  if (!state.queue.some((track) => !isAudioTrack(track))) return state;
+  const current = state.queue[state.index];
+  if (!isAudioTrack(current)) return { ...initialState, speed: state.speed };
+  const queue = state.queue.filter((track) => isAudioTrack(track));
+  const index = state.queue.slice(0, state.index).filter((track) => isAudioTrack(track)).length;
+  return { ...state, queue, index };
+}
+
 export function reduce(state: PlayerState, event: PlayerEvent): PlayerState {
-  return applyEvent(state, event);
+  return applyEvent(withoutLegacyVideo(state), event);
 }
 
 export function currentTrack(state: PlayerState): Track | null {
-  return state.queue[state.index] ?? null;
+  const track = state.queue[state.index];
+  return isAudioTrack(track) ? track : null;
 }

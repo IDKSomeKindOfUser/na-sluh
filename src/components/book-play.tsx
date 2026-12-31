@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EpisodePlay } from "@/components/episode-play";
-import { OutIcon } from "@/components/icons";
+import { OutIcon, PlayIcon } from "@/components/icons";
 import { formatEpisodeDuration } from "@/home/format";
 import { useLang, useTexts } from "@/i18n/client";
 import { toggleTrack } from "@/player/player";
@@ -18,17 +18,7 @@ export interface BookChapterRow {
   durationSeconds: number | null;
 }
 
-export function BookPlay({
-  tracks,
-  chapters,
-  narrator,
-  pageUrl,
-}: {
-  tracks: Track[];
-  chapters: BookChapterRow[];
-  narrator: string | null;
-  pageUrl: string;
-}) {
+export function BookButton({ tracks }: { tracks: Track[] }) {
   const lang = useLang();
   const t = useTexts();
   const [saved, setSaved] = useState<ResumePoint | null>(null);
@@ -71,6 +61,50 @@ export function BookPlay({
       : playing
         ? t.player.pauseOf(labelTitle)
         : t.player.resumeOf(labelTitle);
+
+  return (
+    <button
+      type="button"
+      className="action book-go"
+      data-state={playing ? "playing" : active ? "paused" : "idle"}
+      aria-label={lang === "ru" ? label : undefined}
+      onClick={() => toggleTrack(tracks, startIndex)}
+    >
+      {lang === "en" ? (
+        <span className="sr">
+          <TitleName text={label} title={labelTitle ?? ""} lang={lang} occurrence="last" />
+        </span>
+      ) : null}
+      <span className="cap" aria-hidden={lang === "en" ? true : undefined}>
+        <span className="book-go-text">
+          <span className="book-go-main">
+            <PlayIcon />
+            {mainLabel}
+          </span>
+          {subTitle === null ? null : (
+            <span className="book-go-sub" lang="ru">
+              {subTitle}
+            </span>
+          )}
+        </span>
+      </span>
+    </button>
+  );
+}
+
+export function BookPlay({
+  tracks,
+  chapters,
+  narrator,
+  pageUrl,
+}: {
+  tracks: Track[];
+  chapters: BookChapterRow[];
+  narrator: string | null;
+  pageUrl: string;
+}) {
+  const lang = useLang();
+  const t = useTexts();
   const name = narrator?.trim();
   const readBy = name !== undefined && name !== "" ? t.book.readBy(name) : null;
   const readByName =
@@ -78,31 +112,6 @@ export function BookPlay({
 
   return (
     <>
-      <div className="book-go-wrap">
-        <button
-          type="button"
-          className="action book-go"
-          data-state={playing ? "playing" : active ? "paused" : "idle"}
-          aria-label={lang === "ru" ? label : undefined}
-          onClick={() => toggleTrack(tracks, startIndex)}
-        >
-          {lang === "en" ? (
-            <span className="sr">
-              <TitleName text={label} title={labelTitle ?? ""} lang={lang} occurrence="last" />
-            </span>
-          ) : null}
-          <span className="cap" aria-hidden={lang === "en" ? true : undefined}>
-            <span className="book-go-text">
-              <span className="book-go-main">{mainLabel}</span>
-              {subTitle === null ? null : (
-                <span className="book-go-sub" lang="ru">
-                  {subTitle}
-                </span>
-              )}
-            </span>
-          </span>
-        </button>
-      </div>
       <details className="book-chapters">
         <summary>{t.book.chapters(tracks.length)}</summary>
         <ul className="book-chapter-list">

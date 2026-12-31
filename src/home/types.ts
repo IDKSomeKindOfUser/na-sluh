@@ -19,6 +19,8 @@ export interface HomeEntry {
   addedOn: string | null;
   cover: { src: string; width: number; height: number } | null;
   color: string | null;
+  /** True when the record can be listened to on the site. */
+  playable?: true;
   link: {
     url: string;
     /** The platform name. */

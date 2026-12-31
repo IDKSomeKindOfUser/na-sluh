@@ -199,6 +199,22 @@ function GhostCard({ ghost }: { ghost: GhostEntry }) {
             </>
           ) : null}
         </p>
+        {entry.playable === true ? (
+          <div className="cue">
+            <svg aria-hidden="true" className="i-play" viewBox="0 0 24 24">
+              <path
+                d="M6 4.8q0-2 2-1l12 7.3q1.5.9 0 1.8L8 20.2q-2 1-2-1Z"
+                fill="currentColor"
+                stroke="none"
+              />
+            </svg>
+            <span>
+              {entry.kind === "podcast"
+                ? sharedTexts(lang).listenEpisodesHere
+                : sharedTexts(lang).listenHere}
+            </span>
+          </div>
+        ) : null}
       </div>
     </div>
   );

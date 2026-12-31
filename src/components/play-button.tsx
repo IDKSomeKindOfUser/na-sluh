@@ -1,20 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { OutIcon } from "@/components/icons";
+import { useEffect, useState } from "react";
 import { useTexts } from "@/i18n/client";
 import { toggleTrack } from "@/player/player";
 import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
 import { browserStorage } from "@/player/store";
 import { usePlayer } from "@/player/use-player";
+import { PlayIcon } from "./icons";
 
-export function VideoPlay({ track }: { track: Track }) {
+/** The main play button of the newest playable podcast episode. */
+export function PlayTrackButton({ track }: { track: Track }) {
   const t = useTexts();
+  const legacyVideo = track.videoId !== undefined;
   const [saved, setSaved] = useState<ResumePoint | null>(null);
   const status = usePlayer((player) => player.status);
   const currentId = usePlayer((player) => player.queue[player.index]?.id ?? null);
-  const tracks = useMemo(() => [track], [track]);
 
   const active = status !== "off" && currentId === track.id;
   const playing = active && (status === "playing" || status === "loading");
@@ -33,35 +34,24 @@ export function VideoPlay({ track }: { track: Track }) {
     return () => window.removeEventListener("storage", read);
   }, [track.id, status]);
 
+  if (legacyVideo) return null;
+
   return (
-    <>
-      <div className="book-go-wrap">
-        <button
-          type="button"
-          className="action book-go"
-          data-state={playing ? "playing" : active ? "paused" : "idle"}
-          aria-label={mainLabel}
-          onClick={() => toggleTrack(tracks, 0)}
-        >
-          <span className="cap">
-            <span className="book-go-text">
-              <span className="book-go-main">{mainLabel}</span>
-            </span>
+    <button
+      type="button"
+      className="action book-go"
+      data-state={playing ? "playing" : active ? "paused" : "idle"}
+      aria-label={mainLabel}
+      onClick={() => toggleTrack([track], 0)}
+    >
+      <span className="cap">
+        <span className="book-go-text">
+          <span className="book-go-main">
+            <PlayIcon />
+            {mainLabel}
           </span>
-        </button>
-      </div>
-      <p className="book-note">
-        {t.video.ardisNote}{" "}
-        <a
-          href={track.pageUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t.video.openAria}
-        >
-          {t.video.openLink}
-          <OutIcon />
-        </a>
-      </p>
-    </>
+        </span>
+      </span>
+    </button>
   );
 }
