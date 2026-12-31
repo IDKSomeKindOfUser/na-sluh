@@ -365,6 +365,28 @@ test("English addresses stay English even when the cookie asks for Russian", asy
   }
 });
 
+test("a Russian address opened from an English page stays Russian", async ({
+  request,
+  baseURL,
+}) => {
+  const from = `${resolveBase(baseURL)}/en/catalog?page=2`;
+  for (const pair of PAIRS) {
+    const response = await request.get(pair.ru, {
+      maxRedirects: 0,
+      headers: { cookie: "lang=en", referer: from },
+    });
+    expect(response.status(), pair.name).toBe(200);
+  }
+  await expectTemporaryRedirect(
+    request,
+    baseURL,
+    "/catalog",
+    { cookie: "lang=en", referer: `${resolveBase(baseURL)}/catalog` },
+    "/en/catalog",
+    "a Russian referer changes nothing",
+  );
+});
+
 // First visits in real browser contexts.
 
 test("first visit in a Russian browser keeps the Russian version on all five addresses", async ({
@@ -678,6 +700,20 @@ test("the switch link works without JavaScript", async ({ browser, baseURL }) =>
     await toRussian.click();
     await expect.poll(() => pageAddress(page, baseURL)).toBe("/catalog?page=2");
     await expect(page.locator("html")).toHaveAttribute("lang", "ru");
+  } finally {
+    await context.close();
+  }
+});
+
+test("the home switch keeps the chosen activity without JavaScript", async ({
+  browser,
+  baseURL,
+}) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, locale: "ru-RU", baseURL });
+  const page = await context.newPage();
+  try {
+    await page.goto("/en?do=train&pieces=1");
+    await expectSwitchLink(page, "ru", "/?do=train&pieces=1", baseURL);
   } finally {
     await context.close();
   }

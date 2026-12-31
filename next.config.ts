@@ -67,7 +67,12 @@ const nextConfig: NextConfig = {
         destination: englishPath(source),
         permanent: false,
         has: [{ type: "cookie" as const, key: "lang", value: "en" }],
-        missing: [{ type: "header" as const, key: "rsc" }],
+        // A Russian address asked for from an English page is the switch itself. Without
+        // scripts it cannot change the cookie first.
+        missing: [
+          { type: "header" as const, key: "rsc" },
+          { type: "header" as const, key: "referer", value: "https?://[^/]+/en([/?#].*)?" },
+        ],
       })),
       // Rule B: a first visit in a browser without Russian.
       ...russianPaths.map((source) => ({

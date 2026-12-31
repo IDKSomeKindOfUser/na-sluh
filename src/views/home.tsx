@@ -8,7 +8,7 @@ import { DEFAULT_COLOR } from "@/home/format";
 import { currentPick, poolFor } from "@/home/recommend";
 import { parseState } from "@/home/state";
 import type { HomeState } from "@/home/types";
-import { type Lang, localPath } from "@/i18n/lang";
+import { type Lang, localPath, queryString } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
 import { languageAlternates, ogImage, ogLocale } from "@/site";
 
@@ -38,7 +38,15 @@ export function homeMetadata(lang: Lang): Metadata {
   };
 }
 
-export async function HomeView({ lang, initialState }: { lang: Lang; initialState: HomeState }) {
+export async function HomeView({
+  lang,
+  initialState,
+  query,
+}: {
+  lang: Lang;
+  initialState: HomeState;
+  query?: string;
+}) {
   const entries = await homeEntries(await sharedDatabase());
   const pool = poolFor(entries, initialState.activity, initialState.time, initialState.pieces);
   const pick = currentPick(pool.entries, initialState.slug);
@@ -49,7 +57,7 @@ export async function HomeView({ lang, initialState }: { lang: Lang; initialStat
       {/* The first frame paints the record colour before hydration; the wash stays layered above it. */}
       <style>{`:root{background-color:${bg}}`}</style>
       <HomePicker entries={entries} initialState={initialState}>
-        <SiteHeader lang={lang} path="/" />
+        <SiteHeader lang={lang} path="/" query={query} />
       </HomePicker>
     </>
   );
@@ -62,5 +70,6 @@ export async function HomeQueryView({
   lang: Lang;
   searchParams: Record<string, string | string[] | undefined>;
 }) {
-  return <HomeView lang={lang} initialState={parseState(searchParams)} />;
+  const initialState = parseState(searchParams);
+  return <HomeView lang={lang} initialState={initialState} query={queryString(searchParams)} />;
 }

@@ -21,7 +21,7 @@ import { Tangle } from "@/components/tangle";
 import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
-import { type Lang, localPath } from "@/i18n/lang";
+import { type Lang, localPath, queryString } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
 import { languageAlternates, ogImage, ogLocale } from "@/site";
 
@@ -102,20 +102,6 @@ export async function catalogMetadata(
   };
 }
 
-function serverQuery(searchParams: Record<string, string | string[] | undefined>): string {
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(searchParams)) {
-    if (value === undefined) continue;
-    if (Array.isArray(value)) {
-      for (const item of value) params.append(key, item);
-    } else {
-      params.append(key, value);
-    }
-  }
-  const text = params.toString();
-  return text === "" ? "" : `?${text}`;
-}
-
 export async function CatalogPageView({
   lang,
   searchParams,
@@ -147,7 +133,7 @@ export async function CatalogPageView({
           lang={lang}
           current="catalog"
           path="/catalog"
-          query={serverQuery(searchParams)}
+          query={queryString(searchParams)}
         />
         <main id="main" tabIndex={-1} className="browse">
           <CatalogPendingProvider>

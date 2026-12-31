@@ -21,3 +21,13 @@ export function stripLang(pathname: string): { lang: Lang; path: string } {
   }
   return { lang: "ru", path: pathname };
 }
+
+/** The query a server page was asked with, as it goes after the address. */
+export function queryString(searchParams: Record<string, string | string[] | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams)) {
+    for (const item of [value ?? []].flat()) params.append(key, item);
+  }
+  const text = params.toString();
+  return text === "" ? "" : `?${text}`;
+}
