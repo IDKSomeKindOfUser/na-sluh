@@ -16,6 +16,22 @@ const MELT_MS = 150;
 /** By then the moving cover has left the place of the new text. */
 const COVER_CLEAR_MS = 230;
 
+/** Offscreen cards only travel: their old text, ghosts and fades cannot be seen and are skipped. */
+const VIEW_MARGIN = 120;
+
+function nearViewport(left: number, top: number, width: number, height: number): boolean {
+  return (
+    left + width > -VIEW_MARGIN &&
+    left < window.innerWidth + VIEW_MARGIN &&
+    top + height > -VIEW_MARGIN &&
+    top < window.innerHeight + VIEW_MARGIN
+  );
+}
+
+function rectNearViewport(rect: DOMRect): boolean {
+  return nearViewport(rect.left, rect.top, rect.width, rect.height);
+}
+
 interface GhostStyle {
   left: number;
   top: number;
@@ -349,6 +365,16 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
       const entry = previous.entries.get(slug);
       const rect = previous.rects.get(slug);
       if (entry === undefined || rect === undefined) continue;
+      if (
+        !nearViewport(
+          naturalRootRect.left + rect.left,
+          naturalRootRect.top + rect.top,
+          rect.width,
+          rect.height,
+        )
+      ) {
+        continue;
+      }
       addedGhosts.push({ key: slug, entry, ...rect });
     }
     if (Math.abs(toHeight - fromHeight) > 0.5) {
@@ -381,6 +407,14 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
         const earlier = before.get(slug);
         const nextRect = naturalRects.get(slug);
         if (earlier !== undefined && nextRect !== undefined) {
+          const visible =
+            rectNearViewport(nextRect) ||
+            nearViewport(
+              naturalRootRect.left + previousLayout.left,
+              naturalRootRect.top + previousLayout.top,
+              previousLayout.width,
+              previousLayout.height,
+            );
           const oldLeft = earlier.animated
             ? earlier.rect.left - naturalRootRect.left
             : previousLayout.left;
@@ -414,7 +448,7 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
               marginBottom: "0px",
             });
             const entry = previous.entries.get(slug);
-            if (entry !== undefined) {
+            if (entry !== undefined && visible) {
               addedGhosts.push({
                 ...previousLayout,
                 key: slug,
@@ -427,7 +461,7 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
               });
             }
           }
-          if (resized) {
+          if (visible && resized) {
             // The old text melts first, then the new one appears: two titles never mix.
             for (const part of element.querySelectorAll(":scope > :not(.thumb)")) {
               animations.push(
@@ -440,17 +474,18 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
               );
             }
           }
+          // Every card travels, seen or not: the grid under the visible ones must not jump.
           if (resized || Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
             animations.push(
               element.animate([from, to], { duration: FOLD_MS, easing: FOLD_EASING }),
             );
           }
           const cover = earlier.animated ? paintedCovers.get(slug) : previousLayout.cover;
-          if (resized && cover !== undefined) {
+          if (visible && resized && cover !== undefined) {
             const carried = carryCover(naturalRootRect, element, cover);
             if (carried !== undefined) animations.push(carried);
           }
-          if (earlier.opacity < 0.98) {
+          if (visible && earlier.opacity < 0.98) {
             animations.push(
               element.animate([{ opacity: earlier.opacity }, { opacity: 1 }], {
                 duration: FOLD_FADE_MS,
@@ -461,11 +496,12 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
         }
       } else {
         const painted = ghostPainted.get(slug);
+        const nextRect = naturalRects.get(slug);
+        const visible = nextRect !== undefined && rectNearViewport(nextRect);
         if (painted !== undefined) {
-          const nextRect = naturalRects.get(slug);
           const dx = nextRect === undefined ? 0 : painted.left - nextRect.left;
           const dy = nextRect === undefined ? 0 : painted.top - nextRect.top;
-          if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) {
+          if (visible && (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5)) {
             animations.push(
               element.animate(
                 [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "none" }],
@@ -473,7 +509,7 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
               ),
             );
           }
-          if (painted.opacity < 1) {
+          if (visible && painted.opacity < 1) {
             animations.push(
               element.animate([{ opacity: painted.opacity }, { opacity: 1 }], {
                 duration: FOLD_FADE_MS,
@@ -481,7 +517,7 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
               }),
             );
           }
-        } else {
+        } else if (visible) {
           animations.push(
             element.animate([{ opacity: 0 }, { opacity: 1 }], {
               duration: FOLD_FADE_MS,
