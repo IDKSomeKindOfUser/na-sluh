@@ -868,10 +868,10 @@ test("switching while audio plays saves the position and resumes it in the other
 
   await waitForHydration(page);
   const englishPlay = episodeRow(page, EPISODE_7).locator("button.fresh-play");
-  await expect(englishPlay).toHaveAttribute("aria-label", `Listen: ${EPISODE_7}`);
+  await expect(englishPlay).toHaveAccessibleName(`Listen: ${EPISODE_7}`);
   await englishPlay.click();
   await expect(page.locator(".deck")).toBeVisible();
-  await expect(englishPlay).toHaveAttribute("aria-label", `Pause: ${EPISODE_7}`);
+  await expect(englishPlay).toHaveAccessibleName(`Pause: ${EPISODE_7}`);
   await expect
     .poll(() => deckPosition(page), { timeout: 8000 })
     .toBeGreaterThanOrEqual(Math.floor(stored) - 2);
