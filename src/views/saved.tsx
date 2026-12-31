@@ -5,15 +5,35 @@ import { PageTransition } from "@/components/page-transition";
 import { SavedView } from "@/components/saved-view";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
-import type { Lang } from "@/i18n/lang";
+import { type Lang, localPath } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
-import { languageAlternates } from "@/site";
+import { languageAlternates, ogImage, ogLocale } from "@/site";
 
 export function savedMetadata(lang: Lang): Metadata {
+  const title = texts(lang).saved.title;
+  const description = texts(lang).saved.description;
+  const url = localPath(lang, "/saved");
+  const image = ogImage(lang);
   return {
-    title: texts(lang).saved.title,
+    title,
+    description,
     alternates: languageAlternates(lang, "/saved"),
     robots: { index: false, follow: false },
+    openGraph: {
+      type: "website",
+      locale: ogLocale(lang),
+      siteName: texts(lang).site.name,
+      title,
+      description,
+      url,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
   };
 }
 

@@ -10,7 +10,7 @@ async function loadBook(slug: string) {
     return await librivoxChapters(await sharedDatabase(), slug);
   } catch (error) {
     console.error(`Не удалось загрузить главы LibriVox ${slug}`, error);
-    return null;
+    throw error;
   }
 }
 

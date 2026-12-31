@@ -92,7 +92,9 @@ export function SavedView() {
     (slug) => savedEntry(slug) === undefined && !unknownRef.current.has(slug),
   );
   const marksKey = JSON.stringify(markedSlugs);
-  const loading = missing.length > 0 && !failed;
+  const hasLoaded = markedSlugs.some((slug) => savedEntry(slug) !== undefined);
+  const pending = missing.length > 0;
+  const loading = pending && !failed;
   const firstWaiting = loading && !answered;
 
   useEffect(() => {
@@ -224,7 +226,18 @@ export function SavedView() {
     setFailed(false);
     setAttempt((value) => value + 1);
   };
-  const showResults = !failed && !firstWaiting;
+  const showResults = !firstWaiting && (!failed || hasLoaded);
+  const errorBlock = (
+    <div className="empty wrap saved-message">
+      <div role="alert">
+        <h2>{t.saved.loadFailed}</h2>
+        <p>{t.saved.loadFailedText}</p>
+      </div>
+      <button ref={retryRef} type="button" className="action" onClick={retry}>
+        <span className="cap">{t.saved.retry}</span>
+      </button>
+    </div>
+  );
 
   return (
     <>
@@ -307,13 +320,13 @@ export function SavedView() {
             <h2 className="sr">{t.results.heading}</h2>
           </Fold>
           <MovingPatch entries={shown} />
-          <Fold open={!loading && wantOpen && shown.length === 0} className="fold-empty">
+          <Fold open={!pending && wantOpen && shown.length === 0} className="fold-empty">
             <div className="empty wrap">
               <h2>{t.catalog.emptyTitle}</h2>
               <p>{t.catalog.emptyText}</p>
             </div>
           </Fold>
-          <Fold open={!loading && !wantOpen} className="fold-empty">
+          <Fold open={!pending && !wantOpen} className="fold-empty">
             <div className="empty wrap">
               <h2>{t.saved.nothingSaved}</h2>
               <p>
@@ -333,21 +346,14 @@ export function SavedView() {
           <MarkSection id="no-heading" title={t.mark.notForMe} entries={no} open={no.length > 0} />
         </>
       ) : failed ? (
-        <div className="empty wrap saved-message">
-          <div role="alert">
-            <h2>{t.saved.loadFailed}</h2>
-            <p>{t.saved.loadFailedText}</p>
-          </div>
-          <button ref={retryRef} type="button" className="action" onClick={retry}>
-            <span className="cap">{t.saved.retry}</span>
-          </button>
-        </div>
+        errorBlock
       ) : slow ? (
         <div className="empty wrap saved-message">
           {/* biome-ignore lint/a11y/useSemanticElements: the contract asks for an element with role status */}
           <p role="status">{t.saved.loading}</p>
         </div>
       ) : null}
+      {failed && hasLoaded ? errorBlock : null}
       <ShelfPanel />
     </>
   );

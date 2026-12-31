@@ -4,17 +4,36 @@ import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
-import type { Lang } from "@/i18n/lang";
+import { type Lang, localPath } from "@/i18n/lang";
 import { privacyTexts } from "@/i18n/privacy";
 import { texts } from "@/i18n/texts";
-import { languageAlternates } from "@/site";
+import { languageAlternates, ogImage, ogLocale } from "@/site";
 
 export function privacyMetadata(lang: Lang): Metadata {
   const p = privacyTexts(lang);
+  const title = p.title;
+  const description = p.description;
+  const url = localPath(lang, "/privacy");
+  const image = ogImage(lang);
   return {
-    title: p.title,
-    description: p.description,
+    title,
+    description,
     alternates: languageAlternates(lang, "/privacy"),
+    openGraph: {
+      type: "website",
+      locale: ogLocale(lang),
+      siteName: texts(lang).site.name,
+      title,
+      description,
+      url,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
   };
 }
 

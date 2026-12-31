@@ -83,6 +83,7 @@ export const en: Texts = {
   },
   saved: {
     title: "Saved — Na Sluh",
+    description: "Records you marked: audiobooks, podcasts and YouTube channels.",
     noscript: "Marks are stored in the browser. To see them, turn on JavaScript.",
     loadFailed: "Could not load records",
     loadFailedText: "Your marks are safe. Check your connection and try again.",

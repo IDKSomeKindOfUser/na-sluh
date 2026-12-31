@@ -10,7 +10,7 @@ async function loadRecording(slug: string): Promise<YoutubeRecording | null> {
     return await youtubeRecording(await sharedDatabase(), slug);
   } catch (error) {
     console.error(`Не удалось загрузить запись YouTube ${slug}`, error);
-    return null;
+    throw error;
   }
 }
 

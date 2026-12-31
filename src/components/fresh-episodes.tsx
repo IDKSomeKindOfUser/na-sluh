@@ -47,7 +47,7 @@ async function loadEpisodes(slug: string): Promise<Episode[]> {
     return await latestEpisodes(await sharedDatabase(), slug);
   } catch (error) {
     console.error(`Не удалось загрузить свежие выпуски подкаста ${slug}`, error);
-    return [];
+    throw error;
   }
 }
 
