@@ -1,10 +1,32 @@
 import { BookmarkIcon, CatalogueIcon, LogoIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 
+function Reel() {
+  return (
+    <span className="reel">
+      <svg aria-hidden="true" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="48" fill="var(--black)" />
+        <circle cx="50" cy="50" r="44" stroke="var(--paper)" strokeOpacity="0.35" />
+        <g fill="none" stroke="var(--paper)" strokeOpacity="0.3" strokeWidth="2">
+          <circle cx="50" cy="50" r="40" />
+          <circle cx="50" cy="50" r="36" />
+          <circle cx="50" cy="50" r="32" />
+        </g>
+        <circle cx="50" cy="50" r="26" fill="var(--black)" />
+        <g transform="translate(18 18)" fill="var(--accent)" stroke="var(--black)">
+          <path d="M32 9 37 10 38 16 43 18 48 15 52 20 48 25 49 30 55 32 54 38 48 39 45 43 48 48 43 52 38 48 33 49 32 55 26 54 25 48 20 46 15 49 11 44 15 39 14 33 9 32 10 26 16 25 18 20 15 15 20 11 25 15 30 14Z" />
+        </g>
+        <circle cx="50" cy="50" r="10" fill="var(--black)" />
+        <circle cx="50" cy="36" r="2.3" fill="var(--paper)" stroke="none" />
+      </svg>
+    </span>
+  );
+}
+
 export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
   return (
     <header className="row wrap">
-      <PendingLink href="/" className="brand" aria-label="На слух">
+      <PendingLink href="/" className="brand" aria-label="На слух" draggable={false}>
         <LogoIcon />
         <span className="label" aria-hidden="true">
           {[..."На слух"].map((char) => (
@@ -12,6 +34,15 @@ export function SiteHeader({ current }: { current?: "catalog" | "saved" }) {
               {char}
             </span>
           ))}
+        </span>
+        <span className="cassette" aria-hidden="true">
+          <span className="cassette-label">
+            <b>Б</b>На слух
+          </span>
+          <span className="hubs">
+            <Reel />
+            <Reel />
+          </span>
         </span>
       </PendingLink>
       <nav aria-label="Разделы">

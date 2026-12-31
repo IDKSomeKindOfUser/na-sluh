@@ -1,4 +1,11 @@
 /* Logo in the header. */
+.brand {
+  position: relative;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
 .brand .label {
   white-space: pre;
 }
@@ -62,9 +69,112 @@
   display: none;
 }
 
+/* Headphones hop onto the first letter. */
+.brand[data-gesture="wear"] .i-logo {
+  transform-origin: 50% 60%;
+}
+
+.brand[data-gesture="wear"] .cup {
+  transform-box: view-box;
+  transform-origin: 50% 65%;
+}
+
+.brand[data-gesture="wear"] .letter {
+  transform-origin: 50% 88%;
+}
+
+/* Side B: the logo turns over to a cassette tape. The tape stays out of the layout until used. */
+.brand[data-gesture="side"] {
+  perspective: 12em;
+}
+
+.brand[data-gesture="side"] .ink {
+  perspective: 12em;
+}
+
+.brand[data-gesture="side"] :is(.i-logo, .label, .cassette) {
+  backface-visibility: hidden;
+}
+
+.brand .cassette {
+  display: none;
+  position: absolute;
+  inset: -0.48em -0.38em;
+  grid-template-rows: 1fr 0.95fr;
+  align-items: center;
+  justify-items: center;
+  background: var(--accent);
+  border: 0.045em solid var(--black);
+  border-radius: 0.2em;
+  box-shadow:
+    0 0.075em var(--black),
+    inset 0 0.05em var(--paper);
+  color: var(--black);
+  transform: rotateX(-180deg);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.brand[data-gesture="side"] .cassette {
+  display: grid;
+}
+
+.brand .cassette-label {
+  position: relative;
+  width: 92%;
+  padding-bottom: 0.06em;
+  background: var(--paper);
+  border: 0.05em solid currentColor;
+  border-radius: 0.14em;
+  font-size: 0.64em;
+  line-height: 1.5;
+  letter-spacing: -0.05em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.brand .cassette-label b {
+  position: absolute;
+  left: 0.45em;
+  top: 0;
+  bottom: 0;
+  display: grid;
+  align-content: center;
+  font-size: 0.64em;
+  line-height: 1;
+  letter-spacing: 0;
+}
+
+.brand .hubs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 60%;
+  height: 0.83em;
+  padding-inline: 0.05em;
+  border-radius: 1em;
+  background: var(--black);
+}
+
+.brand .reel {
+  width: 0.74em;
+}
+
+.brand .reel svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+  stroke: var(--paper);
+  stroke-width: 2;
+}
+
 @media (max-width: 740px) {
   .brand .ink {
     --air-x: 0.5;
     --air-y: 0.2083;
+  }
+
+  .brand .cassette {
+    inset-inline: -0.5em;
   }
 }
