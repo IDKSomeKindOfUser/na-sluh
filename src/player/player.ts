@@ -24,6 +24,7 @@ import {
 /** A source that is silent for this long counts as one that does not answer. */
 const PATIENCE_MS = 20_000;
 const SAVE_EVERY_MS = 5_000;
+const RESUME_GRACE_MS = 1_500;
 
 let state: PlayerState = initialState;
 let audio: HTMLAudioElement | null = null;
@@ -31,7 +32,9 @@ let audio: HTMLAudioElement | null = null;
 let loaded: string | null = null;
 let reportedAt = 0;
 let savedAt = 0;
+let lastSaved: { id: number; position: number } | null = null;
 let patience: ReturnType<typeof setTimeout> | undefined;
+let resumeGrace: ReturnType<typeof setTimeout> | undefined;
 let pageHideBound = false;
 /** Whether the current track has played since it was opened. */
 let started = false;
@@ -51,9 +54,19 @@ function remember(from: PlayerState): void {
   if (track === null) return;
   // A track opened at the start but not yet played keeps its old bookmark.
   if (!started && from.status !== "ended" && from.position === 0) return;
-  savedAt = performance.now();
   // A finished episode starts from the beginning next time.
   const position = from.status === "ended" ? 0 : from.position;
+  // An idle tab must not overwrite a newer bookmark of another tab.
+  if (
+    from.status !== "ended" &&
+    lastSaved !== null &&
+    lastSaved.id === track.id &&
+    lastSaved.position === position
+  ) {
+    return;
+  }
+  savedAt = performance.now();
+  lastSaved = { id: track.id, position };
   savePosition(browserStorage, track.id, position, from.duration, Date.now());
 }
 
@@ -61,6 +74,7 @@ function remember(from: PlayerState): void {
 function follow(before: PlayerState): void {
   const track = currentTrack(state);
   const changed = track?.id !== currentTrack(before)?.id;
+  if (changed) clearResumeGrace();
   if (changed) remember(before);
   if (changed) started = false;
   if (state.status === "playing") started = true;
@@ -124,11 +138,21 @@ function openVideo(track: Track, position: number, speed: number): void {
     position,
     speed,
     events: {
-      onPlaying: () => dispatch({ type: "playing" }),
-      onPaused: () => dispatch({ type: "paused" }),
+      onPlaying: () => {
+        clearResumeGrace();
+        dispatch({ type: "playing" });
+      },
+      onPaused: () => {
+        clearResumeGrace();
+        dispatch({ type: "paused" });
+      },
       onWaiting: () => dispatch({ type: "waiting" }),
-      onEnded: () => dispatch({ type: "ended" }),
+      onEnded: () => {
+        clearResumeGrace();
+        dispatch({ type: "ended" });
+      },
       onFailed: () => {
+        clearResumeGrace();
         if (state.status === "off") return;
         remember(state);
         dispatch({ type: "failed" });
@@ -148,6 +172,11 @@ function openVideo(track: Track, position: number, speed: number): void {
 function wait(): void {
   clearTimeout(patience);
   patience = setTimeout(fail, PATIENCE_MS);
+}
+
+function clearResumeGrace(): void {
+  clearTimeout(resumeGrace);
+  resumeGrace = undefined;
 }
 
 function fail(): void {
@@ -307,6 +336,7 @@ export function toggle(): void {
 }
 
 export function pause(): void {
+  clearResumeGrace();
   if (state.status !== "playing" && state.status !== "loading") return;
   dispatch({ type: "paused" });
   audio?.pause();
@@ -329,6 +359,15 @@ export function resume(): void {
       // The player is still on its way: show loading and give it the usual patience.
       dispatch({ type: "playing" });
       dispatch({ type: "waiting" });
+    } else {
+      // A ready player may still stay silent: show loading after a short grace.
+      clearResumeGrace();
+      resumeGrace = setTimeout(() => {
+        resumeGrace = undefined;
+        if (state.status !== "paused" && state.status !== "ended") return;
+        dispatch({ type: "playing" });
+        dispatch({ type: "waiting" });
+      }, RESUME_GRACE_MS);
     }
     return;
   }
@@ -377,6 +416,7 @@ export function setSleep(option: SleepOption): void {
 }
 
 export function close(): void {
+  clearResumeGrace();
   remember(state);
   dispatch({ type: "close" });
 }

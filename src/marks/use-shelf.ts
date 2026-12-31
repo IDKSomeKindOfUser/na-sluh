@@ -35,7 +35,15 @@ function subscribe(listener: () => void): () => void {
 
   if (!migrationStarted) {
     migrationStarted = true;
-    void current.migrate(loadSlugs).catch(() => {});
+    const loadForMigration = async (): Promise<Record<string, string>> => {
+      try {
+        return await loadSlugs();
+      } catch (error) {
+        migrationStarted = false;
+        throw error;
+      }
+    };
+    void current.migrate(loadForMigration).catch(() => {});
   }
 
   const unsubscribe = current.subscribe(listener);
