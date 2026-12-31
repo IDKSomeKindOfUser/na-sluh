@@ -277,7 +277,11 @@ async function waitForInkSettled(page: Page, selector: string, timeout = 3000) {
   await page.waitForFunction(
     (selector) => {
       const root = document.querySelector(selector);
-      if (!(root instanceof Element) || root.querySelector(".ink") === null) return false;
+      const ink = root?.querySelector(".ink") ?? null;
+      if (ink === null) return false;
+      // On a slow machine three equal frames can come before the circle has moved: while its
+      // transition is waiting or running the radius is not final.
+      if (ink.getAnimations().some((animation) => animation.playState !== "finished")) return false;
       const present = (window.__inkRec?.frames ?? []).filter(
         (frame) => frame.present && frame.radius !== null,
       );
