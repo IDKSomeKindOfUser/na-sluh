@@ -84,34 +84,6 @@ export const en: Texts = {
       `${actionWord} · ${source} (opens in a new tab)`,
     newTabName: (name: string) => `${name} (opens in a new tab)`,
   },
-  privacy: {
-    title: "Privacy — Na Sluh",
-    description:
-      "What the Na Sluh site stores in your browser and which requests go to other sites.",
-    noAccounts: "The site has no accounts, analytics or ads.",
-    localStore:
-      "Marks, your shelf, player speed and listening positions are stored only in the browser, in localStorage. They are not on the server.",
-    serviceWorker:
-      "The service worker stores only the “No connection” page to show it offline. It does not cache site pages, audio or video.",
-    vercel: "The site is hosted on Vercel. Vercel keeps technical request logs.",
-    youtubeApi: {
-      before: "Lists of latest videos on channel pages come from YouTube API Services. The ",
-      between: " and ",
-      after: " apply to them.",
-    },
-    googlePolicy: "Google Privacy Policy",
-    youtubeTerms: "YouTube Terms of Service",
-    youtubeLoad:
-      "When you play a book from YouTube, the page loads a script from youtube.com and a player from youtube-nocookie.com. Google receives the visitor's request and may store data in the browser.",
-    librivox:
-      "Audio for LibriVox books is loaded from archive.org, and podcast episodes come from their hosts' servers. These sites see the visitor's request. Links to akniga open akniga.org, and that site also sees the request.",
-    contact: {
-      before: "You can leave questions and complaints in ",
-      after: ".",
-    },
-    issuesLink: "issues on GitHub",
-    languageCookie: "The chosen language is stored in the lang cookie.",
-  },
   saved: {
     title: "Saved — Na Sluh",
     noscript: "Marks are stored in the browser. To see them, turn on JavaScript.",
