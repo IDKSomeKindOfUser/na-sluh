@@ -889,7 +889,10 @@ test.describe("home slider and toggle", () => {
     const newStop = before.stop + 1;
     const expectedFinal = expectedKnobX(before, newStop);
     const initialToggle = translateX(
-      await toggle.evaluate((node) => getComputedStyle(node, "::after").transform),
+      await toggle
+        .locator(".traveller")
+        .first()
+        .evaluate((node) => getComputedStyle(node).transform),
     );
     expect(initialToggle).not.toBeNull();
 
@@ -1007,8 +1010,9 @@ test.describe("home slider and toggle", () => {
         let left = 6;
         const tick = () => {
           const toggle = document.querySelector(".toggle");
+          const thumb = document.querySelector(".toggle .traveller");
           win.__reduceToggle?.push({
-            transform: toggle === null ? "" : getComputedStyle(toggle, "::after").transform,
+            transform: thumb === null ? "" : getComputedStyle(thumb).transform,
             pressed: toggle?.getAttribute("aria-pressed") ?? null,
             animations: countAnimations(),
           });

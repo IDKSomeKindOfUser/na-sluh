@@ -225,24 +225,6 @@
   opacity: 1;
 }
 
-/* Kept in step with the travelling thumb for the existing controls test. */
-.toggle::after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-  pointer-events: none;
-  transform: translateX(0);
-  transition: transform 609ms var(--spring);
-}
-
-.toggle[aria-pressed="true"]::after {
-  transform: translateX(var(--step));
-}
-
 /* The time slider: the knob follows the pointer, sinks under it and springs to a stop. */
 .duration #amount {
   display: inline-grid;
