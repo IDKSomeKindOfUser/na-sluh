@@ -85,6 +85,7 @@ let polling: ReturnType<typeof setInterval> | undefined;
 let reportedAt = 0;
 let apiState: ApiState = "none";
 let apiScript: HTMLScriptElement | null = null;
+let trouble: string | null = null;
 
 function ytWindow(): YtWindow | null {
   return typeof window === "undefined" ? null : (window as unknown as YtWindow);
@@ -100,6 +101,23 @@ function stopPolling(): void {
   if (polling === undefined) return;
   clearInterval(polling);
   polling = undefined;
+}
+
+function deckOfHost(): HTMLElement | null {
+  if (host === null || typeof host.closest !== "function") return null;
+  return host.closest<HTMLElement>(".video-deck");
+}
+
+function showTrouble(reason: string): void {
+  trouble = reason;
+  const deck = deckOfHost();
+  if (deck !== null) deck.dataset.videoError = reason;
+}
+
+function clearTrouble(): void {
+  trouble = null;
+  const deck = deckOfHost();
+  if (deck !== null) delete deck.dataset.videoError;
 }
 
 function destroyPlayer(): void {
@@ -200,9 +218,10 @@ function stateChanged(myToken: number, currentSession: Session, data: number | u
   }
 }
 
-function notifyFailure(): void {
+function notifyFailure(reason: string): void {
   const currentSession = session;
   if (currentSession === null) return;
+  showTrouble(reason);
   currentSession.playing = false;
   stopPolling();
   currentSession.events.onFailed();
@@ -231,7 +250,7 @@ function ensureApi(): void {
     apiState = "failed";
     apiScript = null;
     script.remove();
-    notifyFailure();
+    notifyFailure("script");
   };
   apiScript = script;
   document.head.appendChild(script);
@@ -274,12 +293,8 @@ function maybeCreatePlayer(): void {
       events: {
         onReady: () => call((current) => ready(currentSession, current)),
         onStateChange: (event) => call(() => stateChanged(myToken, currentSession, event.data)),
-        onError: () =>
-          call(() => {
-            currentSession.playing = false;
-            stopPolling();
-            currentSession.events.onFailed();
-          }),
+        onError: (event) =>
+          call(() => notifyFailure(event.data === undefined ? "unknown" : String(event.data))),
         onAutoplayBlocked: () =>
           call(() => {
             currentSession.playing = false;
@@ -292,7 +307,7 @@ function maybeCreatePlayer(): void {
   } catch {
     box.remove();
     child = null;
-    notifyFailure();
+    notifyFailure("constructor");
     return;
   }
   player = created;
@@ -305,6 +320,7 @@ export function setVideoHost(next: HTMLElement | null): void {
   if (host === next) return;
   destroyPlayer();
   host = next;
+  if (host !== null && trouble !== null) showTrouble(trouble);
   if (host !== null && session !== null) {
     ensureApi();
     maybeCreatePlayer();
@@ -314,6 +330,7 @@ export function setVideoHost(next: HTMLElement | null): void {
 /** Opens a new video, dropping the previous player. */
 export function startVideo(start: VideoStart): void {
   stopVideo();
+  clearTrouble();
   session = {
     videoId: start.videoId,
     position: start.position,

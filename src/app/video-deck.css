@@ -434,6 +434,19 @@ html[data-video] {
   text-underline-offset: 3px;
 }
 
+/* The shared ink layer turns buttons into pills on hover; this control stays a plain link. */
+.video-retry .ink {
+  display: none;
+}
+
+.video-retry[data-held] {
+  color: var(--paper);
+}
+
+.video-deck button.video-retry[data-down] {
+  transform: none;
+}
+
 .video-trouble a {
   display: inline-flex;
   align-items: center;
