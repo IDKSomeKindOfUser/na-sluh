@@ -11,8 +11,8 @@ export interface Gesture {
   origin?(el: HTMLElement): Element | null;
 }
 
-// A file button is a label around its input, so the label is the control.
-const CONTROLS = "a[href], button, [role='option'], label.action";
+// A file button is a label around its input, so the label is the control. So is a key with a list.
+const CONTROLS = "a[href], button, [role='option'], label.action, label.pick";
 const still = matchMediaSafe("(prefers-reduced-motion: reduce)");
 
 function matchMediaSafe(

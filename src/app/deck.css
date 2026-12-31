@@ -1,1 +1,873 @@
-/* The player at the bottom of the page. */
+/* The player at the bottom of the page. src/motion/deck.ts moves its parts. */
+:root {
+  --deck-height: 134px;
+}
+
+/* The page ends above the player, and nothing focused hides behind it. */
+html[data-deck] {
+  scroll-padding-bottom: calc(var(--deck-height) + 40px);
+}
+
+html[data-deck] .page {
+  padding-bottom: calc(var(--deck-height) + env(safe-area-inset-bottom, 0px));
+}
+
+.deck {
+  position: fixed;
+  z-index: 150;
+  inset: auto 0 0;
+  color: var(--ink);
+  pointer-events: none;
+  will-change: transform;
+  transform: translateY(130%);
+  view-transition-name: deck;
+  view-transition-class: deck;
+}
+
+@supports (color: hsl(from red h s l)) {
+  .deck {
+    --accent: hsl(from var(--bg) calc(h + 190) 96 72);
+  }
+}
+
+/* The player is live during a page transition: only its present look is shown. */
+::view-transition-group(.deck) {
+  z-index: 4;
+  animation: none;
+}
+
+::view-transition-old(.deck) {
+  display: none;
+}
+
+::view-transition-new(.deck) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+.deck-bar {
+  position: relative;
+  z-index: 1;
+  background: var(--bg);
+  border-top: 3px solid var(--black);
+  pointer-events: auto;
+  transition: background-color 480ms ease-out;
+}
+
+/* The spring lifts the player a little too far; the colour goes on below. */
+.deck-bar::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 40px;
+  background: inherit;
+}
+
+.deck-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 44px;
+  align-items: center;
+  gap: 20px;
+  height: calc(var(--deck-height) - 3px);
+  padding-block: 10px 12px;
+}
+
+.deck-bar {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* The bay, the cassettes, the case. */
+.deck-window {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  padding: 4px 4px 0;
+  border: 2px solid var(--black);
+  border-radius: 14px;
+  background: #232323;
+  box-shadow: inset 0 4px var(--black);
+  color: var(--paper);
+}
+
+.deck-bay {
+  position: relative;
+  z-index: 2;
+  height: 72px;
+  border-radius: 10px;
+  background: #141412;
+}
+
+.deck-spindles {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 32px;
+  border-radius: inherit;
+  box-shadow: inset 0 6px 10px #000a;
+}
+
+.deck-spindles i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 3px solid #424240;
+  background: #aaa698;
+  box-shadow:
+    0 0 0 6px #2b2b29,
+    inset 0 -3px #676660;
+}
+
+.tape {
+  --body: #292927;
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.tape[data-odd] {
+  --body: #21393c;
+}
+
+.tape-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-inline: 10px;
+  border: 2px solid #141412;
+  border-radius: 10px;
+  background: var(--body);
+  box-shadow: inset 0 2px #5a5a55;
+  backface-visibility: hidden;
+}
+
+.tape-spine {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 12px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 24px;
+  padding-inline: 14px;
+  border: 2px solid #141412;
+  border-radius: 6px;
+  background: var(--body);
+  box-shadow: inset 0 2px #5a5a55;
+  color: var(--paper);
+  font-size: 0.8125rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  backface-visibility: hidden;
+}
+
+.tape-spine b {
+  flex: none;
+  width: 26px;
+  height: 7px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.tape[data-odd] .tape-spine b {
+  background: repeating-linear-gradient(115deg, var(--paper) 0 5px, transparent 5px 7px);
+}
+
+.tape-spine span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-block: 3px;
+  animation: deck-fade-in 260ms ease-out;
+}
+
+.tape-label {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: 14px;
+  min-width: 0;
+}
+
+.tape-label > div {
+  min-width: 0;
+}
+
+.tape-label img {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.tape-title {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 1rem;
+  font-weight: 750;
+  line-height: 1.16;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.tape-show {
+  display: flex;
+  gap: 0.8em;
+  margin-top: 3px;
+  font-size: 0.8125rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.tape-show > :first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tape-note {
+  flex: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.reel {
+  position: relative;
+  flex: none;
+  width: 58px;
+  height: 58px;
+}
+
+.reel svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke: var(--paper);
+  stroke-width: 1.4;
+}
+
+.reel-pack,
+.reel-wheel {
+  will-change: transform;
+}
+
+.reel .reel-pencil {
+  z-index: 2;
+  visibility: hidden;
+}
+
+.deck-shutter {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  overflow: clip;
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.deck-case {
+  position: absolute;
+  inset: 0 -2%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  visibility: hidden;
+  background: var(--paper);
+  color: var(--black);
+  border: 2px solid var(--black);
+  box-shadow: -5px 0 var(--black);
+  overflow: hidden;
+}
+
+.deck-case::before,
+.deck-case::after {
+  content: "";
+  position: absolute;
+  top: -10%;
+  width: 7%;
+  height: 120%;
+  background: var(--accent);
+  border-inline: 3px solid;
+  transform: skew(-22deg);
+}
+
+.deck-case::before {
+  left: 8%;
+}
+
+.deck-case::after {
+  right: 8%;
+}
+
+.deck-case-mark {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+  font-size: 2rem;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.deck-case-mark svg {
+  width: 1.35em;
+  height: 1.35em;
+  stroke-width: 2.4;
+}
+
+.deck-case-mark .paint {
+  fill: var(--accent);
+}
+
+.deck-case-mark .wave {
+  display: none;
+}
+
+/* The loose tape hangs out of the bay when the source does not answer. */
+.deck-slack {
+  position: absolute;
+  top: calc(100% - 4px);
+  left: 34px;
+  z-index: 1;
+  width: 170px;
+  height: 46px;
+  overflow: visible;
+  visibility: hidden;
+  transform-origin: 50% 4px;
+  pointer-events: none;
+}
+
+.deck-ticket-place {
+  position: absolute;
+  inset: auto 0 100%;
+  z-index: 0;
+}
+
+.deck-ticket {
+  position: absolute;
+  bottom: -14px;
+  left: 6%;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  height: 84px;
+  padding: 12px 18px 0;
+  visibility: hidden;
+  border: 2px solid var(--black);
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: 4px 3px var(--black);
+  color: var(--black);
+  font-weight: 700;
+  line-height: 26px;
+  white-space: nowrap;
+  transform-origin: 50% 100%;
+}
+
+.deck-ticket::before {
+  content: "";
+  position: absolute;
+  inset: 3px 6px auto;
+  border-top: 2px dashed;
+}
+
+.deck-ticket svg {
+  width: 26px;
+  height: 26px;
+  fill: var(--accent);
+}
+
+.deck-ticket b {
+  font-size: 1.375rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The time. */
+.deck-clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 32px;
+  padding-inline: 10px;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  transition: opacity 200ms ease-out;
+}
+
+.deck-clock[data-off] {
+  opacity: 0;
+}
+
+.deck-clock > span {
+  min-width: 5ch;
+}
+
+.deck-clock > span:last-child {
+  text-align: right;
+}
+
+.deck-seek {
+  position: relative;
+  flex: 1;
+  height: 32px;
+}
+
+.deck-seek input {
+  position: absolute;
+  inset: -4px 0 -8px;
+  width: 100%;
+  height: 44px;
+  margin: 0;
+  opacity: 0;
+  touch-action: none;
+}
+
+.deck-seek:has(:focus-visible) {
+  outline: 3px solid var(--paper);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+
+.deck-rail {
+  position: absolute;
+  inset: 50% 9px auto;
+  height: 2px;
+  background: #8f8c82;
+}
+
+.deck-fill {
+  position: absolute;
+  inset: -1px 0;
+  background: var(--accent);
+  transform-origin: left;
+}
+
+.deck-cursor {
+  position: absolute;
+  inset: 0;
+}
+
+.deck-fill,
+.deck-cursor {
+  transition: transform 260ms ease-out;
+}
+
+.deck-seek[data-held] :is(.deck-fill, .deck-cursor) {
+  transition: none;
+}
+
+.deck-handle {
+  position: absolute;
+  top: -9px;
+  left: -7px;
+  width: 14px;
+  height: 20px;
+  border: 2px solid var(--black);
+  border-radius: 5px;
+  background: var(--accent);
+  transition: transform 420ms var(--spring);
+}
+
+.deck-seek[data-held] .deck-handle {
+  transform: scale(1.22);
+  transition-duration: 120ms;
+}
+
+.deck-trouble {
+  position: absolute;
+  inset: auto 12px 0 auto;
+  white-space: nowrap;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  height: 32px;
+  font-size: 0.875rem;
+  font-weight: 700;
+  animation: deck-fade-in 260ms 200ms ease-out both;
+}
+
+.deck-trouble span::first-letter {
+  text-transform: uppercase;
+}
+
+.deck-trouble i {
+  font-style: normal;
+}
+
+.deck-trouble a {
+  position: relative;
+  font-size: inherit;
+}
+
+.deck-trouble a::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+
+@keyframes deck-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The keys: the bed stays, the face travels. */
+.deck-pad {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(5, 74px);
+  gap: 9px;
+}
+
+.dk {
+  --travel: 5px;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  height: 76px;
+  border-radius: 14px;
+  color: var(--black);
+  isolation: isolate;
+  cursor: pointer;
+}
+
+.dk::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0 calc(-1 * var(--travel) - 1px);
+  border: 2px solid var(--black);
+  border-radius: inherit;
+  background: #c5bca7;
+}
+
+.dk > .cap {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 2px solid var(--black);
+  border-radius: inherit;
+  background: var(--paper);
+  isolation: isolate;
+  transition: transform 594ms var(--spring);
+}
+
+.dk svg {
+  width: 32px;
+  height: 32px;
+  overflow: visible;
+  stroke-width: 2.3;
+}
+
+.dk .label {
+  max-width: 100%;
+  font-size: 0.8125rem;
+  font-weight: 750;
+  line-height: 1.15;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.dk text {
+  fill: currentColor;
+  stroke: none;
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.dk .turn {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+}
+
+.dk .solid {
+  fill: currentColor;
+  stroke: none;
+}
+
+.dk .paint {
+  fill: var(--accent);
+}
+
+.dk .zzz {
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+}
+
+.dk [data-on] .zzz {
+  opacity: 1;
+}
+
+.dk .rate {
+  font-size: 1.375rem;
+  font-weight: 850;
+  line-height: 32px;
+  letter-spacing: -0.03em;
+}
+
+.dk .latch {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 12px;
+  background: var(--accent);
+  box-shadow: inset 0 3px #0002;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+
+.dk[data-on] .latch {
+  opacity: 1;
+}
+
+.dk[data-on] > .cap {
+  transform: translateY(var(--travel));
+}
+
+.deck .dk[data-down] {
+  transform: none;
+}
+
+.dk[data-down] > .cap {
+  transform: translateY(var(--travel)) scale(0.98);
+  transition: transform 76ms ease-out;
+}
+
+.dk[data-on][data-down] > .cap {
+  transform: translateY(calc(var(--travel) + 2px)) scale(0.976);
+}
+
+.dk .ink {
+  --blot: face;
+  --blot-color: color-mix(in srgb, var(--accent) 52%, var(--paper));
+  border-radius: 12px;
+}
+
+.dk .ink-blot {
+  border-radius: inherit;
+}
+
+.dk .ink .latch {
+  display: none;
+}
+
+.dk:focus-visible,
+.dk:has(:focus-visible) {
+  outline: 3px solid white;
+  box-shadow: 0 0 0 8px var(--black);
+  z-index: 3;
+}
+
+.deck :disabled {
+  cursor: default;
+}
+
+.deck .link:disabled,
+.dk:disabled > .cap > * {
+  opacity: 0.4;
+}
+
+.dk:disabled > .cap {
+  background: #ddd6c5;
+}
+
+.pick select {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  appearance: none;
+  border: 0;
+  opacity: 0;
+  font-size: 1rem;
+  color: var(--black);
+  background: var(--paper);
+}
+
+.deck-side {
+  display: grid;
+  align-content: center;
+}
+
+.deck-side button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+}
+
+.deck-side svg {
+  width: 26px;
+  height: 26px;
+}
+
+@media (max-width: 1100px) {
+  .deck-layout {
+    gap: 12px;
+  }
+
+  .deck-pad {
+    grid-template-columns: repeat(5, 64px);
+    gap: 6px;
+  }
+
+  .deck-slack {
+    left: 14px;
+    width: 92px;
+  }
+
+  .dk .label {
+    font-size: 0.75rem;
+  }
+
+  .tape-label img {
+    display: none;
+  }
+}
+
+@media (max-width: 860px) {
+  .reel {
+    width: 44px;
+    height: 44px;
+  }
+
+  .deck-pad {
+    grid-template-columns: repeat(5, 50px);
+  }
+
+  .dk .label {
+    display: none;
+  }
+
+  /* The time left is the only label that has no other place. */
+  .dk .label[data-on] {
+    display: block;
+  }
+}
+
+@media (max-width: 740px) {
+  :root {
+    --deck-height: 200px;
+  }
+
+  .deck-layout {
+    grid-template: auto auto / minmax(0, 1fr) 44px;
+    gap: 9px 8px;
+    padding-block: 9px 14px;
+  }
+
+  .deck-window {
+    grid-area: 1 / 1;
+  }
+
+  .deck-side {
+    grid-area: 1 / 2;
+  }
+
+  .deck-pad {
+    grid-area: 2 / 1 / auto / -1;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .dk {
+    --travel: 3px;
+    height: 58px;
+    border-radius: 12px;
+  }
+
+  .dk svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .dk .label[data-on] {
+    font-size: 0.6875rem;
+  }
+
+  .dk .moon[data-on] {
+    width: 22px;
+    height: 22px;
+  }
+
+  .tape-face {
+    gap: 9px;
+    padding-inline: 7px;
+  }
+
+  .tape-title {
+    font-size: 0.875rem;
+  }
+
+  .tape-show {
+    font-size: 0.75rem;
+  }
+
+  .deck-spindles {
+    padding-inline: 22px;
+  }
+
+  .deck-clock {
+    gap: 8px;
+    padding-inline: 8px;
+    font-size: 0.8125rem;
+  }
+
+  .deck-case-mark {
+    font-size: 1.625rem;
+  }
+
+  .deck-slack {
+    left: 12px;
+    width: 76px;
+  }
+
+  .deck-trouble i {
+    display: none;
+  }
+
+  .deck-trouble {
+    right: 8px;
+    gap: 10px;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .deck *,
+  .deck *::before {
+    transition: none;
+    animation: none;
+  }
+
+  .dk[data-on] > .cap,
+  .dk[data-down] > .cap {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .deck-seek input {
+    opacity: 1;
+  }
+
+  .deck-rail {
+    display: none;
+  }
+}

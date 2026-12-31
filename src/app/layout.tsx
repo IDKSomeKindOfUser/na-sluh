@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Onest } from "next/font/google";
+import { DeckGate } from "@/components/deck-gate";
 import { FocusMain } from "@/components/focus-main";
 import { Motion } from "@/components/motion";
 import { OfflineWorker } from "@/components/offline-worker";
@@ -71,6 +72,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <PageFade />
         <Motion />
         {children}
+        <DeckGate />
       </body>
     </html>
   );

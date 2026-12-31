@@ -194,7 +194,14 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                 </ul>
               </section>
             ) : null}
-            {entry.kind === "podcast" ? <FreshEpisodes slug={entry.slug} /> : null}
+            {entry.kind === "podcast" ? (
+              <FreshEpisodes
+                slug={entry.slug}
+                show={entry.author}
+                cover={entry.cover?.src ?? null}
+                color={bg}
+              />
+            ) : null}
           </div>
           {similar.length > 0 ? <RecordBlocks heading="Похожее" entries={similar} /> : null}
         </main>

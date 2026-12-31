@@ -3,6 +3,7 @@
 import {
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
+  type ReactNode,
   type PointerEvent as ReactPointerEvent,
   useCallback,
   useEffect,
@@ -26,6 +27,8 @@ interface SelectFieldProps {
   value: string;
   options: readonly SelectFieldOption[];
   onChange: (value: string) => void;
+  /** Shown instead of the label and the field: the select lies over it unseen. */
+  face?: ReactNode;
 }
 
 type Phase = "closed" | "open" | "closing";
@@ -52,7 +55,7 @@ const OPEN_CLIP = "inset(-12px -12px -16px -12px)";
 const TYPEAHEAD_MS = 500;
 const OPTION_HEIGHT = 44;
 
-export function SelectField({ name, label, value, options, onChange }: SelectFieldProps) {
+export function SelectField({ name, label, value, options, onChange, face }: SelectFieldProps) {
   const rawId = useId();
   const baseId = `select-${rawId.replace(/[^a-zA-Z0-9_-]/g, "")}`;
   const listId = `${baseId}-list`;
@@ -386,32 +389,47 @@ export function SelectField({ name, label, value, options, onChange }: SelectFie
 
   const open = phase === "open";
 
+  const select = (
+    <select
+      aria-label={face === undefined ? undefined : label}
+      ref={selectRef}
+      id={`${baseId}-native`}
+      name={name}
+      value={value}
+      aria-haspopup="listbox"
+      aria-expanded={open}
+      aria-controls={phase !== "closed" ? listId : undefined}
+      onChange={(event) => onChange(event.target.value)}
+      onPointerDown={onSelectPointerDown}
+      onMouseDown={onSelectMouseDown}
+      onKeyDown={onSelectKeyDown}
+    >
+      {options.map((option) => (
+        <option key={option.value} value={option.value}>
+          {option.label}
+        </option>
+      ))}
+    </select>
+  );
+
   return (
     <div ref={wrapRef} className={open ? "select-field is-open" : "select-field"}>
-      <label>
-        {label}
-        <span className="field">
-          <select
-            ref={selectRef}
-            name={name}
-            value={value}
-            aria-haspopup="listbox"
-            aria-expanded={open}
-            aria-controls={phase !== "closed" ? listId : undefined}
-            onChange={(event) => onChange(event.target.value)}
-            onPointerDown={onSelectPointerDown}
-            onMouseDown={onSelectMouseDown}
-            onKeyDown={onSelectKeyDown}
-          >
-            {options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
-          <DownIcon />
-        </span>
-      </label>
+      {face === undefined ? (
+        <label htmlFor={`${baseId}-native`}>
+          {label}
+          <span className="field">
+            {select}
+            <DownIcon />
+          </span>
+        </label>
+      ) : (
+        <label className="dk pick" htmlFor={`${baseId}-native`}>
+          <span className="cap" aria-hidden="true">
+            {face}
+          </span>
+          {select}
+        </label>
+      )}
       {phase !== "closed" ? (
         <div
           ref={panelRef}

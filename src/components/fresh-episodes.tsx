@@ -1,6 +1,8 @@
+import { EpisodePlay } from "@/components/episode-play";
 import { OutIcon } from "@/components/icons";
 import { sharedDatabase } from "@/db/client";
 import { formatEpisodeDuration } from "@/home/format";
+import type { Track } from "@/player/state";
 import { type Episode, latestEpisodes } from "@/podcasts/queries";
 
 const DATE_FORMAT = new Intl.DateTimeFormat("ru-RU", {
@@ -33,9 +35,34 @@ async function loadEpisodes(slug: string): Promise<Episode[]> {
   }
 }
 
-export async function FreshEpisodes({ slug }: { slug: string }) {
+interface FreshEpisodesProps {
+  slug: string;
+  show: string;
+  cover: string | null;
+  color: string;
+}
+
+export async function FreshEpisodes({ slug, show, cover, color }: FreshEpisodesProps) {
   const episodes = await loadEpisodes(slug);
   if (episodes.length === 0) return null;
+
+  const tracks: Track[] = [];
+  const trackIndex = new Map<number, number>();
+  for (const episode of episodes) {
+    if (episode.audioUrl === undefined) continue;
+    trackIndex.set(episode.id, tracks.length);
+    tracks.push({
+      id: episode.id,
+      slug,
+      show,
+      title: episode.title,
+      audioUrl: episode.audioUrl,
+      pageUrl: episode.url,
+      durationSeconds: episode.durationSeconds,
+      ...(cover === null ? {} : { cover }),
+      color,
+    });
+  }
 
   return (
     <section className="also fresh late-in" aria-labelledby="fresh-heading">
@@ -44,8 +71,12 @@ export async function FreshEpisodes({ slug }: { slug: string }) {
         {episodes.map((episode) => {
           const details = episodeDetails(episode);
           const name = details === "" ? episode.title : `${episode.title} · ${details}`;
+          const index = trackIndex.get(episode.id);
           return (
-            <li key={episode.id}>
+            <li key={episode.id} className="fresh-row">
+              {index === undefined ? null : (
+                <EpisodePlay queue={tracks} index={index} title={episode.title} />
+              )}
               <a
                 href={episode.url}
                 target="_blank"
