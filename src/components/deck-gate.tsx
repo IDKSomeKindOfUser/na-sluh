@@ -22,8 +22,8 @@ export function DeckGate() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      void loadDeck();
-      void loadVideo();
+      void loadDeck().catch(() => {});
+      void loadVideo().catch(() => {});
     }, 2500);
     return () => clearTimeout(timer);
   }, []);

@@ -151,9 +151,11 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
     }
   }
 
-  function blockWrites(): void {
+  function blockWrites(): boolean {
     writeBlocked = true;
-    if (state.saved) state = { shelf: state.shelf, saved: false };
+    if (!state.saved) return false;
+    state = { shelf: state.shelf, saved: false };
+    return true;
   }
 
   function writeShelf(shelf: Shelf): boolean {
@@ -188,6 +190,10 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
     for (const listener of [...listeners]) listener();
   }
 
+  function stopWrites(): void {
+    if (blockWrites()) notify();
+  }
+
   let state: ShelfState;
   if (storage === null) {
     state = { shelf: emptyShelf(), saved: false };
@@ -209,7 +215,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
 
     const read = readKey(SHELF_KEY);
     if (!read.ok) {
-      blockWrites();
+      stopWrites();
       return;
     }
 
@@ -266,7 +272,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
       if (state.saved) {
         const read = readKey(SHELF_KEY);
         if (!read.ok) {
-          blockWrites();
+          stopWrites();
           return;
         }
         const parsed = parseStored(read.value);
@@ -277,7 +283,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
 
       const migratedRead = readKey(MIGRATED_KEY);
       if (!migratedRead.ok) {
-        blockWrites();
+        stopWrites();
         return;
       }
       let migrated = migratedRead.value !== null;
@@ -286,7 +292,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
       if (!migrated) {
         const legacyRead = readKey(LEGACY_KEY);
         if (!legacyRead.ok) {
-          blockWrites();
+          stopWrites();
           return;
         }
         rawOld = legacyRead.value;
@@ -306,7 +312,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
 
       const migratedAfterRead = readKey(MIGRATED_KEY);
       if (!migratedAfterRead.ok) {
-        blockWrites();
+        stopWrites();
         return;
       }
       if (migratedAfterRead.value !== null) {
@@ -318,7 +324,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
       if (state.saved) {
         const read = readKey(SHELF_KEY);
         if (!read.ok) {
-          blockWrites();
+          stopWrites();
           return;
         }
         const parsed = parseStored(read.value);
@@ -328,7 +334,7 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
       } else {
         const read = readKey(SHELF_KEY);
         if (!read.ok) {
-          blockWrites();
+          stopWrites();
           return;
         }
         const parsed = parseStored(read.value);
@@ -338,10 +344,11 @@ export function createShelfStore(storage: StorageLike | null): ShelfStore {
       }
 
       const nextShelf = migrateLegacy(applyBase, rawOld, slugByLegacyId);
+      const wasSaved = state.saved;
       const wroteShelf = writeShelf(nextShelf);
       const changed = !sameShelf(state.shelf, nextShelf);
       state = { shelf: nextShelf, saved: wroteShelf };
-      if (changed) notify();
+      if (changed || wasSaved !== wroteShelf) notify();
 
       if (wroteShelf && !migrated && hasOld) {
         try {

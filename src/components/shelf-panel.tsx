@@ -441,7 +441,7 @@ export function ShelfPanel() {
     document.body.append(anchor);
     anchor.click();
     anchor.remove();
-    URL.revokeObjectURL(objectUrl);
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 0);
   };
 
   const loadFile = (event: ChangeEvent<HTMLInputElement>) => {

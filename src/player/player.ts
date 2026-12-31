@@ -33,6 +33,8 @@ let reportedAt = 0;
 let savedAt = 0;
 let patience: ReturnType<typeof setTimeout> | undefined;
 let pageHideBound = false;
+/** Whether the current track has played since it was opened. */
+let started = false;
 const listeners = new Set<() => void>();
 
 function dispatch(event: PlayerEvent): void {
@@ -47,6 +49,8 @@ function dispatch(event: PlayerEvent): void {
 function remember(from: PlayerState): void {
   const track = currentTrack(from);
   if (track === null) return;
+  // A track opened at the start but not yet played keeps its old bookmark.
+  if (!started && from.status !== "ended" && from.position === 0) return;
   savedAt = performance.now();
   // A finished episode starts from the beginning next time.
   const position = from.status === "ended" ? 0 : from.position;
@@ -58,6 +62,8 @@ function follow(before: PlayerState): void {
   const track = currentTrack(state);
   const changed = track?.id !== currentTrack(before)?.id;
   if (changed) remember(before);
+  if (changed) started = false;
+  if (state.status === "playing") started = true;
   if (state.status !== "loading") clearTimeout(patience);
 
   if ("mediaSession" in navigator) {
