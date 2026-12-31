@@ -68,10 +68,10 @@ function parseId(value: unknown): string {
 }
 
 function parseSectionNumber(value: unknown): number {
-  if (typeof value === "number" && Number.isSafeInteger(value) && value > 0) {
+  if (typeof value === "number" && Number.isSafeInteger(value) && value >= 0) {
     return value;
   }
-  if (typeof value === "string" && /^[1-9]\d*$/.test(value.trim())) {
+  if (typeof value === "string" && /^(0|[1-9]\d*)$/.test(value.trim())) {
     const number = Number(value.trim());
     if (Number.isSafeInteger(number)) return number;
   }
@@ -85,6 +85,11 @@ function parseDurationSeconds(value: unknown): number | null {
   if (typeof value !== "string" || !/^\d+$/.test(value.trim())) return null;
   const seconds = Number(value.trim());
   return Number.isSafeInteger(seconds) && seconds > 0 ? seconds : null;
+}
+
+/** LibriVox numbers a preface 0. */
+function fallbackTitle(number: number): string {
+  return number === 0 ? "Вступление" : `Часть ${number}`;
 }
 
 function addNarrators(names: string[], value: unknown): void {
@@ -131,7 +136,7 @@ export function parseLibrivoxBook(data: unknown): LibrivoxBook {
     }
     numbers.add(number);
     const rawTitle = cleanText(section.title);
-    const title = CYRILLIC.test(rawTitle) ? rawTitle : `Часть ${number}`;
+    const title = CYRILLIC.test(rawTitle) ? rawTitle : fallbackTitle(number);
     chapters.push({
       number,
       title,
