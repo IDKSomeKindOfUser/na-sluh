@@ -16,6 +16,7 @@ const times: readonly string[] = TIME_LABELS;
 export const ru = {
   site: {
     name: SITE_NAME,
+    side: "Б",
     description: SITE_DESCRIPTION,
   },
   format: {

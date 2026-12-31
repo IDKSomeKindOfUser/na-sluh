@@ -4,6 +4,7 @@ import { SHARED } from "./shared";
 export const en: Texts = {
   site: {
     name: "Na Sluh",
+    side: "B",
     description:
       "Something to listen to while your hands are busy: audiobooks, podcasts and YouTube channels in Russian.",
   },

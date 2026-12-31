@@ -88,24 +88,24 @@ export async function FreshEpisodes({ slug, show, cover, color, lang }: FreshEpi
       <ul>
         {episodes.map((episode) => {
           const details = episodeDetails(episode, lang);
-          const name = details === "" ? episode.title : `${episode.title} · ${details}`;
           const index = trackIndex.get(episode.id);
           return (
             <li key={episode.id} className="fresh-row">
               {index === undefined ? null : (
                 <EpisodePlay queue={tracks} index={index} title={episode.title} />
               )}
-              <a
-                href={episode.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t.a11y.newTabName(name)}
-              >
+              <a href={episode.url} target="_blank" rel="noopener noreferrer">
                 <span>
                   <span className="fresh-title" lang="ru">
                     {episode.title}
                   </span>
-                  {details === "" ? null : <span className="fresh-meta">{details}</span>}
+                  {details === "" ? null : (
+                    <>
+                      <span className="sr"> · </span>
+                      <span className="fresh-meta">{details}</span>
+                    </>
+                  )}
+                  <span className="sr">{t.a11y.newTabName("")}</span>
                 </span>
                 <OutIcon />
               </a>

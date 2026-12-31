@@ -44,20 +44,20 @@ export async function ChannelVideos({ url, lang }: { url: string; lang: Lang }) 
           const details = [date, formatEpisodeDuration(video.durationSeconds, lang)]
             .filter((part) => part !== "")
             .join(" · ");
-          const name = details === "" ? video.title : `${video.title} · ${details}`;
           return (
             <li key={video.id} className="fresh-row">
-              <a
-                href={video.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t.a11y.newTabName(name)}
-              >
+              <a href={video.url} target="_blank" rel="noopener noreferrer">
                 <span>
                   <span className="fresh-title" lang="ru">
                     {video.title}
                   </span>
-                  {details === "" ? null : <span className="fresh-meta">{details}</span>}
+                  {details === "" ? null : (
+                    <>
+                      <span className="sr"> · </span>
+                      <span className="fresh-meta">{details}</span>
+                    </>
+                  )}
+                  <span className="sr">{t.a11y.newTabName("")}</span>
                 </span>
                 <OutIcon />
               </a>

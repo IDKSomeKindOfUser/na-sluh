@@ -27,6 +27,7 @@ import { reducedMotion } from "@/motion/engine";
 import { OUT } from "@/motion/moves";
 import { keepScreenStill } from "@/motion/still";
 import { Fold, usePresenceList } from "./fold";
+import { TitleName } from "./title-name";
 
 const ADDRESS_ALERT_ID = "shelf-address-alert";
 const REMOVE_MS = 355;
@@ -161,11 +162,25 @@ function ShelfRow({
           key="undo"
           type="button"
           className="link"
-          aria-label={t.shelf.undoAria(row.entry.link.title)}
+          aria-label={lang === "ru" ? t.shelf.undoAria(row.entry.link.title) : undefined}
           ref={(node) => undoRef(row.url, node)}
           onClick={() => onRestore(row.url)}
         >
-          {t.shelf.undo}
+          {lang === "en" ? (
+            <>
+              <span className="sr">
+                <TitleName
+                  text={t.shelf.undoAria(row.entry.link.title)}
+                  title={row.entry.link.title}
+                  lang={lang}
+                  occurrence="last"
+                />
+              </span>
+              <span aria-hidden="true">{t.shelf.undo}</span>
+            </>
+          ) : (
+            t.shelf.undo
+          )}
         </button>
       </div>
     );
@@ -189,17 +204,32 @@ function ShelfRow({
         key="remove"
         type="button"
         className="link"
-        aria-label={t.shelf.removeAria(row.link.title)}
+        aria-label={lang === "ru" ? t.shelf.removeAria(row.link.title) : undefined}
         ref={(node) => removeRef(row.link.url, node)}
         onClick={() => onRemove(row.link.url)}
       >
-        {t.shelf.remove}
+        {lang === "en" ? (
+          <>
+            <span className="sr">
+              <TitleName
+                text={t.shelf.removeAria(row.link.title)}
+                title={row.link.title}
+                lang={lang}
+                occurrence="last"
+              />
+            </span>
+            <span aria-hidden="true">{t.shelf.remove}</span>
+          </>
+        ) : (
+          t.shelf.remove
+        )}
       </button>
     </div>
   );
 }
 
 export function ShelfPanel() {
+  const lang = useLang();
   const t = useTexts();
   const state = useShelf();
   const [url, setUrl] = useState("");
@@ -597,7 +627,16 @@ export function ShelfPanel() {
           ) : null}
           {/* biome-ignore lint/a11y/useSemanticElements: a status next to the list keeps the list intact */}
           <span className="sr" role="status">
-            {statusText}
+            {latestRemoved !== null ? (
+              <TitleName
+                text={statusText}
+                title={latestRemoved.link.title}
+                lang={lang}
+                occurrence="last"
+              />
+            ) : added ? (
+              statusText
+            ) : null}
           </span>
         </div>
       </section>

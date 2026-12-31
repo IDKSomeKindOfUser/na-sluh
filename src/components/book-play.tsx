@@ -10,6 +10,7 @@ import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
 import { browserStorage } from "@/player/store";
 import { usePlayer } from "@/player/use-player";
+import { TitleName } from "./title-name";
 
 export interface BookChapterRow {
   id: number;
@@ -62,12 +63,14 @@ export function BookPlay({
   const mainLabel = playing ? t.player.pause : resuming ? t.player.resume : t.record.listenHere;
   const subTitle = active ? activeTitle : resumeTitle;
   const startIndex = active ? activeIndex : (saved?.index ?? 0);
+  const labelTitle =
+    playing && activeTitle !== null ? activeTitle : resuming && subTitle !== null ? subTitle : null;
   const label =
-    playing && activeTitle !== null
-      ? t.player.pauseOf(activeTitle)
-      : resuming && subTitle !== null
-        ? t.player.resumeOf(subTitle)
-        : mainLabel;
+    labelTitle === null
+      ? mainLabel
+      : playing
+        ? t.player.pauseOf(labelTitle)
+        : t.player.resumeOf(labelTitle);
   const name = narrator?.trim();
   const readBy = name !== undefined && name !== "" ? t.book.readBy(name) : null;
   const readByName =
@@ -80,10 +83,15 @@ export function BookPlay({
           type="button"
           className="action book-go"
           data-state={playing ? "playing" : active ? "paused" : "idle"}
-          aria-label={label}
+          aria-label={lang === "ru" ? label : undefined}
           onClick={() => toggleTrack(tracks, startIndex)}
         >
-          <span className="cap">
+          {lang === "en" ? (
+            <span className="sr">
+              <TitleName text={label} title={labelTitle ?? ""} lang={lang} occurrence="last" />
+            </span>
+          ) : null}
+          <span className="cap" aria-hidden={lang === "en" ? true : undefined}>
             <span className="book-go-text">
               <span className="book-go-main">{mainLabel}</span>
               {subTitle === null ? null : (

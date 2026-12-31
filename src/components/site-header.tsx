@@ -38,6 +38,7 @@ export function SiteHeader({
   query?: string;
 }) {
   const t = texts(lang);
+  const russian = lang === "ru";
   return (
     <header className="row wrap">
       <PendingLink
@@ -47,16 +48,17 @@ export function SiteHeader({
         draggable={false}
       >
         <LogoIcon />
-        <span className="label" aria-hidden="true" lang="ru">
-          {[..."На слух"].map((char) => (
+        <span className="label" aria-hidden="true" lang={russian ? "ru" : undefined}>
+          {[...t.site.name].map((char) => (
             <span className="letter" key={char}>
               {char}
             </span>
           ))}
         </span>
-        <span className="cassette" aria-hidden="true" lang="ru">
+        <span className="cassette" aria-hidden="true" lang={russian ? "ru" : undefined}>
           <span className="cassette-label">
-            <b>Б</b>На слух
+            <b>{t.site.side}</b>
+            {t.site.name}
           </span>
           <span className="hubs">
             <Reel />

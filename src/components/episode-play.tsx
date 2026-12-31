@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { useTexts } from "@/i18n/client";
+import { useLang, useTexts } from "@/i18n/client";
 import { move, OUT } from "@/motion/moves";
 import { toggleTrack } from "@/player/player";
 import type { Track } from "@/player/state";
 import { usePlayer } from "@/player/use-player";
+import { TitleName } from "./title-name";
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -36,6 +37,7 @@ export function EpisodePlay({
   index: number;
   title: string;
 }) {
+  const lang = useLang();
   const t = useTexts();
   const trackId = queue[index]?.id;
   const shown = usePlayer((player): ShownState => {
@@ -72,6 +74,8 @@ export function EpisodePlay({
 
   if (trackId === undefined) return null;
 
+  const label = playing || shown === "loading" ? t.player.pauseOf(title) : t.player.listenOf(title);
+
   return (
     <button
       ref={buttonRef}
@@ -79,11 +83,14 @@ export function EpisodePlay({
       className="fresh-play"
       data-state={shown}
       // While it loads the click pauses too.
-      aria-label={
-        playing || shown === "loading" ? t.player.pauseOf(title) : t.player.listenOf(title)
-      }
+      aria-label={lang === "ru" ? label : undefined}
       onClick={() => toggleTrack(queue, index)}
     >
+      {lang === "en" ? (
+        <span className="sr">
+          <TitleName text={label} title={title} lang={lang} occurrence="last" />
+        </span>
+      ) : null}
       <span className="fresh-icon" data-icon="play" aria-hidden="true">
         <svg aria-hidden="true" viewBox="0 0 24 24">
           <path

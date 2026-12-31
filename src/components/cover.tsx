@@ -4,6 +4,7 @@ import { sharedTexts } from "@/i18n/shared";
 import { FlyingCover } from "./flying-cover";
 import { PendingLink } from "./pending-link";
 import { DrawnCover } from "./signs";
+import { TitleName } from "./title-name";
 
 const RINGS = [219, 242, 269, 299];
 
@@ -64,7 +65,7 @@ export function Art({
         <span className="disc" />
       </span>
       <FlyingCover slug={entry.slug}>
-        <span className="sleeve">
+        <span className="sleeve" aria-hidden={linked ? true : undefined}>
           <Cover entry={entry} lang={lang} />
         </span>
       </FlyingCover>
@@ -72,12 +73,15 @@ export function Art({
   );
   if (!linked) return <div className={className}>{content}</div>;
   return (
-    <PendingLink
-      className={className}
-      href={localPath(lang, `/item/${entry.slug}`)}
-      aria-label={sharedTexts(lang).detailsAria(entry.title)}
-      tabIndex={-1}
-    >
+    <PendingLink className={className} href={localPath(lang, `/item/${entry.slug}`)} tabIndex={-1}>
+      <span className="sr">
+        <TitleName
+          text={sharedTexts(lang).detailsAria(entry.title)}
+          title={entry.title}
+          lang={lang}
+          occurrence="last"
+        />
+      </span>
       {content}
     </PendingLink>
   );
