@@ -215,6 +215,11 @@ nav a,
   font-weight: 600;
 }
 
+.lang-switch {
+  min-width: 44px;
+  justify-content: center;
+}
+
 .home {
   display: flex;
   flex-direction: column;
@@ -1590,6 +1595,20 @@ input::-moz-range-thumb {
 }
 
 @media (max-width: 370px) {
+  /* Room for the language switch: the word "Catalog" stays, its icon does not. */
+  .brand {
+    font-size: 1.25rem;
+  }
+
+  /* The mark of the current page is wider than its link by 0.45em on each side. */
+  nav {
+    gap: 12px;
+  }
+
+  nav .i-catalogue {
+    display: none;
+  }
+
   .filters label,
   .filters > .select-field {
     grid-column: 1 / -1;

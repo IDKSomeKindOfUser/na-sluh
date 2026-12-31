@@ -106,7 +106,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader lang={lang} />
+        <SiteHeader lang={lang} path={`/item/${entry.slug}`} />
         <main id="main" tabIndex={-1} className="detail">
           <div className="wrap">
             <PendingLink href={localPath(lang, "/catalog")} className="back">

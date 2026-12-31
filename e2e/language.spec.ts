@@ -53,13 +53,20 @@ async function createLanguageContext(
     locale: options.locale,
     baseURL: resolveBase(baseURL),
     serviceWorkers: options.serviceWorkers ?? "block",
-    ...(options.acceptLanguage === undefined
-      ? {}
-      : { extraHTTPHeaders: { "accept-language": options.acceptLanguage } }),
     ...(options.javaScriptEnabled === undefined
       ? {}
       : { javaScriptEnabled: options.javaScriptEnabled }),
   });
+  // Chromium builds Accept-Language from `locale` and ignores extraHTTPHeaders, so a list of
+  // several languages has to be put into the request on its way out.
+  const { acceptLanguage } = options;
+  if (acceptLanguage !== undefined) {
+    await context.route("**/*", (route) =>
+      route.continue({
+        headers: { ...route.request().headers(), "accept-language": acceptLanguage },
+      }),
+    );
+  }
   if (options.languages !== undefined) {
     const languages = options.languages;
     await context.addInitScript((list) => {

@@ -102,6 +102,20 @@ export async function catalogMetadata(
   };
 }
 
+function serverQuery(searchParams: Record<string, string | string[] | undefined>): string {
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (value === undefined) continue;
+    if (Array.isArray(value)) {
+      for (const item of value) params.append(key, item);
+    } else {
+      params.append(key, value);
+    }
+  }
+  const text = params.toString();
+  return text === "" ? "" : `?${text}`;
+}
+
 export async function CatalogPageView({
   lang,
   searchParams,
@@ -129,7 +143,12 @@ export async function CatalogPageView({
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader lang={lang} current="catalog" />
+        <SiteHeader
+          lang={lang}
+          current="catalog"
+          path="/catalog"
+          query={serverQuery(searchParams)}
+        />
         <main id="main" tabIndex={-1} className="browse">
           <CatalogPendingProvider>
             <div className="wrap">

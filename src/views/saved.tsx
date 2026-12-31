@@ -29,7 +29,7 @@ export function SavedPageView({ lang }: { lang: Lang }) {
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader lang={lang} current="saved" />
+        <SiteHeader lang={lang} current="saved" path="/saved" />
         <main id="main" tabIndex={-1} className="browse">
           <div className="wrap">
             <h1>{t.nav.saved}</h1>

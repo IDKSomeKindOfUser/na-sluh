@@ -117,7 +117,8 @@ export const gestures: Gesture[] = [
     },
   },
   {
-    selector: 'header a[href="/saved"], header a[href="/en/saved"]',
+    selector:
+      'header a[href="/saved"]:not(.lang-switch), header a[href="/en/saved"]:not(.lang-switch)',
     press() {
       dip();
     },

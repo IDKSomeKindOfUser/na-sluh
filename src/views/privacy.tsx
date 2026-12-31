@@ -31,7 +31,7 @@ export function PrivacyPageView({ lang }: { lang: Lang }) {
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader lang={lang} />
+        <SiteHeader lang={lang} path="/privacy" />
         <main id="main" tabIndex={-1} className="browse privacy">
           <div className="wrap">
             <h1>{t.nav.privacy}</h1>

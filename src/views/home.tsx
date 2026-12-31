@@ -49,7 +49,7 @@ export async function HomeView({ lang, initialState }: { lang: Lang; initialStat
       {/* The first frame paints the record colour before hydration; the wash stays layered above it. */}
       <style>{`:root{background-color:${bg}}`}</style>
       <HomePicker entries={entries} initialState={initialState}>
-        <SiteHeader lang={lang} />
+        <SiteHeader lang={lang} path="/" />
       </HomePicker>
     </>
   );

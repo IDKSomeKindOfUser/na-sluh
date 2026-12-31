@@ -1,6 +1,7 @@
 import { type Lang, localPath } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
 import { BookmarkIcon, CatalogueIcon, LogoIcon } from "./icons";
+import { LanguageSwitch } from "./language-switch";
 import { PendingLink } from "./pending-link";
 
 function Reel() {
@@ -25,7 +26,17 @@ function Reel() {
   );
 }
 
-export function SiteHeader({ lang, current }: { lang: Lang; current?: "catalog" | "saved" }) {
+export function SiteHeader({
+  lang,
+  current,
+  path,
+  query,
+}: {
+  lang: Lang;
+  current?: "catalog" | "saved";
+  path: string;
+  query?: string;
+}) {
   const t = texts(lang);
   return (
     <header className="row wrap">
@@ -71,6 +82,7 @@ export function SiteHeader({ lang, current }: { lang: Lang; current?: "catalog" 
           <BookmarkIcon />
           <span className="nav-label">{t.nav.saved}</span>
         </PendingLink>
+        <LanguageSwitch lang={lang} path={path} query={query} />
       </nav>
     </header>
   );

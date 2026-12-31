@@ -57,6 +57,39 @@ const nextConfig: NextConfig = {
       ],
     };
   },
+  async redirects() {
+    const russianPaths = ["/", "/catalog", "/item/:slug", "/saved", "/privacy"];
+    const englishPath = (source: string) => (source === "/" ? "/en" : `/en${source}`);
+    return [
+      // Rule A: the visitor chose English earlier.
+      ...russianPaths.map((source) => ({
+        source,
+        destination: englishPath(source),
+        permanent: false,
+        has: [{ type: "cookie" as const, key: "lang", value: "en" }],
+        missing: [{ type: "header" as const, key: "rsc" }],
+      })),
+      // Rule B: a first visit in a browser without Russian.
+      ...russianPaths.map((source) => ({
+        source,
+        destination: englishPath(source),
+        permanent: false,
+        has: [
+          { type: "header" as const, key: "accept-language" },
+          { type: "header" as const, key: "sec-fetch-dest", value: "document" },
+        ],
+        missing: [
+          {
+            type: "header" as const,
+            key: "accept-language",
+            value: "(.*[^a-zA-Z])?[rR][uU]([^a-zA-Z].*)?",
+          },
+          { type: "cookie" as const, key: "lang" },
+          { type: "header" as const, key: "sec-fetch-site", value: "same-origin" },
+        ],
+      })),
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

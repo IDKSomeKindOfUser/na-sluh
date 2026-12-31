@@ -19,7 +19,7 @@ export function NotFoundView({ lang }: { lang: Lang }) {
         style={{ "--bg": bg, "--ink": ink, backgroundColor: bg } as CSSProperties}
       >
         <PageColor color={bg} />
-        <SiteHeader lang={lang} />
+        <SiteHeader lang={lang} path="/" />
         <main id="main" tabIndex={-1} className="wrap error">
           <h1>{t.notFound.heading}</h1>
           <PendingLink className="link" href={localPath(lang, "/catalog")}>

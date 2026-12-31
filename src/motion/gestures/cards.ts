@@ -65,7 +65,9 @@ export const gestures: Gesture[] = [
     },
   },
   {
-    selector: 'header nav a[href="/catalog"], header nav a[href="/en/catalog"]',
+    // The language switch leads to the same addresses and keeps still.
+    selector:
+      'header nav a[href="/catalog"]:not(.lang-switch), header nav a[href="/en/catalog"]:not(.lang-switch)',
     press(el) {
       parts(el, ".i-catalogue rect", (rect, i) => {
         kick(rect, { y: -3.5, r: -6 }, 620, (HOPS[i % 4] ?? 0) * 60);
