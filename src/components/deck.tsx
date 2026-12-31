@@ -9,7 +9,7 @@ import { close, next, setSleep, setSpeed, skip, toggle } from "@/player/player";
 import { type SleepOption, SPEEDS } from "@/player/state";
 import { firstStrip, moveStrip } from "@/player/strip";
 import { formatClock } from "@/player/time";
-import { usePlayer } from "@/player/use-player";
+import { usePlayer, useShown } from "@/player/use-player";
 import { DeckClock } from "./deck-clock";
 import { Tape } from "./deck-tape";
 import { LogoIcon, OutIcon } from "./icons";
@@ -39,12 +39,12 @@ export default function Deck() {
 }
 
 function OpenDeck({ onGone }: { onGone: () => void }) {
-  const status = usePlayer((state) => state.status);
+  const open = usePlayer((state) => state.status !== "off");
+  const status = useShown((state) => state.status);
   const queue = usePlayer((state) => state.queue);
   const index = usePlayer((state) => state.index);
-  const asleep = usePlayer((state) => state.asleep);
-  const speed = usePlayer((state) => state.speed);
-  const open = status !== "off";
+  const asleep = useShown((state) => state.asleep);
+  const speed = useShown((state) => state.speed);
 
   // The state is empty while the player leaves the screen, the cassettes stay till the end.
   const [strip, setStrip] = useState(() => firstStrip(queue, index));
@@ -305,7 +305,7 @@ function Jump({ by, name, disabled, onPress }: JumpProps) {
 }
 
 function SpeedKey() {
-  const speed = usePlayer((state) => state.speed);
+  const speed = useShown((state) => state.speed);
   const rate = useRef<HTMLElement>(null);
   return (
     <SelectField
@@ -330,8 +330,8 @@ function SpeedKey() {
 }
 
 function SleepKey() {
-  const sleep = usePlayer((state) => state.sleep);
-  const minutes = usePlayer((state) =>
+  const sleep = useShown((state) => state.sleep);
+  const minutes = useShown((state) =>
     state.sleepLeft === null ? null : Math.max(1, Math.ceil(state.sleepLeft / 60)),
   );
   const moon = useRef<SVGSVGElement>(null);

@@ -854,3 +854,28 @@ test("17. the row button pauses a loading episode and says so while it loads", a
   await expect(button).toHaveAttribute("data-state", "paused");
   await expect(button).toHaveAttribute("aria-label", `Слушать: ${EPISODE_7}`);
 });
+
+test("18. the player on its way out keeps what it showed", async ({ page }) => {
+  await serveAudio(page);
+  await openPodcast(page);
+  await startEpisode(page, EPISODE_7);
+  const player = deck(page);
+  await player.getByRole("button", { name: "Вперёд на 30 секунд", exact: true }).click();
+  await expect(player.getByRole("slider")).toHaveValue(/^3\d$/);
+
+  const seen = await page.evaluate(async () => {
+    const read = () => ({
+      play: document.querySelector(".deck .play")?.getAttribute("aria-label"),
+      length: document.querySelector<HTMLInputElement>(".deck-clock input")?.max,
+      back:
+        (document.querySelector<HTMLInputElement>(".deck-clock input")?.valueAsNumber ?? 0) >= 30,
+    });
+    const before = read();
+    document.querySelector<HTMLButtonElement>('.deck button[aria-label="Закрыть плеер"]')?.click();
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
+    return { before, leaving: read() };
+  });
+  expect(seen.before.play).toBe("Пауза");
+  expect(seen.leaving).toEqual(seen.before);
+  await expect(page.locator(".deck")).toHaveCount(0, { timeout: 5000 });
+});

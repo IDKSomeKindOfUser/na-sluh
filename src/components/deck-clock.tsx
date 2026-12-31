@@ -5,7 +5,7 @@ import type { DeckMotion } from "@/motion/deck";
 import { seek } from "@/player/player";
 import { currentTrack } from "@/player/state";
 import { formatClock } from "@/player/time";
-import { usePlayer } from "@/player/use-player";
+import { useShown } from "@/player/use-player";
 
 const KEY_STEPS: Record<string, number> = {
   ArrowLeft: -5,
@@ -18,10 +18,10 @@ const KEY_STEPS: Record<string, number> = {
 
 /** The time and the scale. While it is pulled the sound stays where it is, the reels follow. */
 export function DeckClock({ motion }: { motion: RefObject<DeckMotion | null> }) {
-  const position = usePlayer((state) => Math.floor(state.position));
-  const duration = usePlayer((state) => state.duration);
-  const failed = usePlayer((state) => state.status === "failed");
-  const track = usePlayer((state) => currentTrack(state)?.id);
+  const position = useShown((state) => Math.floor(state.position));
+  const duration = useShown((state) => state.duration);
+  const failed = useShown((state) => state.status === "failed");
+  const track = useShown((state) => currentTrack(state)?.id);
   // Both remember the episode: a pull that outlives it must not move the next one.
   const [pulled, setPulled] = useState<{ track: unknown; at: number } | null>(null);
   const grabbed = useRef<{ track: unknown; over?: boolean } | null>(null);
