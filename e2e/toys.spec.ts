@@ -172,6 +172,31 @@ test("an empty search shows the tangled tape and its reset opens the full catalo
   expect(status).not.toBe("Найдено · 0");
 });
 
+test("the reset of a scrolled empty search does not throw the screen to the top", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 1280, height: 600 });
+  await page.goto(EMPTY_PATH);
+  const reset = page.locator(".empty").getByRole("link", { name: "Сбросить" });
+  await expect(reset).toBeVisible();
+  const before = await page.evaluate(() => {
+    window.scrollTo(0, document.documentElement.scrollHeight);
+    const seen = window as Window & { lowest?: number };
+    const watch = () => {
+      seen.lowest = Math.min(seen.lowest ?? window.scrollY, window.scrollY);
+      requestAnimationFrame(watch);
+    };
+    watch();
+    return window.scrollY;
+  });
+  expect(before).toBeGreaterThan(0);
+  await reset.click();
+  await expect(page.locator(".empty")).toHaveCount(0);
+  await page.waitForTimeout(700);
+  const lowest = await page.evaluate(() => (window as Window & { lowest?: number }).lowest ?? 0);
+  expect(lowest).toBeGreaterThanOrEqual(before - 1);
+});
+
 test("the empty state fits 320 px without sideways scroll", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto(EMPTY_PATH);

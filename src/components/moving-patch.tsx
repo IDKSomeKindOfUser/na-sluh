@@ -5,6 +5,7 @@ import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { reducedMotion } from "@/motion/engine";
+import { keepScreenStill } from "@/motion/still";
 import { Cover } from "./cover";
 import { FOLD_EASING, FOLD_FADE_MS, FOLD_MS, FOLD_OPACITY_DELAY_MS, FOLD_SHIFT_PX } from "./fold";
 import { RecordCard } from "./record-blocks";
@@ -351,6 +352,9 @@ export function MovingPatch({ entries, seen = 0 }: { entries: HomeEntry[]; seen?
       addedGhosts.push({ key: slug, entry, ...rect });
     }
     if (Math.abs(toHeight - fromHeight) > 0.5) {
+      // Growing starts from the small height, and a page shorter than the scroll position would
+      // throw the screen to the top. The page is already at its full length here, so it is held.
+      if (toHeight > fromHeight) keepScreenStill(false);
       root.style.alignContent = "start";
       root.style.gridAutoRows = "max-content";
       root.style.overflow = "clip";
