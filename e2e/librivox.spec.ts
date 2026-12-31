@@ -99,7 +99,7 @@ function block(page: Page): Locator {
 }
 
 function mainButton(page: Page): Locator {
-  return block(page).locator("button.book-go");
+  return page.locator("main .actions button.book-go");
 }
 
 function chapterRow(page: Page, title: string): Locator {

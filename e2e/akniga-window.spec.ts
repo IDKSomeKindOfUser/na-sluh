@@ -13,7 +13,7 @@ test("an akniga book opens in one window beside the site", async ({ page, contex
     .first()
     .click();
   await page.waitForURL("**/item/**");
-  const listen = page.getByRole("link", { name: /Где слушать · akniga/ });
+  const listen = page.locator("main .actions").getByRole("link", { name: /akniga/ });
   const address = page.url();
 
   const opened = context.waitForEvent("page");

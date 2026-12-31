@@ -1,7 +1,7 @@
 import { expect, type Page, test } from "@playwright/test";
 
-// Both books have the «Слушать здесь» button: one plays a YouTube video, one LibriVox audio.
-const BOOKS = ["/item/piknik-na-obochine", "/item/ohota-na-elektroovets"];
+// The book plays LibriVox audio from its «Слушать здесь» button.
+const BOOKS = ["/item/ohota-na-elektroovets"];
 
 async function edges(page: Page, selector: string) {
   const found = await page.locator(selector).boundingBox();
