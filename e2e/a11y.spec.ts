@@ -814,3 +814,79 @@ test("shelf reports a successfully added link with a status message in the page 
     }
   }
 });
+
+/** Russian names on an English page that a screen reader would read with an English voice. */
+async function misread(page: Page): Promise<string[]> {
+  return page.evaluate(() => {
+    const cyrillic = /[А-Яа-яЁё]/;
+    const russian = (node: Element) => node.closest("[lang]")?.getAttribute("lang") === "ru";
+    const found: string[] = [];
+    for (const node of document.querySelectorAll("body [aria-label], body [alt], body [title]")) {
+      for (const attribute of ["aria-label", "alt", "title"]) {
+        const value = node.getAttribute(attribute);
+        if (value === null || !cyrillic.test(value)) continue;
+        // Marking an English phrase as Russian would only move the problem.
+        if (!russian(node) || /^[A-Za-z]{3,}/.test(value)) found.push(`${attribute}="${value}"`);
+      }
+    }
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    for (let text = walker.nextNode(); text !== null; text = walker.nextNode()) {
+      const parent = text.parentElement;
+      const value = text.textContent ?? "";
+      if (parent === null || !cyrillic.test(value) || russian(parent)) continue;
+      if (parent.closest('[role="status"], [role="alert"], output, [aria-live]') === null) continue;
+      found.push(`announcement: ${value}`);
+    }
+    return found;
+  });
+}
+
+test("English pages give Russian names to screen readers as Russian", async ({ page }) => {
+  await serveAudio(page);
+  await installYoutube(page);
+  const listen = page.getByRole("region", { name: "Listen here", exact: true });
+
+  await page.goto(`/en${PODCAST}`);
+  await waitForHydration(page);
+  const row = page.locator("button.fresh-play").first();
+  await row.click();
+  await expect(page.getByRole("region", { name: "Player", exact: true })).toBeVisible();
+  expect(await misread(page), "podcast with the audio player").toEqual([]);
+
+  await page.goto(`/en${LIBRIVOX_BOOK}`);
+  await waitForHydration(page);
+  await expect(listen).toBeVisible();
+  expect(await misread(page), "LibriVox book").toEqual([]);
+
+  await page.goto(`/en${VIDEO_BOOK}`);
+  await waitForHydration(page);
+  await listen.locator("button.book-go").click();
+  await expect(page.getByRole("region", { name: "YouTube player", exact: true })).toBeVisible();
+  expect(await misread(page), "book with the video player").toEqual([]);
+
+  for (const path of ["/en", "/en/catalog"]) {
+    await page.goto(path);
+    await waitForHydration(page);
+    expect(await misread(page), path).toEqual([]);
+  }
+});
+
+test("English shelf gives Russian names to screen readers as Russian", async ({ page }) => {
+  const raw = exportShelf({
+    marks: { [SHELF_SLUG]: "want" },
+    links: [{ url: "https://example.org/a11y-shelf", title: "Мой подкаст" }],
+    pending: {},
+  });
+  await seedShelfOnce(page, raw);
+  await page.goto("/en/saved");
+  await waitForHydration(page);
+  const shelf = page.locator("section.shelf");
+  await expect(shelf.getByRole("link", { name: "Мой подкаст" })).toBeVisible();
+  expect(await misread(page), "saved page").toEqual([]);
+  await shelf
+    .getByRole("button", { name: /Мой подкаст/ })
+    .first()
+    .click();
+  await expect(shelf.locator('[role="status"]')).toContainText("Мой подкаст");
+  expect(await misread(page), "after removing a link").toEqual([]);
+});
