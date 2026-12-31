@@ -20,6 +20,7 @@
     "collect": "tsx scripts/collect.ts",
     "collect:books": "tsx scripts/collect-books.ts",
     "collect:librivox": "tsx scripts/collect-librivox.ts",
+    "collect:youtube": "tsx scripts/collect-youtube.ts",
     "queue": "tsx scripts/queue.ts",
     "books": "tsx scripts/books.ts"
   },
