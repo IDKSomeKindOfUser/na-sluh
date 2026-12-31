@@ -64,8 +64,11 @@ test.afterEach(async ({ page }) => {
 });
 
 test("Другое shows the stack over the cover and removes it on the new record", async ({ page }) => {
+  await page.clock.install();
   await page.goto("/");
   await page.waitForLoadState("networkidle");
+  await page.clock.runFor(2000);
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await watchFlick(page);
   const heading = page.getByRole("heading", { level: 1 });
   const oldTitle = await heading.innerText();
@@ -73,6 +76,7 @@ test("Другое shows the stack over the cover and removes it on the new reco
   const stack = page.locator(".shuffle-stack");
 
   await button.click();
+  await page.clock.runFor(100);
   await expect(stack).toHaveCount(1);
   const during = await stack.evaluate((el) => {
     const art = el.closest("main .feature")?.querySelector(".art");
@@ -110,7 +114,8 @@ test("Другое shows the stack over the cover and removes it on the new reco
     await expect(stack.locator(".sleeve svg.missing")).not.toHaveCount(0);
   }
 
-  await expect(stack).toHaveCount(0, { timeout: 2500 });
+  await page.clock.runFor(3000);
+  await expect(stack).toHaveCount(0);
   const flick = await readFlick(page);
   expect(flick.started).toBeGreaterThan(0);
   expect(flick.ended).toBeGreaterThan(flick.started);

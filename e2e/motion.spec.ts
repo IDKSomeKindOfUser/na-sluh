@@ -54,6 +54,8 @@ interface DownProbe {
   target: string | null;
   t: number;
   pointerType: string | null;
+  pressDelayMs: number | null;
+  pressDurationMs: number | null;
 }
 
 interface PressFrame {
@@ -175,37 +177,6 @@ async function boxOf(locator: Locator): Promise<Box> {
 
 function centerOfBox(box: Box): Point {
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
-}
-
-/**
- * Makes the circle's transition move exactly 1/60 s per drawn frame, so that a slow machine sees
- * every radius a fast one does. `__inkHold` stops the first transition there until it is replaced.
- * Start it before the recorder: it has to move the circle before the recorder looks.
- */
-async function stepInk(page: Page, selector: string, hold: number) {
-  await page.evaluate(
-    ({ selector, hold }) => {
-      let first: Animation | null = null;
-      const tick = () => {
-        const ink = document.querySelector(selector)?.querySelector(".ink");
-        for (const animation of ink?.getAnimations() ?? []) {
-          if (!(animation instanceof CSSTransition) || animation.transitionProperty !== "clip-path")
-            continue;
-          if (animation.playState === "finished") continue;
-          first ??= animation;
-          const paused = animation.playState === "paused";
-          let next = paused ? Number(animation.currentTime) + 1000 / 60 : 0;
-          if (animation === first) next = Math.min(next, hold);
-          animation.pause();
-          if (next >= Number(animation.effect?.getComputedTiming().endTime)) animation.finish();
-          else animation.currentTime = next;
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    },
-    { selector, hold },
-  );
 }
 
 async function startInkRecorder(page: Page, selector: string) {
@@ -602,6 +573,36 @@ async function installDownProbe(page: Page) {
           event.target instanceof Element
             ? event.target.closest("a[href], button, [role='option']")
             : null;
+        let pressDelayMs: number | null = null;
+        let pressDurationMs: number | null = null;
+        if (target instanceof Element) {
+          for (const node of [target, ...target.querySelectorAll("*")]) {
+            if (node instanceof Element && node.closest(".ink") === null) {
+              void getComputedStyle(node).transform;
+            }
+          }
+          target.getBoundingClientRect();
+          const press = target
+            .getAnimations({ subtree: true })
+            .find((animation): animation is CSSTransition => {
+              if (
+                !(animation instanceof CSSTransition) ||
+                animation.transitionProperty !== "transform"
+              ) {
+                return false;
+              }
+              const effect = animation.effect;
+              if (!(effect instanceof KeyframeEffect)) return false;
+              const node = effect.target;
+              return node !== null && node.closest(".ink") === null;
+            });
+          const pressEffect = press?.effect;
+          if (pressEffect instanceof KeyframeEffect) {
+            const timing = pressEffect.getComputedTiming();
+            pressDelayMs = Number(timing.delay ?? 0);
+            pressDurationMs = Number(timing.duration ?? 0);
+          }
+        }
         window.__downProbe = {
           hadDown: target instanceof Element ? target.hasAttribute("data-down") : null,
           target:
@@ -612,6 +613,8 @@ async function installDownProbe(page: Page) {
               : null,
           t: performance.now(),
           pointerType: event.pointerType,
+          pressDelayMs,
+          pressDurationMs,
         };
       },
       { passive: true },
@@ -621,7 +624,14 @@ async function installDownProbe(page: Page) {
 
 async function resetDownProbe(page: Page) {
   await page.evaluate(() => {
-    window.__downProbe = { hadDown: null, target: null, t: 0, pointerType: null };
+    window.__downProbe = {
+      hadDown: null,
+      target: null,
+      t: 0,
+      pointerType: null,
+      pressDelayMs: null,
+      pressDurationMs: null,
+    };
   });
 }
 
@@ -714,6 +724,8 @@ async function readPressResult(page: Page, selector: string) {
       target: probe?.target ?? null,
       pointerType: probe?.pointerType ?? null,
       firstMs: first !== undefined && probe !== undefined ? first.t - probe.t : null,
+      pressDelayMs: probe?.pressDelayMs ?? null,
+      pressDurationMs: probe?.pressDurationMs ?? null,
       downNow: root instanceof Element && root.hasAttribute("data-down"),
       heldNow: root instanceof Element && root.hasAttribute("data-held"),
     };
@@ -742,18 +754,23 @@ async function checkMousePress(page: Page, selector: string) {
   await page.mouse.move(point.x, point.y);
   await waitForInkAppear(page, selector);
   await waitForElementAnimations(page, selector);
-  const resting = await readTransforms(page, selector);
-  await installPressSampler(page, selector, resting);
   await resetDownProbe(page);
   await page.mouse.down();
-  await waitForPressChange(page);
+  await page.waitForFunction(() => (window.__downProbe?.t ?? 0) > 0, undefined, {
+    timeout: 1000,
+    polling: 10,
+  });
   const result = await readPressResult(page, selector);
   expect(result.hadDown, `${selector}: data-down set in the pointerdown task`).toBe(true);
   expect(result.downNow, `${selector}: data-down stays while held`).toBe(true);
-  expect(result.firstMs, `${selector}: transform within 100 ms of pointerdown`).not.toBeNull();
+  expect(result.pressDelayMs, `${selector}: transform starts on pointerdown`).toBe(0);
+  expect(result.pressDurationMs, `${selector}: transform transition`).not.toBeNull();
+  expect(result.pressDurationMs ?? 0, `${selector}: positive transform duration`).toBeGreaterThan(
+    0,
+  );
   expect(
-    result.firstMs ?? Number.POSITIVE_INFINITY,
-    `${selector}: transform delay`,
+    result.pressDurationMs ?? Number.POSITIVE_INFINITY,
+    `${selector}: transform completes within 100 ms`,
   ).toBeLessThanOrEqual(100);
   await page.mouse.move(1, 1);
   await page.mouse.up();
@@ -949,55 +966,113 @@ test("3. leaving in the middle of growth reverses without a radius jump over 35 
     await waitForNoInk(page, selector);
     const point = centerOfBox(await boxOf(locator));
 
-    await startInkRecorder(page, selector);
-    await page.mouse.move(point.x, point.y);
-    await waitForInkAppear(page, selector);
-    await waitForInkSettled(page, selector);
-    const fullFrames = circleFrames(await readInkFrames(page));
-    const fullRadius = Math.max(...fullFrames.map((frame) => frame.radius));
-    expect(fullRadius, `${selector}: full radius`).toBeGreaterThan(1);
-    await page.mouse.move(1, 1);
-    await waitForNoInk(page, selector);
-
-    // Held a third of the way, so the pointer always leaves a circle that is still growing.
-    await stepInk(page, selector, 60);
-    await startInkRecorder(page, selector);
-    await page.mouse.move(point.x, point.y);
-    await page.waitForFunction(
-      ({ fullRadius }) => {
-        const frames = window.__inkRec?.frames ?? [];
-        const last = frames.at(-1);
-        return (
-          last?.present === true &&
-          last.radius !== null &&
-          last.radius >= Math.max(1, fullRadius * 0.01)
-        );
-      },
-      { fullRadius },
-      { timeout: 2000 },
+    const result = await locator.evaluate((el, center) => {
+      el.dispatchEvent(
+        new PointerEvent("pointerover", {
+          bubbles: true,
+          pointerType: "mouse",
+          clientX: center.x,
+          clientY: center.y,
+        }),
+      );
+      const layer = el.querySelector<HTMLElement>(".ink");
+      if (layer === null) throw new Error("No ink layer after pointerover");
+      const radius = () => {
+        const clip = getComputedStyle(layer).clipPath;
+        const match = /circle\(\s*(-?[\d.]+)(px|%)?\s+at\s+/.exec(clip);
+        if (match === null) throw new Error(`Bad clip-path: ${clip}`);
+        const value = Number(match[1]);
+        return match[2] === "%"
+          ? (value / 100) * (Math.hypot(layer.offsetWidth, layer.offsetHeight) / Math.SQRT2)
+          : value;
+      };
+      const transition = () =>
+        layer
+          .getAnimations()
+          .find(
+            (animation): animation is CSSTransition =>
+              animation instanceof CSSTransition && animation.transitionProperty === "clip-path",
+          );
+      void getComputedStyle(layer).clipPath;
+      const growth = transition();
+      if (growth === undefined) return null;
+      const growthEffect = growth.effect;
+      if (!(growthEffect instanceof KeyframeEffect)) return null;
+      growth.pause();
+      const timing = growthEffect.getTiming();
+      const duration = Number(timing.duration);
+      const delay = Number(timing.delay);
+      growth.currentTime = delay + duration;
+      const fullRadius = radius();
+      growth.currentTime = delay + duration / 3;
+      const before = radius();
+      el.dispatchEvent(
+        new PointerEvent("pointerout", {
+          bubbles: true,
+          pointerType: "mouse",
+          relatedTarget: null,
+          clientX: center.x,
+          clientY: center.y,
+        }),
+      );
+      void getComputedStyle(layer).clipPath;
+      const reverse =
+        layer
+          .getAnimations()
+          .find(
+            (animation): animation is CSSTransition =>
+              animation !== growth &&
+              animation instanceof CSSTransition &&
+              animation.transitionProperty === "clip-path",
+          ) ?? transition();
+      if (reverse === undefined) return { fullRadius, before, samples: null };
+      const reverseEffect = reverse.effect;
+      if (!(reverseEffect instanceof KeyframeEffect)) {
+        return { fullRadius, before, samples: null };
+      }
+      reverse.pause();
+      const reverseTiming = reverseEffect.getTiming();
+      const end = Number(reverseTiming.delay) + Number(reverseTiming.duration);
+      const samples = Array.from({ length: 21 }, (_, index) => {
+        reverse.currentTime = (end * index) / 20;
+        return radius();
+      });
+      reverse.finish();
+      return { fullRadius, before, samples };
+    }, point);
+    expect(result, `${selector}: growth transition`).not.toBeNull();
+    if (result === null) throw new Error(`${selector}: no ink transition`);
+    expect(result.fullRadius, `${selector}: full radius`).toBeGreaterThan(1);
+    expect(result.before, `${selector}: left during growth`).toBeGreaterThan(
+      result.fullRadius * 0.35,
     );
-    await page.mouse.move(1, 1);
-    await waitForNoInk(page, selector);
-    const frames = await readInkFrames(page);
-    const present = circleFrames(frames);
-    expect(present.length, `${selector}: sampled frames`).toBeGreaterThan(3);
-    const peak = Math.max(...present.map((frame) => frame.radius));
-    expect(peak, `${selector}: left during growth`).toBeGreaterThan(0);
-    expect(peak, `${selector}: did not finish growing before leaving`).toBeLessThan(
-      fullRadius * 0.95,
+    expect(result.before, `${selector}: did not finish growing before leaving`).toBeLessThan(
+      result.fullRadius * 0.95,
+    );
+    expect(result.samples, `${selector}: reverse transition`).not.toBeNull();
+    const samples = result.samples ?? [];
+    expect(samples.length, `${selector}: reverse samples`).toBeGreaterThan(1);
+    expect(
+      Math.abs((samples[0] ?? Number.NaN) - result.before),
+      `${selector}: reverse starts where growth stopped`,
+    ).toBeLessThanOrEqual(1);
+    expect(Math.max(...samples), `${selector}: did not finish growing before leaving`).toBeLessThan(
+      result.fullRadius * 0.95,
     );
     let maxJump = 0;
-    for (let index = 1; index < present.length; index += 1) {
-      const previous = present[index - 1];
-      const current = present[index];
-      if (previous === undefined || current === undefined) continue;
-      maxJump = Math.max(maxJump, Math.abs(current.radius - previous.radius));
+    for (let index = 1; index < samples.length; index += 1) {
+      const previous = samples[index - 1] ?? Number.NaN;
+      const current = samples[index] ?? Number.NaN;
+      expect(current, `${selector}: shrinks`).toBeLessThanOrEqual(previous + 1);
+      maxJump = Math.max(maxJump, Math.abs(current - previous));
     }
     expect(
-      maxJump / fullRadius,
-      `${selector}: largest radius jump ${maxJump.toFixed(2)} of ${fullRadius.toFixed(2)}`,
+      maxJump / result.fullRadius,
+      `${selector}: largest radius jump ${maxJump.toFixed(2)} of ${result.fullRadius.toFixed(2)}`,
     ).toBeLessThanOrEqual(0.35);
-    expect(frames.at(-1)?.present, `${selector}: layer removed`).toBe(false);
+    expect(samples.at(-1) ?? Number.NaN, `${selector}: closes`).toBeLessThan(1);
+    await page.mouse.move(1, 1);
+    await waitForNoInk(page, selector);
   }
 });
 

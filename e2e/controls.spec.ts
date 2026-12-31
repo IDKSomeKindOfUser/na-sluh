@@ -12,35 +12,6 @@ type SelectName = (typeof SELECTS)[number]["name"];
 const DESKTOP_ONLY = "Mouse tests only run in the desktop project";
 const TOUCH_ONLY = "Touch tests only run in the phone project";
 
-/**
- * Makes the CSS transition of `selector` move exactly 1/60 s per drawn frame, so a slow machine
- * sees every position that a fast one does.
- */
-async function stepTransition(page: Page, selector: string, pseudo: string | null = null) {
-  await page.evaluate(
-    ({ selector, pseudo }) => {
-      const tick = () => {
-        const node = document.querySelector(selector);
-        for (const animation of node?.getAnimations({ subtree: true }) ?? []) {
-          const effect = animation.effect;
-          if (!(animation instanceof CSSTransition) || !(effect instanceof KeyframeEffect))
-            continue;
-          if (effect.target !== node || effect.pseudoElement !== pseudo) continue;
-          if (animation.playState === "finished") continue;
-          const next =
-            animation.playState === "paused" ? Number(animation.currentTime) + 1000 / 60 : 0;
-          animation.pause();
-          if (next >= Number(effect.getComputedTiming().endTime)) animation.finish();
-          else animation.currentTime = next;
-        }
-        requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    },
-    { selector, pseudo },
-  );
-}
-
 test.afterEach(async ({ page }) => {
   const errors = (await page.consoleMessages())
     .filter((message) => message.type() === "error")
@@ -663,104 +634,63 @@ test.describe("home slider and toggle", () => {
     if (expectedLabel === undefined) throw new Error("No next time stop");
     const expectedFinal = expectedKnobX(before, newStop);
 
-    await stepTransition(page, ".knob", "::before");
-    await page.evaluate(() => {
-      const win = window as unknown as {
-        __knobFrames?: {
-          t: number;
-          transform: string;
-          amount: string;
-          value: string;
-          valueText: string;
-        }[];
-        __knobDone?: boolean;
-      };
-      win.__knobFrames = [];
-      win.__knobDone = false;
-      let started = false;
-      const begin = (event: KeyboardEvent) => {
-        if (started || event.key !== "ArrowRight") return;
-        started = true;
-        window.removeEventListener("keydown", begin, true);
-        const start = performance.now();
-        let last = "";
-        let stable = 0;
-        const tick = () => {
-          const knob = document.querySelector(".knob");
-          const input = document.querySelector('input[type="range"]');
-          const amount = document.getElementById("amount");
-          const transform = knob === null ? "" : getComputedStyle(knob, "::before").transform;
-          win.__knobFrames?.push({
-            t: performance.now() - start,
-            transform,
-            amount: (amount?.textContent ?? "").trim(),
-            value: input instanceof HTMLInputElement ? input.value : "",
-            valueText:
-              input instanceof HTMLInputElement ? (input.getAttribute("aria-valuetext") ?? "") : "",
-          });
-          if (transform === last) stable += 1;
-          else {
-            stable = 0;
-            last = transform;
-          }
-          // Counted in frames, not in milliseconds: the transition moves one frame at a time.
-          const drawn = win.__knobFrames?.length ?? 0;
-          if (drawn > 72 || (drawn > 7 && stable >= 5)) {
-            win.__knobDone = true;
-            return;
-          }
-          requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      };
-      window.addEventListener("keydown", begin, true);
-    });
-
     await slider.focus();
     await page.keyboard.press("ArrowRight");
-    const immediate = await page.evaluate(() => {
+    const motion = await page.evaluate(() => {
+      const knob = document.querySelector(".knob");
       const input = document.querySelector('input[type="range"]');
-      return {
+      const amount = document.getElementById("amount");
+      if (!(knob instanceof HTMLElement)) throw new Error("No knob");
+      void getComputedStyle(knob, "::before").transform;
+      const transition = knob
+        .getAnimations({ subtree: true })
+        .find(
+          (animation): animation is CSSTransition =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === "transform" &&
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target === knob &&
+            animation.effect.pseudoElement === "::before",
+        );
+      const immediate = {
         value: input instanceof HTMLInputElement ? input.value : "",
         valueText:
           input instanceof HTMLInputElement ? (input.getAttribute("aria-valuetext") ?? "") : "",
-        amount: (document.getElementById("amount")?.textContent ?? "").trim(),
+        amount: (amount?.textContent ?? "").trim(),
       };
+      if (transition === undefined) return { immediate, duration: 0, samples: [] };
+      const effect = transition.effect;
+      if (!(effect instanceof KeyframeEffect)) return { immediate, duration: 0, samples: [] };
+      transition.pause();
+      const timing = effect.getTiming();
+      const duration = Number(timing.duration);
+      const delay = Number(timing.delay);
+      const samples = Array.from({ length: 21 }, (_, index) => {
+        transition.currentTime = delay + (duration * index) / 20;
+        return {
+          transform: getComputedStyle(knob, "::before").transform,
+          amount: (amount?.textContent ?? "").trim(),
+          value: input instanceof HTMLInputElement ? input.value : "",
+          valueText:
+            input instanceof HTMLInputElement ? (input.getAttribute("aria-valuetext") ?? "") : "",
+        };
+      });
+      transition.finish();
+      return { immediate, duration, samples };
     });
-    expect(immediate.value).toBe(String(newStop));
-    expect(immediate.valueText).toBe(expectedLabel);
-    expect(immediate.amount).toBe(expectedLabel);
-
-    await page.waitForFunction(
-      () => (window as unknown as { __knobDone?: boolean }).__knobDone === true,
-      undefined,
-      { timeout: 15000 },
-    );
-    const frames = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            __knobFrames?: {
-              t: number;
-              transform: string;
-              amount: string;
-              value: string;
-              valueText: string;
-            }[];
-          }
-        ).__knobFrames ?? [],
-    );
-    expect(frames.length).toBeGreaterThan(0);
-    for (const frame of frames) {
-      expect(frame.amount, `amount never shows two values (frame ${frame.t}ms)`).toBe(
-        expectedLabel,
-      );
-      expect(frame.valueText, `aria-valuetext at ${frame.t}ms`).toBe(expectedLabel);
-      expect(frame.value, `input value at ${frame.t}ms`).toBe(String(newStop));
+    expect(motion.immediate.value).toBe(String(newStop));
+    expect(motion.immediate.valueText).toBe(expectedLabel);
+    expect(motion.immediate.amount).toBe(expectedLabel);
+    expect(motion.duration, "knob transform transition").toBeGreaterThanOrEqual(6 * (1000 / 60));
+    expect(motion.samples.length).toBeGreaterThan(0);
+    for (const sample of motion.samples) {
+      expect(sample.amount, "amount never shows two values").toBe(expectedLabel);
+      expect(sample.valueText, "aria-valuetext").toBe(expectedLabel);
+      expect(sample.value, "input value").toBe(String(newStop));
     }
-    const xs = frames.map((frame) => {
-      const x = translateX(frame.transform);
-      if (x === null) throw new Error(`Bad knob transform: ${frame.transform}`);
+    const xs = motion.samples.map((sample) => {
+      const x = translateX(sample.transform);
+      if (x === null) throw new Error(`Bad knob transform: ${sample.transform}`);
       return x;
     });
     const unique = [...new Set(xs.map((x) => Number(x.toFixed(2))))];
@@ -777,6 +707,28 @@ test.describe("home slider and toggle", () => {
     const finalState = await readKnob(page);
     expect(finalState.stop).toBe(newStop);
     expect(Math.abs(knobX(finalState) - expectedKnobX(finalState))).toBeLessThanOrEqual(1);
+    // The scrubbing above happens in one task; a label that changes later needs real frames.
+    const later = await page.evaluate(async () => {
+      const seen: { amount: string; value: string; valueText: string }[] = [];
+      for (let frame = 0; frame < 30; frame++) {
+        await new Promise(requestAnimationFrame);
+        const input = document.querySelector('input[type="range"]');
+        seen.push({
+          amount: (document.getElementById("amount")?.textContent ?? "").trim(),
+          value: input instanceof HTMLInputElement ? input.value : "",
+          valueText:
+            input instanceof HTMLInputElement ? (input.getAttribute("aria-valuetext") ?? "") : "",
+        });
+      }
+      return seen;
+    });
+    for (const frame of later) {
+      expect(frame).toEqual({
+        amount: expectedLabel,
+        value: String(newStop),
+        valueText: expectedLabel,
+      });
+    }
   });
 
   test("11. clicking Кусками changes aria-pressed at once and moves the thumb through intermediate transforms", async ({
@@ -794,72 +746,52 @@ test.describe("home slider and toggle", () => {
     const initialX = translateX(initialTransform);
     expect(initialX).not.toBeNull();
 
-    await stepTransition(page, ".toggle .traveller");
-    await page.evaluate(() => {
-      const win = window as unknown as {
-        __toggleFrames?: { t: number; transform: string; pressed: string | null }[];
-        __toggleDone?: boolean;
-      };
-      win.__toggleFrames = [];
-      win.__toggleDone = false;
-      let started = false;
-      const begin = () => {
-        if (started) return;
-        started = true;
-        document.removeEventListener("click", begin, true);
-        const start = performance.now();
-        let last = "";
-        let stable = 0;
-        const tick = () => {
-          const toggle = document.querySelector(".toggle");
-          const thumb = document.querySelector(".toggle .traveller");
-          const transform = thumb === null ? "" : getComputedStyle(thumb).transform;
-          win.__toggleFrames?.push({
-            t: performance.now() - start,
-            transform,
-            pressed: toggle?.getAttribute("aria-pressed") ?? null,
-          });
-          if (transform === last) stable += 1;
-          else {
-            stable = 0;
-            last = transform;
-          }
-          // Counted in frames, not in milliseconds: the transition moves one frame at a time.
-          const drawn = win.__toggleFrames?.length ?? 0;
-          if (drawn > 72 || (drawn > 7 && stable >= 5)) {
-            win.__toggleDone = true;
-            return;
-          }
-          requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      };
-      document.addEventListener("click", begin, true);
-    });
-
     await toggle.click();
     expect(await toggle.getAttribute("aria-pressed")).toBe("true");
-    await page.waitForFunction(
-      () => (window as unknown as { __toggleDone?: boolean }).__toggleDone === true,
-      undefined,
-      { timeout: 15000 },
-    );
-    const frames = await page.evaluate(
-      () =>
-        (
-          window as unknown as {
-            __toggleFrames?: { t: number; transform: string; pressed: string | null }[];
-          }
-        ).__toggleFrames ?? [],
-    );
-    expect(frames.length).toBeGreaterThan(0);
-    const xs = frames.map((frame) => {
-      const x = translateX(frame.transform);
-      if (x === null) throw new Error(`Bad toggle transform: ${frame.transform}`);
+    const motion = await page.evaluate(() => {
+      const toggle = document.querySelector(".toggle");
+      const thumb = toggle?.querySelector(".traveller");
+      if (!(thumb instanceof HTMLElement)) throw new Error("No toggle traveller");
+      void getComputedStyle(thumb).transform;
+      const transition = thumb
+        .getAnimations()
+        .find(
+          (animation): animation is CSSTransition =>
+            animation instanceof CSSTransition &&
+            animation.transitionProperty === "transform" &&
+            animation.effect instanceof KeyframeEffect &&
+            animation.effect.target === thumb,
+        );
+      if (transition === undefined) {
+        return { duration: 0, samples: [], finalTransform: getComputedStyle(thumb).transform };
+      }
+      const effect = transition.effect;
+      if (!(effect instanceof KeyframeEffect)) {
+        return { duration: 0, samples: [], finalTransform: getComputedStyle(thumb).transform };
+      }
+      transition.pause();
+      const timing = effect.getTiming();
+      const duration = Number(timing.duration);
+      const delay = Number(timing.delay);
+      const samples = Array.from({ length: 21 }, (_, index) => {
+        transition.currentTime = delay + (duration * index) / 20;
+        return {
+          transform: getComputedStyle(thumb).transform,
+          pressed: toggle?.getAttribute("aria-pressed") ?? null,
+        };
+      });
+      transition.finish();
+      return { duration, samples, finalTransform: getComputedStyle(thumb).transform };
+    });
+    expect(motion.duration, "toggle transform transition").toBeGreaterThanOrEqual(6 * (1000 / 60));
+    expect(motion.samples.length).toBeGreaterThan(0);
+    const xs = motion.samples.map((sample) => {
+      const x = translateX(sample.transform);
+      if (x === null) throw new Error(`Bad toggle transform: ${sample.transform}`);
       return x;
     });
-    const finalX = xs.at(-1);
-    if (finalX === undefined) throw new Error("No toggle frames sampled");
+    const finalX = translateX(motion.finalTransform);
+    if (finalX === null) throw new Error(`Bad toggle transform: ${motion.finalTransform}`);
     expect(Math.abs(finalX - (initialX ?? 0))).toBeGreaterThan(1);
     const unique = [...new Set(xs.map((x) => Number(x.toFixed(2))))];
     const intermediate = unique.filter(
@@ -869,9 +801,25 @@ test.describe("home slider and toggle", () => {
       intermediate.length,
       `intermediate toggle transforms: ${intermediate.join(", ")}`,
     ).toBeGreaterThanOrEqual(6);
-    const tail = xs.slice(-4).map((x) => Number(x.toFixed(2)));
-    expect(new Set(tail).size).toBe(1);
-    expect(frames.at(-1)?.pressed).toBe("true");
+    for (const sample of motion.samples) expect(sample.pressed).toBe("true");
+    expect(Math.abs((xs.at(-1) ?? Number.NaN) - finalX)).toBeLessThanOrEqual(1);
+    // The thumb stays where it arrived: a late jump back needs real frames to show.
+    const later = await page.evaluate(async () => {
+      const seen: { transform: string; pressed: string | null }[] = [];
+      for (let frame = 0; frame < 30; frame++) {
+        await new Promise(requestAnimationFrame);
+        const toggle = document.querySelector(".toggle");
+        const thumb = toggle?.querySelector(".traveller");
+        seen.push({
+          transform: thumb instanceof HTMLElement ? getComputedStyle(thumb).transform : "",
+          pressed: toggle?.getAttribute("aria-pressed") ?? null,
+        });
+      }
+      return seen;
+    });
+    for (const frame of later) {
+      expect(frame).toEqual({ transform: motion.finalTransform, pressed: "true" });
+    }
   });
 
   test("12. reduced motion puts the knob and toggle in their final places on the first frames without running controls animations", async ({

@@ -131,16 +131,44 @@ test("a field draws its focus ring over frames and keeps an outline for forced c
   const field = page.locator(".field", { has: page.locator('input[type="search"]') });
   const ring = () => field.evaluate((el) => Number(getComputedStyle(el, "::after").opacity));
   expect(await ring()).toBe(0);
-  const seen = await field.evaluate(async (el) => {
-    const values: number[] = [];
-    el.querySelector("input")?.focus();
-    for (let frame = 0; frame < 30; frame++) {
-      await new Promise(requestAnimationFrame);
-      values.push(Number(getComputedStyle(el, "::after").opacity));
-    }
-    return values;
+  const motion = await field.evaluate((el) => {
+    const input = el.querySelector("input");
+    if (!(input instanceof HTMLInputElement)) throw new Error("No search input");
+    input.focus();
+    void getComputedStyle(el, "::after").opacity;
+    const transition = el
+      .getAnimations({ subtree: true })
+      .find(
+        (animation): animation is CSSTransition =>
+          animation instanceof CSSTransition &&
+          animation.transitionProperty === "opacity" &&
+          animation.effect instanceof KeyframeEffect &&
+          animation.effect.target === el &&
+          animation.effect.pseudoElement === "::after",
+      );
+    if (transition === undefined) return null;
+    const effect = transition.effect;
+    if (!(effect instanceof KeyframeEffect)) return null;
+    transition.pause();
+    const timing = effect.getTiming();
+    const duration = Number(timing.duration);
+    const delay = Number(timing.delay);
+    const samples = Array.from({ length: 6 }, (_, index) => {
+      transition.currentTime = delay + (duration * index) / 5;
+      return Number(getComputedStyle(el, "::after").opacity);
+    });
+    transition.finish();
+    return { duration, samples };
   });
-  expect(seen.filter((value) => value > 0 && value < 1).length).toBeGreaterThan(3);
+  expect(motion, "focus ring opacity transition").not.toBeNull();
+  if (motion === null) throw new Error("No focus ring opacity transition");
+  expect(motion.duration).toBeGreaterThanOrEqual(100);
+  expect(motion.samples[0]).toBe(0);
+  for (let index = 1; index < motion.samples.length - 1; index += 1) {
+    expect(motion.samples[index]).toBeGreaterThan(motion.samples[index - 1] ?? 0);
+    expect(motion.samples[index]).toBeLessThan(1);
+  }
+  expect(motion.samples.at(-1)).toBe(1);
   expect(await ring()).toBe(1);
   const outline = await field
     .locator("input")

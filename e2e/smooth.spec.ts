@@ -176,13 +176,15 @@ test("the controls slide when the new record is taller or shorter", async ({ pag
     index === null ? page.locator(".another") : page.locator(".key").nth(index),
   );
   for (const [order, button] of presses.entries()) {
-    // The slide itself is stopped and stepped by hand, so a slow frame cannot decide the result.
+    // The press commits on the next frame; wait for that commit, then stop and step the slide by hand.
     const slide = await button.evaluate(async (el: HTMLElement) => {
       const controls = document.querySelector("main .controls") as HTMLElement;
       const top = () => controls.getBoundingClientRect().top + window.scrollY;
       const before = top();
       el.click();
-      await Promise.resolve();
+      await new Promise<void>((resolve) => {
+        requestAnimationFrame(() => setTimeout(resolve, 0));
+      });
       const animation = controls
         .getAnimations()
         .find((found) =>

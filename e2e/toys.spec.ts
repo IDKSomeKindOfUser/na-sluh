@@ -225,11 +225,36 @@ test("with reduced motion the reset opens the catalogue at once", async ({ page 
   await page.goto(EMPTY_PATH);
   const reset = page.locator(".empty").getByRole("link", { name: "Сбросить" });
   await expect(reset).toBeVisible();
-  const started = Date.now();
-  await reset.click();
+  await page.waitForFunction(
+    () => {
+      const node = document.querySelector(".tangle .coil");
+      return node instanceof SVGElement && node.style.transform !== "";
+    },
+    undefined,
+    { polling: 10 },
+  );
+  const winding = await reset.evaluate((link: HTMLElement) => {
+    const coil = document.querySelector(".tangle .coil");
+    if (!(coil instanceof SVGElement)) throw new Error("No tangle coil");
+    const before = coil.style.transform;
+    const original = window.requestAnimationFrame;
+    const native = original.bind(window);
+    let scheduled = 0;
+    window.requestAnimationFrame = (callback: FrameRequestCallback) => {
+      scheduled += 1;
+      return native(callback);
+    };
+    try {
+      link.click();
+    } finally {
+      window.requestAnimationFrame = original;
+    }
+    return { scheduled, before, after: coil.style.transform };
+  });
+  expect(winding.scheduled, "reduced motion starts no winding frames").toBe(0);
+  expect(winding.after, "reduced motion winds at once").not.toBe(winding.before);
   await expect(page).toHaveURL(/\/catalog$/);
   await expect(page.locator(".empty")).toHaveCount(0);
-  expect(Date.now() - started).toBeLessThan(500);
   await expect(page.locator(".catalog-results .patch .block").first()).toBeVisible();
 });
 
