@@ -23,7 +23,7 @@ import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
-import { DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
+import { languageAlternates, ogImage, ogLocale } from "@/site";
 
 interface CatalogData {
   topics: TopicOption[];
@@ -72,30 +72,32 @@ export async function catalogMetadata(
   const filtered = isFilteredCatalog(requested);
   // A number past the end shows the last page, so the canonical address names what is shown.
   const page = !filtered && requested.page > 1 ? (await loadCatalog(requested)).result.page : 1;
-  const canonical = localPath(lang, page > 1 ? `/catalog?page=${page}` : "/catalog");
+  const canonicalPath = page > 1 ? `/catalog?page=${page}` : "/catalog";
+  const canonical = localPath(lang, canonicalPath);
   const t = texts(lang);
   const title = t.catalog.title(t.site.name);
   const description = t.catalog.description;
+  const image = ogImage(lang);
 
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: filtered ? { canonical } : languageAlternates(lang, canonicalPath),
     ...(filtered ? { robots: { index: false, follow: true } } : {}),
     openGraph: {
       type: "website",
-      locale: "ru_RU",
-      siteName: SITE_NAME,
+      locale: ogLocale(lang),
+      siteName: t.site.name,
       title,
       description,
       url: canonical,
-      images: [DEFAULT_OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [image],
     },
   };
 }

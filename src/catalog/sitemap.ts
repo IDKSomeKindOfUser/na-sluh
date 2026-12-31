@@ -1,3 +1,5 @@
+import { type Lang, localPath } from "@/i18n/lang";
+
 export const SITEMAP_PART_SIZE = 40_000;
 
 const XML_HEADER = '<?xml version="1.0" encoding="UTF-8"?>';
@@ -70,24 +72,31 @@ function baseWithoutSlash(baseUrl: string): string {
   return baseUrl.replace(/\/+$/, "");
 }
 
-export function sitemapIndexXml(baseUrl: string, partCount: number): string {
+export function sitemapIndexXml(baseUrl: string, partCount: number, lang: Lang = "ru"): string {
   const base = baseWithoutSlash(baseUrl);
+  const prefix = lang === "en" ? "/en" : "";
   const count = Math.max(1, Math.floor(partCount));
   const maps = Array.from(
     { length: count },
-    (_, index) => `<sitemap><loc>${escapeXml(`${base}/sitemaps/${index + 1}.xml`)}</loc></sitemap>`,
+    (_, index) =>
+      `<sitemap><loc>${escapeXml(`${base}${prefix}/sitemaps/${index + 1}.xml`)}</loc></sitemap>`,
   );
   return [XML_HEADER, `<sitemapindex xmlns="${SITEMAP_NS}">`, ...maps, "</sitemapindex>"].join(
     "\n",
   );
 }
 
-export function sitemapUrlSetXml(baseUrl: string, part: number, slugs: string[]): string {
+export function sitemapUrlSetXml(
+  baseUrl: string,
+  part: number,
+  slugs: string[],
+  lang: Lang = "ru",
+): string {
   const base = baseWithoutSlash(baseUrl);
   const paths = part === 1 ? ["/", "/catalog"] : [];
   const urls = [
-    ...paths.map((path) => `${base}${path}`),
-    ...slugs.map((slug) => `${base}/item/${slug}`),
+    ...paths.map((path) => `${base}${localPath(lang, path)}`),
+    ...slugs.map((slug) => `${base}${localPath(lang, `/item/${slug}`)}`),
   ].map((url) => `<url><loc>${escapeXml(url)}</loc></url>`);
   return [XML_HEADER, `<urlset xmlns="${SITEMAP_NS}">`, ...urls, "</urlset>"].join("\n");
 }

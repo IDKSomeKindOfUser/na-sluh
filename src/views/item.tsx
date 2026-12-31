@@ -21,7 +21,7 @@ import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { type Lang, localPath } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
 import { sourceName, topicName } from "@/i18n/topics";
-import { absoluteUrl, DEFAULT_OG_IMAGE, SITE_NAME } from "@/site";
+import { absoluteUrl, languageAlternates, ogImage, ogLocale } from "@/site";
 
 const getEntry = cache(async (slug: string) => {
   return entryBySlug(await sharedDatabase(), slug);
@@ -43,7 +43,7 @@ export async function itemMetadata(lang: Lang, slug: string): Promise<Metadata> 
   const canonical = localPath(lang, `/item/${entry.slug}`);
   const image =
     entry.cover === null
-      ? DEFAULT_OG_IMAGE
+      ? ogImage(lang)
       : {
           url: absoluteUrl(entry.cover.src),
           width: entry.cover.width,
@@ -53,11 +53,11 @@ export async function itemMetadata(lang: Lang, slug: string): Promise<Metadata> 
   return {
     title,
     description,
-    alternates: { canonical },
+    alternates: languageAlternates(lang, `/item/${entry.slug}`),
     openGraph: {
       type: "website",
-      locale: "ru_RU",
-      siteName: SITE_NAME,
+      locale: ogLocale(lang),
+      siteName: t.site.name,
       title,
       description,
       url: canonical,

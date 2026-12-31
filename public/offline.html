@@ -91,9 +91,21 @@
   </head>
   <body>
     <main>
-      <h1>Нет сети</h1>
-      <p>Страница откроется, когда появится интернет.</p>
-      <a href="">Повторить</a>
+      <h1 id="offline-heading">Нет сети</h1>
+      <p id="offline-text">Страница откроется, когда появится интернет.</p>
+      <a id="offline-retry" href="">Повторить</a>
     </main>
+    <script>
+      (function () {
+        var path = location.pathname;
+        if (path !== "/en" && path.indexOf("/en/") !== 0) return;
+        document.documentElement.lang = "en";
+        document.title = "No connection — Na Sluh";
+        document.getElementById("offline-heading").textContent = "No connection";
+        document.getElementById("offline-text").textContent =
+          "The page will open when the internet is back.";
+        document.getElementById("offline-retry").textContent = "Try again";
+      })();
+    </script>
   </body>
 </html>

@@ -10,29 +10,30 @@ import { parseState } from "@/home/state";
 import type { HomeState } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
-import { DEFAULT_OG_IMAGE } from "@/site";
+import { languageAlternates, ogImage, ogLocale } from "@/site";
 
 export function homeMetadata(lang: Lang): Metadata {
   const t = texts(lang);
   const url = localPath(lang, "/");
+  const image = ogImage(lang);
   return {
     title: t.site.name,
     description: t.site.description,
-    alternates: { canonical: url },
+    alternates: languageAlternates(lang, "/"),
     openGraph: {
       type: "website",
-      locale: "ru_RU",
+      locale: ogLocale(lang),
       siteName: t.site.name,
       title: t.site.name,
       description: t.site.description,
       url,
-      images: [DEFAULT_OG_IMAGE],
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",
       title: t.site.name,
       description: t.site.description,
-      images: [DEFAULT_OG_IMAGE],
+      images: [image],
     },
   };
 }

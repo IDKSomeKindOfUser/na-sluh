@@ -4,16 +4,17 @@ import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
-import { type Lang, localPath } from "@/i18n/lang";
+import type { Lang } from "@/i18n/lang";
 import { privacyTexts } from "@/i18n/privacy";
 import { texts } from "@/i18n/texts";
+import { languageAlternates } from "@/site";
 
 export function privacyMetadata(lang: Lang): Metadata {
   const p = privacyTexts(lang);
   return {
     title: p.title,
     description: p.description,
-    alternates: { canonical: localPath(lang, "/privacy") },
+    alternates: languageAlternates(lang, "/privacy"),
   };
 }
 

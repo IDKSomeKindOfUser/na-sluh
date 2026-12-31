@@ -9,6 +9,6 @@ export default function robots(): MetadataRoute.Robots {
       // /saved stays open so the robot can read the noindex tag on the page.
       disallow: "/api/",
     },
-    sitemap: `${siteUrl()}/sitemap.xml`,
+    sitemap: [`${siteUrl()}/sitemap.xml`, `${siteUrl()}/en/sitemap.xml`],
   };
 }

@@ -1,5 +1,5 @@
 // После правки offline.html поднимите номер, иначе у тех, кто уже заходил, останется старая страница.
-const CACHE = "nasluh-offline-v1";
+const CACHE = "nasluh-offline-v2";
 const OFFLINE_PAGE = "/offline.html";
 
 self.addEventListener("install", (event) => {

@@ -7,10 +7,12 @@ import { SiteHeader } from "@/components/site-header";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Lang } from "@/i18n/lang";
 import { texts } from "@/i18n/texts";
+import { languageAlternates } from "@/site";
 
 export function savedMetadata(lang: Lang): Metadata {
   return {
     title: texts(lang).saved.title,
+    alternates: languageAlternates(lang, "/saved"),
     robots: { index: false, follow: false },
   };
 }

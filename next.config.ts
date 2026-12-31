@@ -61,6 +61,7 @@ const nextConfig: NextConfig = {
     return [
       { source: "/:path*", headers: securityHeaders },
       { source: "/sitemap.xml", headers: [cacheHeader] },
+      { source: "/en/sitemap.xml", headers: [cacheHeader] },
       // Next marks the catalogue as uncacheable, but it holds nothing personal. Only documents:
       // a failed router request answers 200 with the error inside and must not be kept.
       ...["/catalog", "/en/catalog"].map((source) => ({
@@ -78,7 +79,7 @@ const nextConfig: NextConfig = {
         ],
       },
       {
-        source: "/:icon(icon-192.png|icon-512.png|icon-maskable-512.png|og.png)",
+        source: "/:icon(icon-192.png|icon-512.png|icon-maskable-512.png|og.png|og-en.png)",
         headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
       },
       ...["/with-query/:path*", "/en/with-query/:path*"].map((source) => ({
