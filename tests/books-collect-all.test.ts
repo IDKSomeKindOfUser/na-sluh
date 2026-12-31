@@ -400,3 +400,36 @@ test("новые книги сохраняются по правилам collect
     { ...link(existing.id, linkUrl, 0), narrator: "Петров Пётр", durationMinutes: 90 },
   ]);
 });
+
+const broken = "<html><body>Страница без описания книги</body></html>";
+
+test("страницы, которые не разобрать, не останавливают сбор и после удачной страницы не запрашиваются снова", async () => {
+  const { responses, calls, sitemap, fetchPage, options } = sitePages(1);
+  const bad = Array.from({ length: 6 }, (_, i) => `${site}/bad-${i}`);
+  const good = `${site}/good`;
+  const urls = [...bad, good];
+  const dates = urls.map((_, i) => new Date(now.getTime() - i * 60_000).toISOString());
+  sitemap(1, urls, dates);
+  for (const url of bad) responses.set(url, broken);
+  responses.set(good, page(good, "Хорошая"));
+  const report = await collect.collectAllBooks(db, fetchPage, options);
+  expect(report).toMatchObject({ checked: 1, added: 1 });
+  expect(report.errors).toHaveLength(6);
+  expect(await db.select().from(bookPages).orderBy(bookPages.url)).toMatchObject([
+    ...bad.map((url) => ({ url, outcome: "skipped", reason: "unreadable" })),
+    { url: good, outcome: "added" },
+  ]);
+  calls.length = 0;
+  expect(await collect.collectAllBooks(db, fetchPage, options)).toEqual(empty);
+  expect(calls.filter((call) => call !== "pause")).toEqual([SITEMAP_INDEX_URL, mapUrl(1)]);
+});
+
+test("если не разобрать ни одной страницы, сбор останавливается на тридцатой и ничего не запоминает", async () => {
+  const { responses, sitemap, fetchPage, options } = sitePages(1);
+  const urls = Array.from({ length: 40 }, (_, i) => `${site}/bad-${i}`);
+  sitemap(1, urls);
+  for (const url of urls) responses.set(url, broken);
+  const report = await collect.collectAllBooks(db, fetchPage, { ...options, maxPages: 100 });
+  expect(report.errors).toHaveLength(30);
+  expect(await db.select().from(bookPages)).toEqual([]);
+});

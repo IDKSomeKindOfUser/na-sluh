@@ -500,6 +500,9 @@ function countDecision(report: BookReport, decision: SavedDecision): void {
 }
 
 /** From a page to its decision. A book that names no author is remembered and not asked again. */
+/** The page arrived but the parser could make nothing of it. */
+class UnreadablePageError extends Error {}
+
 async function readPage(
   db: Database,
   state: CatalogueState,
@@ -511,7 +514,7 @@ async function readPage(
   try {
     page = parseBookPage(html, url, { requireAccess: true });
   } catch (error) {
-    if (!(error instanceof NoAuthorError)) throw error;
+    if (!(error instanceof NoAuthorError)) throw new UnreadablePageError(errorLine(error));
     return saveSkipped(db, state, url, "no_author", now);
   }
   return processCollectPage(db, state, page, now);
@@ -613,7 +616,11 @@ function allCandidates(state: CatalogueState, pages: SitemapPage[]): string[] {
 
 /**
  * Every book of the source: maps from the last to the first, one map in memory at a time.
- * Stops on the page limit, on a request to stop or after five failed pages in a row.
+ * Stops on the page limit, on a request to stop, after five failed requests in a row or after
+ * thirty unreadable pages in a row: that many means the source has changed its pages.
+ *
+ * An unreadable page is remembered as skipped once a later page is read well, so the next run
+ * does not start with the same pages and stop on them.
  */
 export async function collectAllBooks(
   db: Database,
@@ -630,6 +637,8 @@ export async function collectAllBooks(
   const limit = Math.max(0, Math.floor(options.maxPages));
   let requested = 0;
   let failures = 0;
+  let unreadableInRow = 0;
+  const unreadable: string[] = [];
 
   for (const mapUrl of [...sitemaps].reverse()) {
     if (stopped() || requested >= limit) return report;
@@ -645,20 +654,28 @@ export async function collectAllBooks(
     for (const url of allCandidates(state, pages)) {
       if (stopped() || requested >= limit) return report;
       requested++;
-      let failed = false;
       try {
         const html = await request(url);
         countDecision(report, await readPage(db, state, html, url, options.now));
         failures = 0;
+        unreadableInRow = 0;
+        for (const bad of unreadable.splice(0)) {
+          await saveSkipped(db, state, bad, "unreadable", options.now);
+        }
       } catch (error) {
         const line = errorLine(error);
         report.errors.push(`${url}: ${line}`);
-        // A removed page says nothing about the source: a row of them must not end the run.
-        failed = !/статусом (404|410)$/.test(line);
-        if (failed) failures++;
+        if (error instanceof UnreadablePageError) {
+          unreadable.push(url);
+          unreadableInRow++;
+          failures = 0;
+        } else if (!/статусом (404|410)$/.test(line)) {
+          // A removed page says nothing about the source: a row of them must not end the run.
+          failures++;
+        }
       }
       options.onProgress?.(report);
-      if (failed && failures >= 5) return report;
+      if (failures >= 5 || unreadableInRow >= 30) return report;
     }
   }
   return report;
