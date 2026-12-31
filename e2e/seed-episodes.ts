@@ -43,6 +43,10 @@ const SEED_BOOK_CHAPTERS: Omit<typeof episodes.$inferInsert, "entryId">[] = [
   },
 ];
 
+const SEED_VIDEO_SLUG = "piknik-na-obochine";
+const SEED_VIDEO_KEY = "e2eVideo001";
+const SEED_VIDEO_URL = `https://www.youtube.com/watch?v=${SEED_VIDEO_KEY}`;
+
 const LONG_TITLE =
   "Тестовый выпуск с очень длинным заголовком оченьдлинноесловобезпробеловоченьдлинноесловобезпробеловоченьдлинноесловобезпробелов";
 
@@ -195,6 +199,53 @@ async function main() {
       .insert(episodes)
       .values(SEED_BOOK_CHAPTERS.map((chapter) => ({ ...chapter, entryId: book.id })));
     console.log(`Seeded ${SEED_BOOK_CHAPTERS.length} test chapters for ${SEED_BOOK_SLUG}`);
+
+    const [videoBook] = await db
+      .select({ id: entries.id })
+      .from(entries)
+      .where(
+        and(
+          eq(entries.slug, SEED_VIDEO_SLUG),
+          eq(entries.title, "Пикник на обочине"),
+          eq(entries.kind, "audiobook"),
+          eq(entries.status, "published"),
+        ),
+      );
+    if (videoBook === undefined) {
+      throw new Error(`После db:import нет опубликованной книги ${SEED_VIDEO_SLUG}`);
+    }
+    await db
+      .insert(sources)
+      .values({ id: "youtube", name: "YouTube", host: "youtube.com" })
+      .onConflictDoNothing();
+    await db
+      .delete(episodes)
+      .where(and(eq(episodes.entryId, videoBook.id), eq(episodes.key, SEED_VIDEO_KEY)));
+    await db
+      .delete(links)
+      .where(and(eq(links.entryId, videoBook.id), eq(links.sourceId, "youtube")));
+    await db.insert(links).values({
+      entryId: videoBook.id,
+      sourceId: "youtube",
+      url: SEED_VIDEO_URL,
+      durationMinutes: 90,
+      // After the main link, so the page's main button and catalogue card stay the same.
+      position: 9,
+      access: "free",
+      isSearch: false,
+      basis: "rightsholder",
+    });
+    await db.insert(episodes).values({
+      entryId: videoBook.id,
+      key: SEED_VIDEO_KEY,
+      title: "Пикник на обочине",
+      durationSeconds: 5400,
+      url: SEED_VIDEO_URL,
+      audioUrl: null,
+      status: "published",
+      reason: null,
+    });
+    console.log(`Seeded YouTube recording for ${SEED_VIDEO_SLUG}`);
   } finally {
     await closeDatabase(db);
   }
