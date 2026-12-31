@@ -234,6 +234,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                 show={entry.author}
                 cover={entry.cover?.src ?? null}
                 color={bg}
+                lang={lang}
               />
             ) : null}
             {channelUrl === undefined ? null : <ChannelVideos url={channelUrl} lang={lang} />}
@@ -242,6 +243,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
               show={entry.title}
               cover={entry.cover?.src ?? null}
               color={bg}
+              lang={lang}
             />
             <VideoListen
               slug={entry.slug}
@@ -249,6 +251,7 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
               author={entry.author}
               cover={entry.cover?.src ?? null}
               color={bg}
+              lang={lang}
             />
           </div>
           {similar.length > 0 ? (

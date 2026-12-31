@@ -1,35 +1,47 @@
 import { OutIcon } from "@/components/icons";
 import { formatEpisodeDuration } from "@/home/format";
 import { type Lang, localPath } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 import { loadChannelVideos } from "@/youtube/load";
 
-const DATE_FORMAT = new Intl.DateTimeFormat("ru-RU", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const DATE_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
-function formatDate(publishedAt: string): string {
+function dateFormat(locale: string): Intl.DateTimeFormat {
+  let format = DATE_FORMATS.get(locale);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    DATE_FORMATS.set(locale, format);
+  }
+  return format;
+}
+
+function formatDate(publishedAt: string, locale: string): string {
   const date = new Date(publishedAt);
   if (Number.isNaN(date.getTime())) return "";
-  return DATE_FORMAT.formatToParts(date)
+  return dateFormat(locale)
+    .formatToParts(date)
     .filter((part) => part.type === "day" || part.type === "month" || part.type === "year")
     .map((part) => part.value)
     .join(" ");
 }
 
 export async function ChannelVideos({ url, lang }: { url: string; lang: Lang }) {
+  const t = texts(lang);
   const videos = await loadChannelVideos(url);
   if (videos.length === 0) return null;
 
   return (
     <section className="also fresh channel-videos late-in" aria-labelledby="channel-videos-heading">
-      <h2 id="channel-videos-heading">Свежие видео</h2>
+      <h2 id="channel-videos-heading">{t.channel.heading}</h2>
       <ul>
         {videos.map((video) => {
-          const date = formatDate(video.publishedAt);
-          const details = [date, formatEpisodeDuration(video.durationSeconds)]
+          const date = formatDate(video.publishedAt, t.format.dateLocale);
+          const details = [date, formatEpisodeDuration(video.durationSeconds, lang)]
             .filter((part) => part !== "")
             .join(" · ");
           const name = details === "" ? video.title : `${video.title} · ${details}`;
@@ -39,10 +51,12 @@ export async function ChannelVideos({ url, lang }: { url: string; lang: Lang }) 
                 href={video.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${name} (в новой вкладке)`}
+                aria-label={t.a11y.newTabName(name)}
               >
                 <span>
-                  <span className="fresh-title">{video.title}</span>
+                  <span className="fresh-title" lang="ru">
+                    {video.title}
+                  </span>
                   {details === "" ? null : <span className="fresh-meta">{details}</span>}
                 </span>
                 <OutIcon />
@@ -52,11 +66,11 @@ export async function ChannelVideos({ url, lang }: { url: string; lang: Lang }) 
         })}
       </ul>
       <p className="book-note">
-        <span>Список с YouTube.</span>{" "}
+        <span>{t.channel.youtubeList}</span>{" "}
         <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
-          Условия YouTube
+          {t.link.youtubeTerms}
         </a>{" "}
-        <a href={localPath(lang, "/privacy")}>Конфиденциальность</a>
+        <a href={localPath(lang, "/privacy")}>{t.nav.privacy}</a>
       </p>
     </section>
   );

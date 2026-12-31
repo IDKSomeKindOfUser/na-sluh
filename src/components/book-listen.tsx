@@ -1,6 +1,8 @@
 import { librivoxChapters } from "@/books/librivox-queries";
 import { type BookChapterRow, BookPlay } from "@/components/book-play";
 import { sharedDatabase } from "@/db/client";
+import type { Lang } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 import type { Track } from "@/player/state";
 
 async function loadBook(slug: string) {
@@ -17,10 +19,11 @@ interface BookListenProps {
   show: string;
   cover: string | null;
   color: string;
+  lang: Lang;
 }
 
 /** Chapters of a LibriVox book with its own "listen here" button. */
-export async function BookListen({ slug, show, cover, color }: BookListenProps) {
+export async function BookListen({ slug, show, cover, color, lang }: BookListenProps) {
   const book = await loadBook(slug);
   if (book === null) return null;
 
@@ -49,7 +52,7 @@ export async function BookListen({ slug, show, cover, color }: BookListenProps) 
   if (first === undefined) return null;
 
   return (
-    <section className="also fresh book-listen late-in" aria-label="Слушать здесь">
+    <section className="also fresh book-listen late-in" aria-label={texts(lang).record.listenHere}>
       <BookPlay
         tracks={tracks}
         chapters={chapters}

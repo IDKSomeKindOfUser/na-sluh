@@ -1,6 +1,7 @@
 "use client";
 
 import { type KeyboardEvent, type RefObject, useEffect, useRef, useState } from "react";
+import { useTexts } from "@/i18n/client";
 import type { DeckMotion } from "@/motion/deck";
 import { seek } from "@/player/player";
 import { currentTrack } from "@/player/state";
@@ -18,6 +19,7 @@ const KEY_STEPS: Record<string, number> = {
 
 /** The time and the scale. While it is pulled the sound stays where it is, the reels follow. */
 export function DeckClock({ motion }: { motion: RefObject<DeckMotion | null> }) {
+  const t = useTexts();
   const position = useShown((state) => Math.floor(state.position));
   const duration = useShown((state) => state.duration);
   const failed = useShown((state) => state.status === "failed");
@@ -74,8 +76,8 @@ export function DeckClock({ motion }: { motion: RefObject<DeckMotion | null> }) 
           step={1}
           value={Math.min(shown, Math.max(1, length))}
           disabled={length === 0}
-          aria-label="Позиция в выпуске"
-          aria-valuetext={`${formatClock(shown)} из ${formatClock(length)}`}
+          aria-label={t.player.positionEpisode}
+          aria-valuetext={t.player.positionOf(formatClock(shown), formatClock(length))}
           onPointerDown={(event) => {
             if (event.button === 0) grabbed.current = { track };
           }}

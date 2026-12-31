@@ -67,9 +67,11 @@ export function Tape({ at, track, current, note }: TapeProps) {
             <img src={track.cover} alt="" width={48} height={48} />
           )}
           <div>
-            <p className="tape-title">{track.title}</p>
+            <p className="tape-title" lang="ru">
+              {track.title}
+            </p>
             <p className="tape-show">
-              <span>{track.show}</span>
+              <span lang="ru">{track.show}</span>
               {note === "" ? null : <span className="tape-note">{note}</span>}
             </p>
           </div>
@@ -78,7 +80,7 @@ export function Tape({ at, track, current, note }: TapeProps) {
       </div>
       <div className="tape-spine" aria-hidden="true">
         <b />
-        <span>{track.title}</span>
+        <span lang="ru">{track.title}</span>
       </div>
     </div>
   );

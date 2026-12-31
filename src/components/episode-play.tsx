@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { useTexts } from "@/i18n/client";
 import { move, OUT } from "@/motion/moves";
 import { toggleTrack } from "@/player/player";
 import type { Track } from "@/player/state";
@@ -35,6 +36,7 @@ export function EpisodePlay({
   index: number;
   title: string;
 }) {
+  const t = useTexts();
   const trackId = queue[index]?.id;
   const shown = usePlayer((player): ShownState => {
     if (player.status === "off" || player.queue[player.index]?.id !== trackId) return "idle";
@@ -77,7 +79,9 @@ export function EpisodePlay({
       className="fresh-play"
       data-state={shown}
       // While it loads the click pauses too.
-      aria-label={playing || shown === "loading" ? `Пауза: ${title}` : `Слушать: ${title}`}
+      aria-label={
+        playing || shown === "loading" ? t.player.pauseOf(title) : t.player.listenOf(title)
+      }
       onClick={() => toggleTrack(queue, index)}
     >
       <span className="fresh-icon" data-icon="play" aria-hidden="true">

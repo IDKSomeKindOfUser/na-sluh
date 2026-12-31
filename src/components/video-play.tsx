@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { OutIcon } from "@/components/icons";
+import { useTexts } from "@/i18n/client";
 import { toggleTrack } from "@/player/player";
 import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
@@ -9,6 +10,7 @@ import { browserStorage } from "@/player/store";
 import { usePlayer } from "@/player/use-player";
 
 export function VideoPlay({ track }: { track: Track }) {
+  const t = useTexts();
   const [saved, setSaved] = useState<ResumePoint | null>(null);
   const status = usePlayer((player) => player.status);
   const currentId = usePlayer((player) => player.queue[player.index]?.id ?? null);
@@ -16,7 +18,11 @@ export function VideoPlay({ track }: { track: Track }) {
 
   const active = status !== "off" && currentId === track.id;
   const playing = active && (status === "playing" || status === "loading");
-  const mainLabel = playing ? "Пауза" : active || saved !== null ? "Продолжить" : "Слушать здесь";
+  const mainLabel = playing
+    ? t.player.pause
+    : active || saved !== null
+      ? t.player.resume
+      : t.record.listenHere;
 
   useEffect(() => {
     const read = () => setSaved(resumePoint(browserStorage, [track.id]));
@@ -45,14 +51,14 @@ export function VideoPlay({ track }: { track: Track }) {
         </button>
       </div>
       <p className="book-note">
-        Видео с канала издательства АРДИС на YouTube. Если скрыть видео, звук остановится.{" "}
+        {t.video.ardisNote}{" "}
         <a
           href={track.pageUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Открыть на YouTube (в новой вкладке)"
+          aria-label={t.video.openAria}
         >
-          Открыть на YouTube
+          {t.video.openLink}
           <OutIcon />
         </a>
       </p>

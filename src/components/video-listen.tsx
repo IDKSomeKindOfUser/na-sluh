@@ -1,6 +1,8 @@
 import { type YoutubeRecording, youtubeRecording } from "@/books/youtube-queries";
 import { VideoPlay } from "@/components/video-play";
 import { sharedDatabase } from "@/db/client";
+import type { Lang } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 import type { Track } from "@/player/state";
 
 async function loadRecording(slug: string): Promise<YoutubeRecording | null> {
@@ -18,10 +20,11 @@ interface VideoListenProps {
   author: string;
   cover: string | null;
   color: string;
+  lang: Lang;
 }
 
 /** The YouTube recording of a book with its own "listen here" button. */
-export async function VideoListen({ slug, title, author, cover, color }: VideoListenProps) {
+export async function VideoListen({ slug, title, author, cover, color, lang }: VideoListenProps) {
   const recording = await loadRecording(slug);
   if (recording === null) return null;
 
@@ -39,7 +42,7 @@ export async function VideoListen({ slug, title, author, cover, color }: VideoLi
   };
 
   return (
-    <section className="also fresh book-listen late-in" aria-label="Слушать здесь">
+    <section className="also fresh book-listen late-in" aria-label={texts(lang).record.listenHere}>
       <VideoPlay track={track} />
     </section>
   );

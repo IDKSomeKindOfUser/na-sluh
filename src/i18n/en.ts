@@ -238,5 +238,6 @@ export const en: Texts = {
       "Video from the ARDIS publishing channel on YouTube. If you hide the video, the sound will stop.",
     openAria: "Open on YouTube (opens in a new tab)",
     openLink: "Open on YouTube",
+    expand: "Expand player",
   },
 };

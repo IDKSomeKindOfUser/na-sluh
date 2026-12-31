@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
-import { useLang } from "@/i18n/client";
+import { useLang, useTexts } from "@/i18n/client";
 import { localPath } from "@/i18n/lang";
 import { keepScreenStill } from "@/motion/still";
 import {
@@ -23,19 +23,6 @@ import { formatClock } from "@/player/time";
 import { usePlayer, useShown } from "@/player/use-player";
 import { OutIcon } from "./icons";
 
-const SPEED_OPTIONS = SPEEDS.map((speed) => ({
-  value: String(speed),
-  label: `${String(speed).replace(".", ",")}×`,
-}));
-
-const SLEEP_OPTIONS = [
-  { value: "off", label: "Выключен" },
-  { value: "15", label: "15 минут" },
-  { value: "30", label: "30 минут" },
-  { value: "45", label: "45 минут" },
-  { value: "end", label: "До конца записи" },
-];
-
 const sleepOption = (value: string): SleepOption =>
   value === "15" || value === "30" || value === "45"
     ? (Number(value) as 15 | 30 | 45)
@@ -43,7 +30,6 @@ const sleepOption = (value: string): SleepOption =>
       ? "end"
       : "off";
 
-const SPEED_NAME = (speed: number) => `${String(speed).replace(".", ",")}×`;
 const SHEET_QUERY = "(max-width: 960px) and (min-height: 500px)";
 
 /** The video player takes the screen only while the current track is a YouTube recording. */
@@ -56,6 +42,18 @@ export default function VideoDeck() {
 
 function OpenVideoDeck() {
   const lang = useLang();
+  const t = useTexts();
+  const speedOptions = SPEEDS.map((speed) => ({
+    value: String(speed),
+    label: t.format.speed(speed),
+  }));
+  const sleepOptions = [
+    { value: "off", label: t.player.sleepOff },
+    { value: "15", label: t.sleep.min15 },
+    { value: "30", label: t.sleep.min30 },
+    { value: "45", label: t.sleep.min45 },
+    { value: "end", label: t.player.sleepEndRecording },
+  ];
   const root = useRef<HTMLElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
@@ -189,7 +187,7 @@ function OpenVideoDeck() {
   const failed = status === "failed";
   const running = status === "playing" || status === "loading";
   const playing = status === "playing";
-  const playName = running ? "Пауза" : "Играть";
+  const playName = running ? t.player.pause : t.player.play;
   const dataState = failed ? "unavailable" : playing ? "playing" : "paused";
   const color = track.color ?? DEFAULT_COLOR;
   const cover = track.cover ?? null;
@@ -200,7 +198,11 @@ function OpenVideoDeck() {
   const warningHidden = concealed && !running;
   const sleepMinutes = sleepLeft === null ? null : Math.max(1, Math.ceil(sleepLeft / 60));
   const sleepLabel =
-    sleepMinutes !== null ? `${sleepMinutes} мин` : sleep !== "off" ? "До конца" : "Таймер";
+    sleepMinutes !== null
+      ? t.player.minutesShort(sleepMinutes)
+      : sleep !== "off"
+        ? t.player.untilEnd
+        : t.player.timer;
   const compact = sheet && !expanded;
   const headInert = sheet && !expanded;
   const progressStyle = { "--progress": `${share * 100}%` } as CSSProperties;
@@ -228,14 +230,14 @@ function OpenVideoDeck() {
     <section
       ref={root}
       className={expanded ? "video-deck expanded" : "video-deck"}
-      aria-label="Плеер YouTube"
+      aria-label={t.video.region}
       data-state={dataState}
       style={{ "--bg": color, "--ink": inkFor(color) } as CSSProperties}
     >
       <div className="video-sheet-head" inert={headInert}>
-        <strong className="video-now">Сейчас играет</strong>
+        <strong className="video-now">{t.video.nowPlaying}</strong>
         <div className="video-sheet-actions">
-          <button type="button" className="video-close" aria-label="Закрыть плеер" onClick={leave}>
+          <button type="button" className="video-close" aria-label={t.player.close} onClick={leave}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M5 5l14 14M5 19 19 5" strokeWidth="2.4" />
             </svg>
@@ -244,12 +246,12 @@ function OpenVideoDeck() {
             type="button"
             className="video-fold"
             ref={foldRef}
-            aria-label="Свернуть"
+            aria-label={t.video.collapse}
             aria-expanded={expanded}
             aria-controls="video-full"
             onClick={collapse}
           >
-            Свернуть
+            {t.video.collapse}
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="m5 15 7-7 7 7" />
             </svg>
@@ -276,14 +278,14 @@ function OpenVideoDeck() {
             </span>
           </div>
           <div className="video-caption">
-            <h2>{track.title}</h2>
-            <p>{track.show}</p>
+            <h2 lang="ru">{track.title}</h2>
+            <p lang="ru">{track.show}</p>
             <div className="video-channel">
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <rect x="2" y="5" width="20" height="14" rx="4" />
                 <path d="M10 9v6l5-3z" fill="currentColor" stroke="none" />
               </svg>
-              Канал АРДИС
+              {t.video.channel}
             </div>
           </div>
         </div>
@@ -295,7 +297,9 @@ function OpenVideoDeck() {
             <div className="video-tape" aria-hidden="true">
               <Reel />
               <i />
-              <span className="video-status">{failed ? "" : running ? "Играет" : "Пауза"}</span>
+              <span className="video-status">
+                {failed ? "" : running ? t.player.playing : t.player.pause}
+              </span>
               <i />
               <Reel />
             </div>
@@ -308,20 +312,20 @@ function OpenVideoDeck() {
                 step={1}
                 value={Math.min(shown, Math.max(1, length))}
                 disabled={length === 0}
-                aria-label="Позиция в записи"
-                aria-valuetext={`${formatClock(shown)} из ${formatClock(length)}`}
+                aria-label={t.video.positionRecording}
+                aria-valuetext={t.player.positionOf(formatClock(shown), formatClock(length))}
                 style={progressStyle}
                 onChange={(event) => seek(Number(event.target.value))}
               />
               <span>{formatClock(length)}</span>
             </div>
             <div className="video-trouble" hidden={!failed}>
-              <span>Видео недоступно</span>
+              <span>{t.video.unavailable}</span>
               <button type="button" className="video-retry" onClick={() => retry()}>
-                Повторить
+                {t.video.retry}
               </button>
               <a href={watchUrl} target="_blank" rel="noopener noreferrer">
-                На YouTube
+                {t.video.onYouTube}
                 <OutIcon />
               </a>
             </div>
@@ -330,7 +334,7 @@ function OpenVideoDeck() {
             <button
               type="button"
               className="video-key video-jump"
-              aria-label="Назад на 15 секунд"
+              aria-label={t.video.back15}
               disabled={failed}
               onClick={() => skip(-15)}
             >
@@ -341,7 +345,7 @@ function OpenVideoDeck() {
                     15
                   </text>
                 </svg>
-                <span className="video-label">Назад</span>
+                <span className="video-label">{t.player.back}</span>
               </span>
             </button>
             <button
@@ -368,7 +372,7 @@ function OpenVideoDeck() {
             <button
               type="button"
               className="video-key video-jump"
-              aria-label="Вперёд на 30 секунд"
+              aria-label={t.video.forward30}
               disabled={failed}
               onClick={() => skip(30)}
             >
@@ -379,21 +383,21 @@ function OpenVideoDeck() {
                     30
                   </text>
                 </svg>
-                <span className="video-label">Вперёд</span>
+                <span className="video-label">{t.player.forward}</span>
               </span>
             </button>
             <label className="video-key video-choice">
               <span className="video-cap" aria-hidden="true">
-                <b className="video-rate">{SPEED_NAME(speed)}</b>
-                <span className="video-label">Скорость</span>
+                <b className="video-rate">{t.format.speed(speed)}</b>
+                <span className="video-label">{t.player.speed}</span>
               </span>
               <select
                 name="speed"
-                aria-label="Скорость"
+                aria-label={t.player.speed}
                 value={String(speed)}
                 onChange={(event) => setSpeed(Number(event.target.value))}
               >
-                {SPEED_OPTIONS.map((option) => (
+                {speedOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -416,11 +420,11 @@ function OpenVideoDeck() {
               </span>
               <select
                 name="sleep"
-                aria-label="Таймер сна"
+                aria-label={t.player.sleepTimer}
                 value={String(sleep)}
                 onChange={(event) => setSleep(sleepOption(event.target.value))}
               >
-                {SLEEP_OPTIONS.map((option) => (
+                {sleepOptions.map((option) => (
                   <option key={option.value} value={option.value}>
                     {option.label}
                   </option>
@@ -431,15 +435,13 @@ function OpenVideoDeck() {
           <div className="video-legal">
             {/* biome-ignore lint/a11y/useSemanticElements: the notice stays a paragraph */}
             <p className="video-warning" role="status">
-              {warningHidden
-                ? "Видео скрыто. Воспроизведение остановлено."
-                : "Если скрыть видео, звук остановится."}
+              {warningHidden ? t.video.hiddenWarning : t.video.hideWarning}
             </p>
             <div className="video-links">
               <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener noreferrer">
-                Условия YouTube
+                {t.link.youtubeTerms}
               </a>
-              <Link href={localPath(lang, "/privacy")}>Конфиденциальность</Link>
+              <Link href={localPath(lang, "/privacy")}>{t.nav.privacy}</Link>
             </div>
           </div>
         </div>
@@ -460,8 +462,8 @@ function OpenVideoDeck() {
           )}
         </span>
         <span className="video-mini-text">
-          <strong>{track.title}</strong>
-          <small>{failed ? "Видео недоступно" : track.show}</small>
+          <strong lang="ru">{track.title}</strong>
+          <small>{failed ? t.video.unavailable : <span lang="ru">{track.show}</span>}</small>
         </span>
         <button type="button" className="video-mini-toggle" aria-label={playName} onClick={toggle}>
           <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -478,7 +480,7 @@ function OpenVideoDeck() {
           type="button"
           className="video-mini-expand"
           ref={expandRef}
-          aria-label="Развернуть плеер"
+          aria-label={t.video.expand}
           aria-expanded={expanded}
           aria-controls="video-full"
           onClick={expand}

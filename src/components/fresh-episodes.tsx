@@ -2,27 +2,43 @@ import { EpisodePlay } from "@/components/episode-play";
 import { OutIcon } from "@/components/icons";
 import { sharedDatabase } from "@/db/client";
 import { formatEpisodeDuration } from "@/home/format";
+import type { Lang } from "@/i18n/lang";
+import { texts } from "@/i18n/texts";
 import type { Track } from "@/player/state";
 import { type Episode, latestEpisodes } from "@/podcasts/queries";
 
-const DATE_FORMAT = new Intl.DateTimeFormat("ru-RU", {
-  day: "numeric",
-  month: "long",
-  year: "numeric",
-  timeZone: "UTC",
-});
+const DATE_FORMATS = new Map<string, Intl.DateTimeFormat>();
 
-function formatDate(date: Date): string {
-  return DATE_FORMAT.formatToParts(date)
+function dateFormat(locale: string): Intl.DateTimeFormat {
+  let format = DATE_FORMATS.get(locale);
+  if (format === undefined) {
+    format = new Intl.DateTimeFormat(locale, {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+    DATE_FORMATS.set(locale, format);
+  }
+  return format;
+}
+
+function formatDate(date: Date, locale: string): string {
+  return dateFormat(locale)
+    .formatToParts(date)
     .filter((part) => part.type === "day" || part.type === "month" || part.type === "year")
     .map((part) => part.value)
     .join(" ");
 }
 
-function episodeDetails(episode: Episode): string {
+function episodeDetails(episode: Episode, lang: Lang): string {
   const parts: string[] = [];
-  if (episode.publishedAt !== null) parts.push(formatDate(episode.publishedAt));
-  if (episode.durationSeconds !== null) parts.push(formatEpisodeDuration(episode.durationSeconds));
+  if (episode.publishedAt !== null) {
+    parts.push(formatDate(episode.publishedAt, texts(lang).format.dateLocale));
+  }
+  if (episode.durationSeconds !== null) {
+    parts.push(formatEpisodeDuration(episode.durationSeconds, lang));
+  }
   return parts.join(" · ");
 }
 
@@ -40,9 +56,11 @@ interface FreshEpisodesProps {
   show: string;
   cover: string | null;
   color: string;
+  lang: Lang;
 }
 
-export async function FreshEpisodes({ slug, show, cover, color }: FreshEpisodesProps) {
+export async function FreshEpisodes({ slug, show, cover, color, lang }: FreshEpisodesProps) {
+  const t = texts(lang);
   const episodes = await loadEpisodes(slug);
   if (episodes.length === 0) return null;
 
@@ -66,10 +84,10 @@ export async function FreshEpisodes({ slug, show, cover, color }: FreshEpisodesP
 
   return (
     <section className="also fresh late-in" aria-labelledby="fresh-heading">
-      <h2 id="fresh-heading">Свежие выпуски</h2>
+      <h2 id="fresh-heading">{t.fresh.heading}</h2>
       <ul>
         {episodes.map((episode) => {
-          const details = episodeDetails(episode);
+          const details = episodeDetails(episode, lang);
           const name = details === "" ? episode.title : `${episode.title} · ${details}`;
           const index = trackIndex.get(episode.id);
           return (
@@ -81,10 +99,12 @@ export async function FreshEpisodes({ slug, show, cover, color }: FreshEpisodesP
                 href={episode.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`${name} (в новой вкладке)`}
+                aria-label={t.a11y.newTabName(name)}
               >
                 <span>
-                  <span className="fresh-title">{episode.title}</span>
+                  <span className="fresh-title" lang="ru">
+                    {episode.title}
+                  </span>
                   {details === "" ? null : <span className="fresh-meta">{details}</span>}
                 </span>
                 <OutIcon />

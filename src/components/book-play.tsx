@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { EpisodePlay } from "@/components/episode-play";
 import { OutIcon } from "@/components/icons";
 import { formatEpisodeDuration } from "@/home/format";
+import { useLang, useTexts } from "@/i18n/client";
 import { toggleTrack } from "@/player/player";
 import { type ResumePoint, resumePoint } from "@/player/resume";
 import type { Track } from "@/player/state";
@@ -27,6 +28,8 @@ export function BookPlay({
   narrator: string | null;
   pageUrl: string;
 }) {
+  const lang = useLang();
+  const t = useTexts();
   const [saved, setSaved] = useState<ResumePoint | null>(null);
   const status = usePlayer((player) => player.status);
   const currentId = usePlayer((player) => player.queue[player.index]?.id ?? null);
@@ -55,16 +58,20 @@ export function BookPlay({
   const activeTitle = active ? (tracks[activeIndex]?.title ?? null) : null;
   const resumeTitle = saved === null ? null : (tracks[saved.index]?.title ?? null);
   const playing = active && (status === "playing" || status === "loading");
-  const mainLabel = playing ? "Пауза" : active || saved !== null ? "Продолжить" : "Слушать здесь";
+  const resuming = !playing && (active || saved !== null);
+  const mainLabel = playing ? t.player.pause : resuming ? t.player.resume : t.record.listenHere;
   const subTitle = active ? activeTitle : resumeTitle;
   const startIndex = active ? activeIndex : (saved?.index ?? 0);
   const label =
     playing && activeTitle !== null
-      ? `Пауза: ${activeTitle}`
-      : mainLabel === "Продолжить" && subTitle !== null
-        ? `Продолжить: ${subTitle}`
+      ? t.player.pauseOf(activeTitle)
+      : resuming && subTitle !== null
+        ? t.player.resumeOf(subTitle)
         : mainLabel;
   const name = narrator?.trim();
+  const readBy = name !== undefined && name !== "" ? t.book.readBy(name) : null;
+  const readByName =
+    name !== undefined && name !== "" && readBy !== null ? readBy.lastIndexOf(name) : -1;
 
   return (
     <>
@@ -79,24 +86,28 @@ export function BookPlay({
           <span className="cap">
             <span className="book-go-text">
               <span className="book-go-main">{mainLabel}</span>
-              {subTitle === null ? null : <span className="book-go-sub">{subTitle}</span>}
+              {subTitle === null ? null : (
+                <span className="book-go-sub" lang="ru">
+                  {subTitle}
+                </span>
+              )}
             </span>
           </span>
         </button>
       </div>
       <details className="book-chapters">
-        <summary>Главы: {tracks.length}</summary>
+        <summary>{t.book.chapters(tracks.length)}</summary>
         <ul className="book-chapter-list">
           {chapters.map((chapter, index) => (
             <li key={chapter.id} className="fresh-row book-chapter">
               <EpisodePlay queue={tracks} index={index} title={chapter.title} />
               <span className="book-chapter-text">
                 <span className="fresh-title">
-                  {index + 1}. {chapter.title}
+                  {index + 1}. <span lang="ru">{chapter.title}</span>
                 </span>
                 {chapter.durationSeconds === null ? null : (
                   <span className="fresh-meta">
-                    {formatEpisodeDuration(chapter.durationSeconds)}
+                    {formatEpisodeDuration(chapter.durationSeconds, lang)}
                   </span>
                 )}
               </span>
@@ -105,15 +116,23 @@ export function BookPlay({
         </ul>
       </details>
       <p className="book-note">
-        {name !== undefined && name !== "" ? <>Читает {name}. </> : null}
-        Запись LibriVox, общественное достояние.{" "}
+        {readBy === null || name === undefined || name === "" ? null : readByName >= 0 ? (
+          <>
+            {readBy.slice(0, readByName)}
+            <span lang="ru">{name}</span>
+            {readBy.slice(readByName + name.length)}
+          </>
+        ) : (
+          readBy
+        )}
+        {t.book.librivoxNote}{" "}
         <a
           href={pageUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Страница книги на LibriVox (в новой вкладке)"
+          aria-label={t.book.librivoxAria}
         >
-          Страница на LibriVox
+          {t.book.librivoxLink}
           <OutIcon />
         </a>
       </p>

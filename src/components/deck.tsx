@@ -2,6 +2,7 @@
 
 import { type CSSProperties, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
+import { useTexts } from "@/i18n/client";
 import { createDeck, type DeckMotion } from "@/motion/deck";
 import { kick, move } from "@/motion/moves";
 import { keepScreenStill } from "@/motion/still";
@@ -15,15 +16,6 @@ import { Tape } from "./deck-tape";
 import { LogoIcon, OutIcon } from "./icons";
 import { SelectField } from "./select-field";
 
-const speedName = (speed: number) => `${String(speed).replace(".", ",")}×`;
-const SPEED_OPTIONS = SPEEDS.map((speed) => ({ value: String(speed), label: speedName(speed) }));
-const SLEEP_OPTIONS = [
-  { value: "off", label: "Выключен" },
-  { value: "15", label: "15 минут" },
-  { value: "30", label: "30 минут" },
-  { value: "45", label: "45 минут" },
-  { value: "end", label: "До конца выпуска" },
-];
 const sleepOption = (value: string): SleepOption =>
   value === "15" || value === "30" || value === "45"
     ? (Number(value) as 15 | 30 | 45)
@@ -41,6 +33,7 @@ export default function Deck() {
 }
 
 function OpenDeck({ onGone }: { onGone: () => void }) {
+  const t = useTexts();
   const open = usePlayer(
     (state) => state.status !== "off" && currentTrack(state)?.videoId === undefined,
   );
@@ -106,18 +99,23 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
 
   const failed = status === "failed";
   const running = status === "playing" || status === "loading";
-  const playName = failed ? "Ещё раз" : running ? "Пауза" : "Играть";
-  const note = asleep ? "Таймер сработал" : status === "loading" ? "Загрузка…" : "";
+  const playName = failed ? t.deck.playAgain : running ? t.player.pause : t.player.play;
+  const note = asleep ? t.deck.timerFired : status === "loading" ? t.player.loading : "";
   const said =
-    track === null || !open
-      ? ""
-      : failed
-        ? "Источник не отвечает"
-        : asleep
-          ? "Таймер сна остановил выпуск"
-          : status === "ended"
-            ? "Выпуск закончился"
-            : `В плеере: ${track.title}`;
+    track === null || !open ? (
+      ""
+    ) : failed ? (
+      t.deck.sourceDown
+    ) : asleep ? (
+      t.deck.asleepSaid
+    ) : status === "ended" ? (
+      t.deck.episodeEnded
+    ) : (
+      <>
+        {t.deck.playingTrack("")}
+        <span lang="ru">{track.title}</span>
+      </>
+    );
 
   const jump = (by: number) => {
     motion.current?.push(by > 0);
@@ -135,7 +133,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
     <section
       ref={root}
       className="deck"
-      aria-label="Плеер"
+      aria-label={t.player.region}
       inert={!open}
       style={{ "--bg": color, "--ink": inkFor(color) } as CSSProperties}
     >
@@ -161,7 +159,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
                 <div className="deck-case">
                   <span className="deck-case-mark">
                     <LogoIcon />
-                    На слух
+                    {t.site.name}
                   </span>
                 </div>
               </div>
@@ -180,17 +178,18 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
             {failed && track !== null ? (
               <p className="deck-trouble">
                 <span>
-                  <i>Источник </i>не отвечает
+                  <i>{t.deck.sourceDownLead}</i>
+                  {t.deck.sourceDownRest}
                 </span>
                 <a className="link" href={track.pageUrl} target="_blank" rel="noopener noreferrer">
-                  На площадку
+                  {t.deck.toSource}
                   <OutIcon />
                 </a>
               </p>
             ) : null}
           </div>
           <div className="deck-pad">
-            <Jump by={-15} name="Назад" disabled={failed} onPress={jump} />
+            <Jump by={-15} name={t.player.back} disabled={failed} onPress={jump} />
             <button
               type="button"
               className="dk play"
@@ -213,7 +212,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
                 <span className="label">{playName}</span>
               </span>
             </button>
-            <Jump by={30} name="Вперёд" disabled={failed} onPress={jump} />
+            <Jump by={30} name={t.player.forward} disabled={failed} onPress={jump} />
             <SpeedKey />
             <SleepKey />
           </div>
@@ -221,7 +220,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
             <button
               type="button"
               className="link deck-next"
-              aria-label="Следующий выпуск"
+              aria-label={t.player.nextEpisode}
               disabled={last}
               onClick={next}
             >
@@ -232,7 +231,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
             <button
               type="button"
               className="link deck-close"
-              aria-label="Закрыть плеер"
+              aria-label={t.player.close}
               onClick={leave}
             >
               <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -249,6 +248,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
 
 /** The bookmark that comes up from behind the player when the sleep timer has stopped it. */
 function Ticket() {
+  const t = useTexts();
   const stopped = usePlayer(({ asleep, position, duration }) => {
     if (!asleep) return null;
     return duration !== null && position >= duration - 1 ? "end" : Math.floor(position);
@@ -263,10 +263,11 @@ function Ticket() {
           <path d="M6 4h12v16l-6-4-6 4Z" />
         </svg>
         {time === "end" ? (
-          "Выпуск дослушан"
+          t.deck.finished
         ) : (
           <>
-            Продолжить с <b>{formatClock(time)}</b>
+            {t.deck.resumeAt("")}
+            <b>{formatClock(time)}</b>
           </>
         )}
       </div>
@@ -282,11 +283,12 @@ interface JumpProps {
 }
 
 function Jump({ by, name, disabled, onPress }: JumpProps) {
+  const t = useTexts();
   return (
     <button
       type="button"
       className={by < 0 ? "dk jump back15" : "dk jump"}
-      aria-label={`${name} на ${Math.abs(by)} секунд`}
+      aria-label={t.player.jumpAria(name, Math.abs(by))}
       disabled={disabled}
       onClick={() => onPress(by)}
     >
@@ -309,14 +311,19 @@ function Jump({ by, name, disabled, onPress }: JumpProps) {
 }
 
 function SpeedKey() {
+  const t = useTexts();
   const speed = useShown((state) => state.speed);
   const rate = useRef<HTMLElement>(null);
+  const options = SPEEDS.map((value) => ({
+    value: String(value),
+    label: t.format.speed(value),
+  }));
   return (
     <SelectField
       name="speed"
-      label="Скорость"
+      label={t.player.speed}
       value={String(speed)}
-      options={SPEED_OPTIONS}
+      options={options}
       onChange={(value) => {
         setSpeed(Number(value));
         if (rate.current !== null) kick(rate.current, { sx: 0.22, sy: 0.22 }, 620, 90);
@@ -324,9 +331,9 @@ function SpeedKey() {
       face={
         <>
           <b className="rate" ref={rate}>
-            {speedName(speed)}
+            {t.format.speed(speed)}
           </b>
-          <span className="label">Скорость</span>
+          <span className="label">{t.player.speed}</span>
         </>
       }
     />
@@ -334,7 +341,15 @@ function SpeedKey() {
 }
 
 function SleepKey() {
+  const t = useTexts();
   const sleep = useShown((state) => state.sleep);
+  const options = [
+    { value: "off", label: t.player.sleepOff },
+    { value: "15", label: t.sleep.min15 },
+    { value: "30", label: t.sleep.min30 },
+    { value: "45", label: t.sleep.min45 },
+    { value: "end", label: t.player.sleepEndEpisode },
+  ];
   const minutes = useShown((state) =>
     state.sleepLeft === null ? null : Math.max(1, Math.ceil(state.sleepLeft / 60)),
   );
@@ -343,9 +358,9 @@ function SleepKey() {
   return (
     <SelectField
       name="sleep"
-      label="Таймер сна"
+      label={t.player.sleepTimer}
       value={String(sleep)}
-      options={SLEEP_OPTIONS}
+      options={options}
       onChange={(value) => {
         setSleep(sleepOption(value));
         if (moon.current === null) return;
@@ -377,7 +392,11 @@ function SleepKey() {
             <path className="zzz" d="M22 9h5l-5 5h5" />
           </svg>
           <span className="label" data-on={on ? "" : undefined}>
-            {minutes !== null ? `${minutes} мин` : on ? "До конца" : "Таймер"}
+            {minutes !== null
+              ? t.player.minutesShort(minutes)
+              : on
+                ? t.player.untilEnd
+                : t.player.timer}
           </span>
         </>
       }
