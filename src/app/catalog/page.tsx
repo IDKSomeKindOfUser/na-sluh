@@ -17,6 +17,7 @@ import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { PendingLink } from "@/components/pending-link";
 import { SiteHeader } from "@/components/site-header";
+import { Tangle } from "@/components/tangle";
 import { sharedDatabase } from "@/db/client";
 import { DEFAULT_COLOR, inkFor } from "@/home/format";
 import type { Kind, Sitting } from "@/home/types";
@@ -128,6 +129,7 @@ export default async function CatalogPage({ searchParams }: PageProps<"/catalog"
                 <div className="empty wrap">
                   <h2>Ничего не найдено</h2>
                   <p>Измените запрос или сбросьте фильтры.</p>
+                  <Tangle />
                 </div>
               ) : null}
               {result.pages > 1 ? (

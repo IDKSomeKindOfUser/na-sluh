@@ -10,6 +10,7 @@ import { PageColor } from "@/components/page-color";
 import { PageTransition } from "@/components/page-transition";
 import { PendingLink } from "@/components/pending-link";
 import { RecordBlocks } from "@/components/record-blocks";
+import { RecordSpin } from "@/components/record-spin";
 import { SiteHeader } from "@/components/site-header";
 import { sharedDatabase } from "@/db/client";
 import { entryColor } from "@/home/drawn";
@@ -117,6 +118,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
             </PendingLink>
             <article className="feature">
               <Art entry={entry} linked={false} />
+              <RecordSpin />
               <div className={size === "" ? "copy" : `copy ${size}`}>
                 <div className="meta">
                   <SoundIcon />
