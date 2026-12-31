@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { type CSSProperties, cache } from "react";
 import { entryBySlug, similarTo, sitemapEntries } from "@/catalog/queries";
 import { BookListen } from "@/components/book-listen";
+import { ChannelVideos } from "@/components/channel-videos";
 import { Art } from "@/components/cover";
 import { FreshEpisodes } from "@/components/fresh-episodes";
 import { BackIcon, OutIcon, SoundIcon } from "@/components/icons";
@@ -102,6 +103,10 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
   if (mainNarrator) mainParts.push(`читает ${mainNarrator}`);
   if (main.paid) mainParts.push("платно");
   const others = entry.links.slice(1);
+  const channelUrl =
+    entry.kind === "youtube"
+      ? entry.links.find((link) => link.source.toLowerCase() === "youtube")?.url
+      : undefined;
 
   return (
     <PageTransition>
@@ -205,6 +210,7 @@ export default async function ItemPage({ params }: PageProps<"/item/[slug]">) {
                 color={bg}
               />
             ) : null}
+            {channelUrl === undefined ? null : <ChannelVideos url={channelUrl} />}
             <BookListen
               slug={entry.slug}
               show={entry.title}
