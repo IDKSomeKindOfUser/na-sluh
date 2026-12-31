@@ -8,6 +8,9 @@ export interface Track {
   audioUrl: string;
   pageUrl: string;
   durationSeconds: number | null;
+  /** The picture and the colour of the show, for the player and the lock screen. */
+  cover?: string;
+  color?: string;
 }
 
 export type Status = "off" | "loading" | "playing" | "paused" | "failed" | "ended";

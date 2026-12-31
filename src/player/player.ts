@@ -1,0 +1,288 @@
+/** The one player of the site: it keeps the state, the audio and the lock screen in step. */
+
+import {
+  currentTrack,
+  initialState,
+  type PlayerEvent,
+  type PlayerState,
+  reduce,
+  type SleepOption,
+  type Track,
+} from "./state";
+import { type PlayerStorage, readPlayer, savedPosition, savePosition, saveSpeed } from "./store";
+
+/** A source that is silent for this long counts as one that does not answer. */
+const PATIENCE_MS = 20_000;
+const SAVE_EVERY_MS = 5_000;
+
+let state: PlayerState = initialState;
+let audio: HTMLAudioElement | null = null;
+/** The address the audio has now. The element itself reports a resolved one. */
+let loaded: string | null = null;
+let reportedAt = 0;
+let savedAt = 0;
+let patience: ReturnType<typeof setTimeout> | undefined;
+const listeners = new Set<() => void>();
+
+const storage: PlayerStorage = {
+  getItem: (key) => window.localStorage.getItem(key),
+  setItem: (key, value) => window.localStorage.setItem(key, value),
+};
+
+function dispatch(event: PlayerEvent): void {
+  const next = reduce(state, event);
+  if (next === state) return;
+  const before = state;
+  state = next;
+  follow(before);
+  for (const listener of listeners) listener();
+}
+
+function remember(from: PlayerState): void {
+  const track = currentTrack(from);
+  if (track === null) return;
+  savedAt = performance.now();
+  // A finished episode starts from the beginning next time.
+  const position = from.status === "ended" ? 0 : from.position;
+  savePosition(storage, track.id, position, from.duration, Date.now());
+}
+
+/** Does with the audio what the new state asks for. */
+function follow(before: PlayerState): void {
+  const track = currentTrack(state);
+  const changed = track?.id !== currentTrack(before)?.id;
+  if (changed) remember(before);
+  if (state.status !== "loading") clearTimeout(patience);
+
+  if ("mediaSession" in navigator) {
+    const { status } = state;
+    navigator.mediaSession.playbackState =
+      status === "off" ? "none" : status === "playing" ? "playing" : "paused";
+  }
+  if (track === null) {
+    release();
+    return;
+  }
+  const opened = state.status === "loading" && (changed || before.status === "failed");
+  if (opened) load(track, state.position);
+  else if (state.status === "loading" && before.status !== "loading") wait();
+
+  if (state.status === "paused" && before.status === "playing") {
+    audio?.pause();
+    remember(state);
+  }
+  if (state.status === "ended" && before.status !== "ended") remember(state);
+  if (changed) describe(track);
+  if (state.speed !== before.speed && audio !== null) audio.playbackRate = state.speed;
+}
+
+function wait(): void {
+  clearTimeout(patience);
+  patience = setTimeout(fail, PATIENCE_MS);
+}
+
+function fail(): void {
+  if (state.status === "off") return;
+  remember(state);
+  loaded = null;
+  dispatch({ type: "failed" });
+  audio?.pause();
+}
+
+function release(): void {
+  if (audio === null) return;
+  loaded = null;
+  audio.pause();
+  audio.removeAttribute("src");
+  audio.load();
+  if ("mediaSession" in navigator) navigator.mediaSession.metadata = null;
+}
+
+/** Must run inside the click: browsers start sound only then. */
+function load(track: Track, position: number): void {
+  const element = sound();
+  loaded = track.audioUrl;
+  element.src = track.audioUrl;
+  // Before the file is known this is where playback starts.
+  element.currentTime = position;
+  element.defaultPlaybackRate = state.speed;
+  element.playbackRate = state.speed;
+  start();
+  wait();
+}
+
+function start(): void {
+  if (audio === null) return;
+  audio.play().catch((error: unknown) => {
+    // AbortError: another episode or a pause came first. The audio itself reports a bad source.
+    if (error instanceof DOMException && error.name === "NotAllowedError") {
+      dispatch({ type: "paused" });
+    }
+  });
+}
+
+function sound(): HTMLAudioElement {
+  if (audio !== null) return audio;
+  const element = new Audio();
+  element.preload = "auto";
+  audio = element;
+  const on = (type: keyof HTMLMediaElementEventMap, run: () => void) =>
+    element.addEventListener(type, () => {
+      if (loaded !== null) run();
+    });
+  // The button answers at once, even when the sound still has to come.
+  on("play", () => {
+    if (state.status !== "paused" && state.status !== "ended") return;
+    reportedAt = performance.now();
+    dispatch({ type: "playing" });
+    if (element.readyState < HTMLMediaElement.HAVE_FUTURE_DATA) dispatch({ type: "waiting" });
+  });
+  on("playing", () => {
+    reportedAt = performance.now();
+    dispatch({ type: "playing" });
+  });
+  on("waiting", () => dispatch({ type: "waiting" }));
+  on("pause", () => {
+    // A late report from before the next start says nothing about now.
+    if (element.paused && !element.ended) dispatch({ type: "paused" });
+  });
+  // Safari may forget the place it was given before it knew the file.
+  on("loadedmetadata", () => {
+    if (Math.abs(element.currentTime - state.position) > 1) element.currentTime = state.position;
+  });
+  on("durationchange", () => dispatch({ type: "duration", duration: element.duration }));
+  on("timeupdate", () => {
+    if (element.seeking || element.readyState === 0) return;
+    const now = performance.now();
+    const elapsed = (now - reportedAt) / 1000;
+    reportedAt = now;
+    dispatch({ type: "progress", position: element.currentTime, elapsed });
+    if (now - savedAt > SAVE_EVERY_MS && state.status === "playing") remember(state);
+  });
+  on("ended", () => dispatch({ type: "ended" }));
+  on("error", () => {
+    if (element.error !== null) fail();
+  });
+  window.addEventListener("pagehide", () => remember(state));
+  handleKeys();
+  return element;
+}
+
+/** The lock screen and the buttons of headphones. */
+function handleKeys(): void {
+  if (!("mediaSession" in navigator)) return;
+  const actions: [MediaSessionAction, (details: MediaSessionActionDetails) => void][] = [
+    ["play", () => resume()],
+    ["pause", () => pause()],
+    ["seekbackward", (details) => skip(-(details.seekOffset ?? 15))],
+    ["seekforward", (details) => skip(details.seekOffset ?? 30)],
+    ["seekto", (details) => details.seekTime !== undefined && seek(details.seekTime)],
+    ["previoustrack", () => previous()],
+    ["nexttrack", () => next()],
+  ];
+  for (const [action, run] of actions) {
+    try {
+      navigator.mediaSession.setActionHandler(action, run);
+    } catch {
+      // An older browser does not know this button.
+    }
+  }
+}
+
+function describe(track: Track): void {
+  if (!("mediaSession" in navigator) || typeof MediaMetadata === "undefined") return;
+  const artwork = track.cover === undefined ? [] : [{ src: track.cover }];
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: track.title,
+    artist: track.show,
+    artwork,
+  });
+}
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+export function getState(): PlayerState {
+  return state;
+}
+
+export function getServerState(): PlayerState {
+  return initialState;
+}
+
+/** Plays an episode of the list, or pauses and resumes it when it is already in the player. */
+export function toggleTrack(queue: Track[], index: number): void {
+  const track = queue[index];
+  if (track === undefined) return;
+  if (state.status !== "off" && currentTrack(state)?.id === track.id) {
+    toggle();
+    return;
+  }
+  if (state.status === "off") {
+    const { speed } = readPlayer(storage);
+    dispatch({ type: "speed", speed });
+  }
+  dispatch({ type: "open", queue, index, position: savedPosition(storage, track.id) });
+}
+
+export function toggle(): void {
+  if (state.status === "playing" || state.status === "loading") pause();
+  else resume();
+}
+
+export function pause(): void {
+  if (state.status !== "playing" && state.status !== "loading") return;
+  dispatch({ type: "paused" });
+  audio?.pause();
+}
+
+export function resume(): void {
+  if (state.status === "failed") {
+    retry();
+    return;
+  }
+  if (audio === null || (state.status !== "paused" && state.status !== "ended")) return;
+  if (state.status === "ended") seek(0);
+  // At the very end, where the sleep timer stopped it, there is nothing left to play.
+  else if (state.duration !== null && state.position >= state.duration - 0.5) seek(0);
+  start();
+}
+
+export function retry(): void {
+  dispatch({ type: "retry" });
+}
+
+export function seek(position: number): void {
+  dispatch({ type: "seek", position });
+  if (audio !== null && loaded !== null) audio.currentTime = state.position;
+}
+
+export function skip(by: number): void {
+  seek(state.position + by);
+}
+
+export function next(): void {
+  dispatch({ type: "next" });
+}
+
+export function previous(): void {
+  const index = state.index;
+  dispatch({ type: "previous" });
+  if (state.index === index && audio !== null && loaded !== null) audio.currentTime = 0;
+}
+
+export function setSpeed(speed: number): void {
+  dispatch({ type: "speed", speed });
+  saveSpeed(storage, state.speed);
+}
+
+export function setSleep(option: SleepOption): void {
+  dispatch({ type: "sleep", option });
+}
+
+export function close(): void {
+  remember(state);
+  dispatch({ type: "close" });
+}

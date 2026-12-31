@@ -9,6 +9,8 @@ const contentSecurityPolicy = [
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
+  // Episodes play straight from the servers of their podcasts.
+  "media-src https:",
   `connect-src 'self'${isDev ? " ws:" : ""}`,
   "form-action 'self'",
   "frame-ancestors 'none'",
