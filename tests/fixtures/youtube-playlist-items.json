@@ -1,0 +1,528 @@
+{
+  "kind": "youtube#playlistItemListResponse",
+  "etag": "playlist-items-fixture-etag",
+  "pageInfo": {
+    "totalResults": 14,
+    "resultsPerPage": 25
+  },
+  "items": [
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-0",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwMA",
+      "snippet": {
+        "publishedAt": "2026-12-01T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Три минуты и одна секунда",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/bC2dE4fG6hI/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 0,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "bC2dE4fG6hI"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "bC2dE4fG6hI",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-19T08:15:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-1",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwMQ",
+      "snippet": {
+        "publishedAt": "2026-12-02T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Короткий клип",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/tU5vW7xY9zA/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 1,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "tU5vW7xY9zA"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "tU5vW7xY9zA",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-22T12:00:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-2",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwMg",
+      "snippet": {
+        "publishedAt": "2026-12-03T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Долгий выпуск про горы",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/kL9mN1pQ3rS/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 2,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "kL9mN1pQ3rS"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "kL9mN1pQ3rS",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-18T09:30:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-3",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwMw",
+      "snippet": {
+        "publishedAt": "2026-12-04T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Приватное видео",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/zA1bC3dE5fG/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 3,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "zA1bC3dE5fG"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "zA1bC3dE5fG",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-23T16:20:00Z"
+      },
+      "status": {
+        "privacyStatus": "private"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-4",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwNA",
+      "snippet": {
+        "publishedAt": "2026-12-05T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Удалённое видео",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/vW1xY3zA5bC/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 4,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "vW1xY3zA5bC"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "vW1xY3zA5bC",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-21T09:00:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-5",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwNQ",
+      "snippet": {
+        "publishedAt": "2026-12-06T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Как устроена типографика",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/aB3dE5fG7hJ/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 5,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "aB3dE5fG7hJ"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "aB3dE5fG7hJ",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-20T10:00:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-6",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwNg",
+      "snippet": {
+        "publishedAt": "2026-12-07T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Премьера",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/hI7jK9lM1nO/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 6,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "hI7jK9lM1nO"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "hI7jK9lM1nO",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-24T07:00:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-7",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwNw",
+      "snippet": {
+        "publishedAt": "2026-12-08T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Восемь минут о музыке",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/rS4tU6vW8xY/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 7,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "rS4tU6vW8xY"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "rS4tU6vW8xY",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-17T11:05:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-8",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwOA",
+      "snippet": {
+        "publishedAt": "2026-12-09T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Четвёртая минута",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/xY2zA4bC6dE/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 8,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "xY2zA4bC6dE"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "xY2zA4bC6dE",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-15T10:10:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-9",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAwOQ",
+      "snippet": {
+        "publishedAt": "2026-12-10T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Скрытое видео",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/jK8lM0nO2pQ/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 9,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "jK8lM0nO2pQ"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "jK8lM0nO2pQ",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-21T14:45:00Z"
+      },
+      "status": {
+        "privacyStatus": "unlisted"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-10",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAxMA",
+      "snippet": {
+        "publishedAt": "2026-12-11T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Двенадцать минут о кино",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/pQ3rS5tU7vW/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 10,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "pQ3rS5tU7vW"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "pQ3rS5tU7vW",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-16T13:40:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-11",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAxMQ",
+      "snippet": {
+        "publishedAt": "2026-12-12T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Двадцать минут",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/fG8hI0jK2lM/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 11,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "fG8hI0jK2lM"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "fG8hI0jK2lM",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-14T09:00:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-12",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAxMg",
+      "snippet": {
+        "publishedAt": "2026-12-13T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Ровно три минуты",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/dE7fG9hI1jK/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 12,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "dE7fG9hI1jK"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "dE7fG9hI1jK",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-20T12:00:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    },
+    {
+      "kind": "youtube#playlistItem",
+      "etag": "playlist-item-13",
+      "id": "UExmaXh0dXJlSXRlbTAwMDAwMDAwMDAxMw",
+      "snippet": {
+        "publishedAt": "2026-12-14T08:00:00Z",
+        "channelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw",
+        "title": "Пять минут",
+        "description": "",
+        "thumbnails": {
+          "default": {
+            "url": "https://i.ytimg.com/vi/nO4pQ6rS8tU/default.jpg",
+            "width": 120,
+            "height": 90
+          }
+        },
+        "channelTitle": "На слух",
+        "playlistId": "UU_x5XG1OV2P6uZZ5FSM9Ttw",
+        "position": 13,
+        "resourceId": {
+          "kind": "youtube#video",
+          "videoId": "nO4pQ6rS8tU"
+        },
+        "videoOwnerChannelTitle": "На слух",
+        "videoOwnerChannelId": "UC_x5XG1OV2P6uZZ5FSM9Ttw"
+      },
+      "contentDetails": {
+        "videoId": "nO4pQ6rS8tU",
+        "startAt": "0s",
+        "endAt": "0s",
+        "note": "",
+        "videoPublishedAt": "2026-12-13T09:20:00Z"
+      },
+      "status": {
+        "privacyStatus": "public"
+      }
+    }
+  ]
+}
