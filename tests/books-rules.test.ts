@@ -39,7 +39,7 @@ test.each([
   ["Юмор, сатира", "fic", "audiobook"],
   ["Бизнес", "biz", "audiobook"],
   ["Аудиосказки и рассказы для детей", "kids", "audiobook"],
-  ["Сказки", "kids", "audiobook"],
+  ["Сказки", "fic", "audiobook"],
   ["Биографии, мемуары", "hist", "audiobook"],
   ["Медицина, здоровье", "health", "audiobook"],
   ["Путешествия", "travel", "audiobook"],
