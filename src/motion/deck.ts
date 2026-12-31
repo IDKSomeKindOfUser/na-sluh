@@ -151,6 +151,10 @@ export function createDeck(root: HTMLElement, start: number): DeckMotion {
     el.style.visibility = seen ? "" : "hidden";
     if (!seen) return;
     el.style.zIndex = d < 0 ? "3" : "2";
+    // In flight each side is drawn flat first and only then turned. Without it Firefox stops for
+    // 80 ms the first time it draws text in perspective. At rest the reels spin without it.
+    const flat = d !== 0 && d < 1 ? "opacity(0.999)" : "";
+    face.style.filter = spine.style.filter = flat;
     if (d === 0) {
       face.style.visibility = "";
       face.style.transform = "none";
