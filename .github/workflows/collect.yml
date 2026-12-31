@@ -38,3 +38,15 @@ jobs:
         if: ${{ !cancelled() }}
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      # Условия YouTube: данные о видео обновлять не реже раза в 30 дней.
+      - name: Обновить книги с YouTube
+        if: ${{ !cancelled() }}
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then
+            echo "::warning::Секрет YOUTUBE_API_KEY не задан, книги с YouTube не обновлены."
+            exit 0
+          fi
+          npm run collect:youtube
