@@ -20,6 +20,7 @@ import { parseState, stateHref } from "@/home/state";
 import type { Activity, HomeEntry, HomeState } from "@/home/types";
 import { useLang, useTexts } from "@/i18n/client";
 import { localPath } from "@/i18n/lang";
+import { sourceButtonLabel, sourceLabelLang } from "@/i18n/sources";
 import { sourceName, topicName } from "@/i18n/topics";
 import { createShuffle, primeCovers, type ShuffleController } from "@/motion/shuffle";
 import { keepScreenStill } from "@/motion/still";
@@ -580,7 +581,16 @@ export function HomePicker({
   };
 
   const kindLabel = pick === null ? null : KIND_LABELS[pick.kind];
-  const actionWord = pick?.link.isSearch ? t.action.search : t.home.actionListen;
+  const external = pick !== null && pick.playable !== true;
+  const namesPlatform = external && pick.link.isSearch !== true;
+  const actionWord =
+    pick === null
+      ? ""
+      : pick.link.isSearch
+        ? t.action.search
+        : external
+          ? sourceButtonLabel(lang, pick.link.source)
+          : t.record.listenHere;
   const topic = pick === null ? null : topicName(lang, pick.topic);
   const source = pick === null ? null : sourceName(lang, pick.link.source);
   const size = pick === null ? "" : titleSize(pick.title);
@@ -634,10 +644,21 @@ export function HomePicker({
                   href={pick.link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label={t.a11y.actionAria(actionWord, source?.text ?? pick.link.source)}
+                  aria-label={
+                    pick.link.isSearch
+                      ? t.a11y.actionAria(actionWord, source?.text ?? pick.link.source)
+                      : t.a11y.newTabName(actionWord)
+                  }
                 >
                   <span className="cap">
-                    {actionWord}
+                    <span
+                      className="action-label"
+                      lang={
+                        pick.link.isSearch ? undefined : sourceLabelLang(lang, pick.link.source)
+                      }
+                    >
+                      {actionWord}
+                    </span>
                     <OutIcon />
                     <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
                       <path d="M6 13Q18 28 6 43" />
@@ -656,10 +677,13 @@ export function HomePicker({
                 {t.home.another}
               </button>
             </div>
-            <p className="platform" lang={source?.lang}>
-              {source?.text}
-              {pick.link.paid ? ` · ${t.record.paid}` : ""}
-            </p>
+            {source !== null && (!namesPlatform || pick.link.paid) ? (
+              <p className="platform" lang={namesPlatform ? undefined : source.lang}>
+                {namesPlatform ? null : source.text}
+                {!namesPlatform && pick.link.paid ? " · " : null}
+                {pick.link.paid ? t.record.paid : null}
+              </p>
+            ) : null}
           </div>
         </>
       )}

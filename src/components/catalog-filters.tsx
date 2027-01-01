@@ -19,6 +19,7 @@ import { localPath } from "@/i18n/lang";
 import { topicName } from "@/i18n/topics";
 import { move, OUT } from "@/motion/moves";
 import { useCatalogPending } from "./catalog-pending";
+import { FilterDisclosure } from "./filter-disclosure";
 import { PlayIcon, SearchIcon } from "./icons";
 import { PendingLink } from "./pending-link";
 import { SelectField } from "./select-field";
@@ -228,39 +229,41 @@ export function CatalogControls({ filters, topics, total }: CatalogFiltersProps)
               <SearchIcon />
             </span>
           </label>
-          <SelectField
-            name="topic"
-            label={t.filter.topic}
-            value={fields.topic}
-            options={[
-              { value: "", label: t.filter.allTopics },
-              ...topics.map((topic) => {
-                const name = topicName(lang, topic.name);
-                return { value: topic.id, label: name.text, lang: name.lang };
-              }),
-            ]}
-            onChange={(next) => changeSelect({ topic: next })}
-          />
-          <SelectField
-            name="kind"
-            label={t.filter.format}
-            value={fields.kind}
-            options={[
-              { value: "", label: t.filter.allFormats },
-              ...kinds.map(([id, label]) => ({ value: id, label })),
-            ]}
-            onChange={(next) => changeSelect({ kind: next as Kind | "" })}
-          />
-          <SelectField
-            name="sitting"
-            label={t.filter.time}
-            value={fields.sitting}
-            options={[
-              { value: "", label: t.filter.any },
-              ...sittings.map(([id, label]) => ({ value: id, label })),
-            ]}
-            onChange={(next) => changeSelect({ sitting: next as Sitting | "" })}
-          />
+          <FilterDisclosure activeValues={[fields.topic, fields.kind, fields.sitting]}>
+            <SelectField
+              name="topic"
+              label={t.filter.topic}
+              value={fields.topic}
+              options={[
+                { value: "", label: t.filter.allTopics },
+                ...topics.map((topic) => {
+                  const name = topicName(lang, topic.name);
+                  return { value: topic.id, label: name.text, lang: name.lang };
+                }),
+              ]}
+              onChange={(next) => changeSelect({ topic: next })}
+            />
+            <SelectField
+              name="kind"
+              label={t.filter.format}
+              value={fields.kind}
+              options={[
+                { value: "", label: t.filter.allFormats },
+                ...kinds.map(([id, label]) => ({ value: id, label })),
+              ]}
+              onChange={(next) => changeSelect({ kind: next as Kind | "" })}
+            />
+            <SelectField
+              name="sitting"
+              label={t.filter.time}
+              value={fields.sitting}
+              options={[
+                { value: "", label: t.filter.any },
+                ...sittings.map(([id, label]) => ({ value: id, label })),
+              ]}
+              onChange={(next) => changeSelect({ sitting: next as Sitting | "" })}
+            />
+          </FilterDisclosure>
         </div>
         <noscript>
           <button type="submit" className="action">

@@ -45,7 +45,8 @@ test("YouTube card has no listen-here mark and here=1 does not list it", async (
   await page.goto(`/catalog?q=${encodeURIComponent(VIDEO_TITLE)}`);
   const card = page.locator(`.patch .block[href="${VIDEO_BOOK}"]`);
   await expect(card).toBeVisible();
-  await expect(card.locator(".cue")).toHaveCount(0);
+  await expect(card.locator(".cue")).toContainText("На Яндекс Книгах");
+  await expect(card.locator(".cue .i-out")).toBeVisible();
   await expect(card).not.toContainText("Слушать здесь");
 
   await page.goto("/catalog?here=1");

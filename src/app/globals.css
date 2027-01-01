@@ -319,6 +319,30 @@ h1 a {
   flex-wrap: wrap;
 }
 
+.action {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.page .action > .cap {
+  max-width: 100%;
+  min-width: 0;
+}
+
+.action-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
+.link.source {
+  max-width: 100%;
+}
+
+.source .action-label {
+  text-align: left;
+}
+
 .marks {
   display: flex;
   flex-wrap: wrap;
@@ -682,10 +706,25 @@ input::-moz-range-thumb {
   display: flex;
   gap: 0.45em;
   align-items: center;
+  min-width: 0;
+}
+
+.cue > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .cue .i-play {
   margin-left: -0.18em;
+}
+
+.cue .i-out {
+  margin-left: -0.12em;
+}
+
+/* The line that names another platform keeps 14-16px on every screen. */
+.cue.cue-on {
+  font-size: 0.9375rem;
 }
 
 .block:nth-child(6n + 1) .cue {
@@ -762,6 +801,15 @@ input::-moz-range-thumb {
 
 .filters label {
   min-width: 0;
+}
+
+.filter-toggle {
+  display: none;
+}
+
+.filters .filter-fields,
+.filters .filter-fields-inner {
+  display: contents;
 }
 
 .select-field {
@@ -1612,7 +1660,7 @@ input::-moz-range-thumb {
   .filters {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    margin-top: 26px;
+    margin-top: 18px;
     font-size: 0.875rem;
   }
 
@@ -1621,7 +1669,7 @@ input::-moz-range-thumb {
     grid-column: 1 / -1;
   }
 
-  .filters > .select-field:last-child:nth-child(even) {
+  .filters .filter-fields-inner > .select-field:last-child {
     grid-column: 1 / -1;
   }
 
@@ -1679,6 +1727,65 @@ input::-moz-range-thumb {
   }
 }
 
+@media (max-width: 740px) and (scripting: enabled) {
+  .filters {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 12px;
+  }
+
+  .filters > label:first-child {
+    grid-column: 1;
+  }
+
+  .filter-toggle {
+    grid-column: 2;
+    align-self: end;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 46px;
+    min-height: 46px;
+    padding: 0 12px;
+    border-radius: 9px;
+    background: var(--paper);
+    color: var(--black);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .filter-toggle svg {
+    width: 18px;
+    height: 18px;
+    transition: transform 464ms var(--spring);
+  }
+
+  .filter-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
+
+  .filter-toggle:focus-visible {
+    outline-color: var(--ink);
+  }
+
+  .filters .filter-fields {
+    grid-column: 1 / -1;
+    display: block;
+  }
+
+  .filters .filter-fields[data-shown="false"] {
+    display: none;
+  }
+
+  .filters .filter-fields-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding-top: 12px;
+  }
+}
+
 @media (max-width: 370px) {
   /* Room for the language switch: the word "Catalog" stays, its icon does not. */
   .brand {
@@ -1690,7 +1797,7 @@ input::-moz-range-thumb {
   }
 
   .filters label,
-  .filters > .select-field {
+  .filters .filter-fields-inner > .select-field {
     grid-column: 1 / -1;
   }
 

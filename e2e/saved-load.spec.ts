@@ -108,6 +108,8 @@ test("saved page loads marked records by slugs, keeps marks on failure and retri
 
   failEntries = false;
   await retry.click();
+  // The card lands under the pointer and would draw its hover copy of the title.
+  await page.mouse.move(0, 0);
   await expect(card(page, want)).toHaveCount(1);
   await expect(card(page, want).locator("h3")).toHaveText(want.title);
   await expect(card(page, done)).toHaveCount(1);

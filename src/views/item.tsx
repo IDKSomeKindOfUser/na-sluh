@@ -21,6 +21,7 @@ import { sharedDatabase } from "@/db/client";
 import { entryColor } from "@/home/drawn";
 import { formatDuration, inkFor, KIND_LABELS, titleSize } from "@/home/format";
 import { type Lang, localPath } from "@/i18n/lang";
+import { sourceButtonLabel, sourceLabelLang } from "@/i18n/sources";
 import { texts } from "@/i18n/texts";
 import { sourceName, topicName } from "@/i18n/topics";
 import { newestPlayableEpisode } from "@/podcasts/queries";
@@ -93,7 +94,6 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
   const showAuthor = entry.author.toLowerCase() !== KIND_LABELS[entry.kind].toLowerCase();
   const activities = entry.activities.map((id) => t.activities[id].name);
   const topic = topicName(lang, entry.topic);
-  const actionWord = main.isSearch ? t.action.search : t.record.whereToListen;
   const mainSource = sourceName(lang, main.source);
   const mainNarrator = main.narrator?.trim();
   const channelUrl =
@@ -126,6 +126,9 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
             : null
       : null;
   const youtubeLink = playMain === null ? recording : null;
+  const actionWord = main.isSearch ? t.action.search : sourceButtonLabel(lang, main.source);
+  const youtubeLabel = sourceButtonLabel(lang, "YouTube");
+  const namesPlatform = playMain === null && (youtubeLink !== null || !main.isSearch);
   const others =
     youtubeLink === null
       ? entry.links.slice(1)
@@ -145,11 +148,9 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
             narrator: mainNarrator,
             paid: main.paid,
           };
-  // A record that plays here does not name a platform: that is the outer link, not the sound.
-  const showPlatform =
-    platform.source !== null
-      ? !(youtubeLink !== null && !platform.narrator)
-      : Boolean(platform.narrator) || platform.paid;
+  // The button already names the platform when it opens another site: do not repeat it here.
+  const platformSource = namesPlatform ? null : platform.source;
+  const showPlatform = platformSource !== null || Boolean(platform.narrator) || platform.paid;
 
   return (
     <PageTransition>
@@ -212,8 +213,9 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                         target="_blank"
                         rel="noopener noreferrer"
                       >
-                        {t.record.openOnPrefix}{" "}
-                        <span lang={mainSource.lang}>{mainSource.text}</span>
+                        <span className="action-label" lang={sourceLabelLang(lang, main.source)}>
+                          {sourceButtonLabel(lang, main.source)}
+                        </span>
                         <span className="sr">{t.a11y.newTabName("")}</span>
                         <OutIcon />
                       </a>
@@ -224,10 +226,10 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                       href={youtubeLink.watchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={t.a11y.newTabName(t.record.listenOnYouTube)}
+                      aria-label={t.a11y.newTabName(youtubeLabel)}
                     >
                       <span className="cap">
-                        {t.record.listenOnYouTube}
+                        <span className="action-label">{youtubeLabel}</span>
                         <OutIcon />
                         <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
                           <path d="M6 13Q18 28 6 43" />
@@ -241,10 +243,19 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                       href={main.url}
                       target="_blank"
                       rel="noopener noreferrer"
-                      aria-label={t.a11y.actionAria(actionWord, mainSource.text)}
+                      aria-label={
+                        main.isSearch
+                          ? t.a11y.actionAria(actionWord, mainSource.text)
+                          : t.a11y.newTabName(actionWord)
+                      }
                     >
                       <span className="cap">
-                        {actionWord}
+                        <span
+                          className="action-label"
+                          lang={main.isSearch ? undefined : sourceLabelLang(lang, main.source)}
+                        >
+                          {actionWord}
+                        </span>
                         <OutIcon />
                         <svg className="sound" viewBox="0 0 40 56" aria-hidden="true">
                           <path d="M6 13Q18 28 6 43" />
@@ -267,19 +278,19 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                 ) : null}
                 {showPlatform ? (
                   <p className="platform">
-                    {platform.source !== null ? (
-                      <span lang={platform.source.lang}>{platform.source.text}</span>
+                    {platformSource !== null ? (
+                      <span lang={platformSource.lang}>{platformSource.text}</span>
                     ) : null}
                     {platform.narrator ? (
                       <>
-                        {platform.source !== null ? " · " : null}
+                        {platformSource !== null ? " · " : null}
                         {t.record.narratedBy("")}
                         <span lang="ru">{platform.narrator}</span>
                       </>
                     ) : null}
                     {platform.paid ? (
                       <>
-                        {platform.source !== null || platform.narrator ? " · " : null}
+                        {platformSource !== null || platform.narrator ? " · " : null}
                         {t.record.paid}
                       </>
                     ) : null}

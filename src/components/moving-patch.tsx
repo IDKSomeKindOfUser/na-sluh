@@ -11,7 +11,7 @@ import { reducedMotion } from "@/motion/engine";
 import { keepScreenStill } from "@/motion/still";
 import { Cover } from "./cover";
 import { FOLD_EASING, FOLD_FADE_MS, FOLD_MS, FOLD_OPACITY_DELAY_MS, FOLD_SHIFT_PX } from "./fold";
-import { RecordCard } from "./record-blocks";
+import { RecordCard, RecordCue } from "./record-blocks";
 
 /** The old look of a card that changes its size is gone before the new one appears. */
 const MELT_MS = 150;
@@ -199,22 +199,7 @@ function GhostCard({ ghost }: { ghost: GhostEntry }) {
             </>
           ) : null}
         </p>
-        {entry.playable === true ? (
-          <div className="cue">
-            <svg aria-hidden="true" className="i-play" viewBox="0 0 24 24">
-              <path
-                d="M6 4.8q0-2 2-1l12 7.3q1.5.9 0 1.8L8 20.2q-2 1-2-1Z"
-                fill="currentColor"
-                stroke="none"
-              />
-            </svg>
-            <span>
-              {entry.kind === "podcast"
-                ? sharedTexts(lang).listenEpisodesHere
-                : sharedTexts(lang).listenHere}
-            </span>
-          </div>
-        ) : null}
+        <RecordCue entry={entry} lang={lang} />
       </div>
     </div>
   );

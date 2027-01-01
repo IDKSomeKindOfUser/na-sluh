@@ -184,7 +184,9 @@ test("without JavaScript the pages show their records, cards and first-HTML colo
     await expect(
       page.locator("header").getByRole("link", { name: "Отложенное", exact: true }),
     ).toHaveAttribute("href", "/saved");
-    await expect(page.getByRole("link", { name: /^(Слушать|Искать)/ }).first()).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /^(Слушать|Открыть|Искать)/ }).first(),
+    ).toBeVisible();
     expect(await page.locator(".patch .block").count()).toBeGreaterThan(0);
 
     await page.goto("/catalog");

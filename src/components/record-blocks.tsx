@@ -4,10 +4,34 @@ import { formatDuration, inkFor } from "@/home/format";
 import type { HomeEntry } from "@/home/types";
 import { type Lang, localPath } from "@/i18n/lang";
 import { sharedTexts } from "@/i18n/shared";
+import { sourceCardLabel, sourceLabelLang } from "@/i18n/sources";
 import { Cover } from "./cover";
 import { FlyingCover } from "./flying-cover";
-import { ArrowIcon, PlayIcon } from "./icons";
+import { ArrowIcon, OutIcon, PlayIcon } from "./icons";
 import { PendingLink } from "./pending-link";
+
+export function RecordCue({ entry, lang }: { entry: HomeEntry; lang: Lang }) {
+  if (entry.playable === true) {
+    return (
+      <div className="cue">
+        <PlayIcon />
+        <span>
+          {entry.kind === "podcast"
+            ? sharedTexts(lang).listenEpisodesHere
+            : sharedTexts(lang).listenHere}
+        </span>
+      </div>
+    );
+  }
+  return (
+    <div className="cue cue-on">
+      <OutIcon />
+      <span lang={sourceLabelLang(lang, entry.link.source)}>
+        {sourceCardLabel(lang, entry.link.source)}
+      </span>
+    </div>
+  );
+}
 
 export function RecordCard({
   entry,
@@ -48,16 +72,7 @@ export function RecordCard({
             </>
           ) : null}
         </p>
-        {entry.playable === true ? (
-          <div className="cue">
-            <PlayIcon />
-            <span>
-              {entry.kind === "podcast"
-                ? sharedTexts(lang).listenEpisodesHere
-                : sharedTexts(lang).listenHere}
-            </span>
-          </div>
-        ) : null}
+        <RecordCue entry={entry} lang={lang} />
       </div>
     </PendingLink>
   );

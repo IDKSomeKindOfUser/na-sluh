@@ -191,6 +191,32 @@ function savedFilters(page: Page) {
   };
 }
 
+async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: /^Фильтры/ });
+  // The saved page draws the button only after the marks are read: wait for it on a phone.
+  if ((page.viewportSize()?.width ?? 0) <= 740) await expect(toggle).toBeVisible();
+  if (!(await toggle.isVisible())) return;
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+    await expect
+      .poll(async () => {
+        if ((await toggle.getAttribute("aria-expanded")) === "true") return true;
+        await toggle.click({ timeout: 1000 }).catch(() => {});
+        return (await toggle.getAttribute("aria-expanded")) === "true";
+      })
+      .toBe(true);
+  }
+  const id = await toggle.getAttribute("aria-controls");
+  if (id !== null) {
+    await page
+      .locator(`#${id}`)
+      .evaluate((node) =>
+        Promise.all(
+          node.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+  }
+}
+
 async function wantCards(page: Page): Promise<string[]> {
   return page
     .locator("main > .patch .block")
@@ -206,6 +232,7 @@ async function expectWantCards(page: Page, expected: TestRecord[]) {
 }
 
 async function expectFilterValues(page: Page, filters: SavedFieldValues) {
+  await openFilters(page);
   const form = savedFilters(page);
   await expect(form.search).toHaveValue(filters.query ?? "");
   await expect(form.topic).toHaveValue(filters.topic ?? "");
@@ -362,6 +389,7 @@ test("saved filters live in the address like catalogue filters", async ({ page }
   const filters = savedFilters(page);
   const historyBefore = await page.evaluate(() => history.length);
 
+  await openFilters(page);
   await filters.topic.selectOption({ label: topicName(gameHour.topicId) });
   const topicValue = await filters.topic.inputValue();
   await expectWantCards(page, expectedSaved(marked, { topic: topicName(gameHour.topicId) }));

@@ -106,6 +106,30 @@ async function waitForHydration(page: Page) {
   );
 }
 
+async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: /^Фильтры/ });
+  if (!(await toggle.isVisible())) return;
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+    await expect
+      .poll(async () => {
+        if ((await toggle.getAttribute("aria-expanded")) === "true") return true;
+        await toggle.click({ timeout: 1000 }).catch(() => {});
+        return (await toggle.getAttribute("aria-expanded")) === "true";
+      })
+      .toBe(true);
+  }
+  const id = await toggle.getAttribute("aria-controls");
+  if (id !== null) {
+    await page
+      .locator(`#${id}`)
+      .evaluate((node) =>
+        Promise.all(
+          node.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+  }
+}
+
 function translateX(transform: string | null | undefined): number | null {
   if (transform === null || transform === undefined) return null;
   const value = transform.trim();
@@ -536,6 +560,7 @@ test.describe("catalog dropdown", () => {
     test.skip(!hasTouch, TOUCH_ONLY);
     await page.goto("/catalog");
     await waitForHydration(page);
+    await openFilters(page);
     for (const { name } of SELECTS) {
       const select = selectField(page, name);
       const point = await centerOf(select);

@@ -50,13 +50,21 @@ async function expectParams(page: Page, expected: Record<string, string>) {
 }
 
 async function expectAction(page: Page) {
-  const action = page.getByRole("link", { name: /^(Слушать|Искать)/ }).and(page.locator(".action"));
+  const action = page
+    .getByRole("link", { name: /^(Слушать|Открыть|Искать)/ })
+    .and(page.locator(".action"));
   await expect(action).toBeVisible();
   await expect(action).toHaveAttribute("target", "_blank");
   await expect(action).toHaveAttribute("rel", /\bnoopener\b/);
   const record = records.get(await home(page).record.innerText());
   await expect(action).toHaveAttribute("href", record?.link?.url ?? "no such record");
-  await expect(action).toContainText(record?.link?.isSearch ? "Искать" : "Слушать");
+  if (record?.link?.isSearch) {
+    await expect(action).toContainText("Искать");
+  } else if (record?.link?.sourceId === "youtube") {
+    await expect(action).toContainText("Слушать на YouTube");
+  } else {
+    await expect(action).toContainText("Открыть на ");
+  }
 }
 
 /** The record on the screen suits the activity, and the time if anything suits it. */
@@ -265,7 +273,9 @@ test("Tab goes through the page in the order it is seen", async ({ page, isMobil
   await page.goto("/");
   const ui = home(page);
   const keys = activities.map(([, desktop, phone]) => ui.activity(isMobile ? phone : desktop));
-  const action = page.getByRole("link", { name: /^(Слушать|Искать)/ }).and(page.locator(".action"));
+  const action = page
+    .getByRole("link", { name: /^(Слушать|Открыть|Искать)/ })
+    .and(page.locator(".action"));
   const record = [ui.record, action, ui.another];
   // On a phone the controls come first, and the switch stands to the right of the slider.
   const order = isMobile

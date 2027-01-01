@@ -137,7 +137,8 @@ test("playable cards carry the mark and its words are in the link name", async (
   await page.goto(`/catalog?q=${encodeURIComponent("Генеративные нейросети")}`);
   const plain = page.locator(".patch .block").first();
   await expect(plain).toBeVisible();
-  await expect(plain.locator(".cue")).toHaveCount(0);
+  await expect(plain.locator(".cue")).toContainText("На YouTube");
+  await expect(plain.locator(".cue .i-out")).toBeVisible();
 
   await page.goto("/en/catalog?here=1");
   await expect(page.getByRole("button", { name: "Can listen here" })).toBeVisible();
@@ -288,7 +289,7 @@ test("record without listening on the site keeps the old external button", async
   await waitForHydration(page);
   const action = page.locator("main .actions a.action");
   await expect(action).toBeVisible();
-  await expect(action).toHaveAccessibleName(/^(Где слушать|Искать)/);
+  await expect(action).toHaveAccessibleName(/^(Открыть|Слушать|Искать)/);
   await expect(action).toHaveAttribute("target", "_blank");
   await expect(page.locator("main .actions button.book-go")).toHaveCount(0);
   await expect(page.locator("main .actions a.source")).toHaveCount(0);
@@ -310,14 +311,14 @@ test("home pick of a playable record opens the record page instead of an externa
   await waitForHydration(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Генеративные нейросети");
   const external = page.locator("main .actions a.action");
-  await expect(external).toHaveAccessibleName(/^(Слушать|Искать)/);
+  await expect(external).toHaveAccessibleName(/^(Слушать|Открыть|Искать)/);
   await expect(external).toHaveAttribute("target", "_blank");
 
   await page.goto("/?do=clean&time=120&pick=piknik-na-obochine");
   await waitForHydration(page);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Пикник на обочине");
   const youtubePick = page.locator("main .actions a.action");
-  await expect(youtubePick).toHaveAccessibleName(/^(Слушать|Искать)/);
+  await expect(youtubePick).toHaveAccessibleName(/^(Слушать|Открыть|Искать)/);
   await expect(youtubePick).toHaveAttribute("target", "_blank");
   await expect(youtubePick).not.toHaveAttribute("href", VIDEO_BOOK);
 });

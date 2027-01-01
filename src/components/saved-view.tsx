@@ -13,6 +13,7 @@ import type { Status } from "@/marks/marks";
 import { loadSavedEntries, savedEntry } from "@/marks/saved-entries";
 import { useShelf } from "@/marks/use-shelf";
 import { keepScreenStill } from "@/motion/still";
+import { FilterDisclosure } from "./filter-disclosure";
 import { Fold } from "./fold";
 import { SearchIcon } from "./icons";
 import { MovingPatch } from "./moving-patch";
@@ -268,45 +269,49 @@ export function SavedView() {
                       <SearchIcon />
                     </span>
                   </label>
-                  <SelectField
-                    name="topic"
-                    label={t.filter.topic}
-                    value={active.topic}
-                    options={[
-                      { value: "", label: t.filter.allTopics },
-                      ...topics.map((topic) => {
-                        const name = topicName(lang, topic);
-                        return { value: topic, label: name.text, lang: name.lang };
-                      }),
-                    ]}
-                    onChange={(next) => change({ topic: next })}
-                  />
-                  <SelectField
-                    name="kind"
-                    label={t.filter.format}
-                    value={active.kind}
-                    options={[
-                      { value: "", label: t.filter.allFormats },
-                      ...(Object.entries(t.kinds) as [Kind, string][]).map(([id, text]) => ({
-                        value: id,
-                        label: text,
-                      })),
-                    ]}
-                    onChange={(next) => change({ kind: next })}
-                  />
-                  <SelectField
-                    name="sitting"
-                    label={t.saved.filterDuration}
-                    value={active.sitting}
-                    options={[
-                      { value: "", label: t.saved.filterAny },
-                      ...(Object.entries(t.sittings) as [Sitting, string][]).map(([id, text]) => ({
-                        value: id,
-                        label: text,
-                      })),
-                    ]}
-                    onChange={(next) => change({ sitting: next })}
-                  />
+                  <FilterDisclosure activeValues={[active.topic, active.kind, active.sitting]}>
+                    <SelectField
+                      name="topic"
+                      label={t.filter.topic}
+                      value={active.topic}
+                      options={[
+                        { value: "", label: t.filter.allTopics },
+                        ...topics.map((topic) => {
+                          const name = topicName(lang, topic);
+                          return { value: topic, label: name.text, lang: name.lang };
+                        }),
+                      ]}
+                      onChange={(next) => change({ topic: next })}
+                    />
+                    <SelectField
+                      name="kind"
+                      label={t.filter.format}
+                      value={active.kind}
+                      options={[
+                        { value: "", label: t.filter.allFormats },
+                        ...(Object.entries(t.kinds) as [Kind, string][]).map(([id, text]) => ({
+                          value: id,
+                          label: text,
+                        })),
+                      ]}
+                      onChange={(next) => change({ kind: next })}
+                    />
+                    <SelectField
+                      name="sitting"
+                      label={t.saved.filterDuration}
+                      value={active.sitting}
+                      options={[
+                        { value: "", label: t.saved.filterAny },
+                        ...(Object.entries(t.sittings) as [Sitting, string][]).map(
+                          ([id, text]) => ({
+                            value: id,
+                            label: text,
+                          }),
+                        ),
+                      ]}
+                      onChange={(next) => change({ sitting: next })}
+                    />
+                  </FilterDisclosure>
                 </div>
               </form>
               <div className="row results">

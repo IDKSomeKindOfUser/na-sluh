@@ -32,6 +32,30 @@ async function watch<T>(page: Page, ms: number, look: string, act: () => Promise
   return (await page.evaluate(() => (window as unknown as Probe).frames)) as T[];
 }
 
+async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: /^Фильтры/ });
+  if (!(await toggle.isVisible())) return;
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+    await expect
+      .poll(async () => {
+        if ((await toggle.getAttribute("aria-expanded")) === "true") return true;
+        await toggle.click({ timeout: 1000 }).catch(() => {});
+        return (await toggle.getAttribute("aria-expanded")) === "true";
+      })
+      .toBe(true);
+  }
+  const id = await toggle.getAttribute("aria-controls");
+  if (id !== null) {
+    await page
+      .locator(`#${id}`)
+      .evaluate((node) =>
+        Promise.all(
+          node.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+  }
+}
+
 test("the old record stays on the screen until the circle of the new one covers it", async ({
   page,
 }) => {
@@ -84,6 +108,7 @@ test("the colour of the main button flows to the new one", async ({ page }) => {
 test("a filter leaves the cards that stay on the screen", async ({ page }) => {
   await page.goto("/catalog");
   await page.waitForLoadState("networkidle");
+  await openFilters(page);
   const before = await page
     .locator(".catalog-results .block")
     .evaluateAll((cards) => cards.map((card) => card.getAttribute("href")));
@@ -171,6 +196,10 @@ test("a control dragged away is let go even where the browser sends no pointerca
 test("the controls slide when the new record is taller or shorter", async ({ page }) => {
   await page.goto("/");
   await page.waitForLoadState("networkidle");
+  // Every record is the same height, so the test makes the YouTube ones taller to have a slide.
+  await page.addStyleTag({
+    content: `main .feature:has(a.action[href*="youtube"]) { padding-bottom: 60px; }`,
+  });
   let moved = 0;
   const presses = [1, null, null, 2, null, null, 3, 0].map((index) =>
     index === null ? page.locator(".another") : page.locator(".key").nth(index),
@@ -252,6 +281,7 @@ test("every option of a filter fits its list on a phone", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 780 });
   await page.goto("/catalog");
   await page.waitForLoadState("networkidle");
+  await openFilters(page);
   for (const name of ["topic", "kind", "sitting"]) {
     await page.locator(`select[name="${name}"]`).click();
     const list = page.getByRole("listbox");
@@ -274,6 +304,7 @@ test("every option of a filter fits its list on a phone", async ({ page }) => {
 test("a card that changes its size keeps its cover in sight", async ({ page }) => {
   await page.goto("/catalog");
   await page.waitForLoadState("networkidle");
+  await openFilters(page);
   const look = `() => Object.fromEntries(
     [...document.querySelectorAll(".catalog-results .block")].map((card) => {
       const picture = card.querySelector(".thumb :is(img, .missing)");
@@ -291,7 +322,7 @@ test("a card that changes its size keeps its cover in sight", async ({ page }) =
   const start = (await page.evaluate(`(${look})()`)) as Look;
   const frames = await watch<Look>(page, 1500, look, () =>
     page.locator('select[name="topic"]').evaluate((select: HTMLSelectElement) => {
-      select.value = [...select.options].find((option) => option.text === "Игры")?.value ?? "";
+      select.value = [...select.options].find((option) => option.text === "Кино")?.value ?? "";
       select.dispatchEvent(new Event("change", { bubbles: true }));
     }),
   );

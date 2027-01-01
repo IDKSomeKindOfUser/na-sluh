@@ -45,6 +45,11 @@ const SOURCE_NAME_EN: Record<string, string> = {
   "Яндекс Книги": "Yandex Books",
   "Яндекс Музыка": "Yandex Music",
   Литрес: "Litres",
+  Кинопоиск: "Kinopoisk",
+  "Либо/Либо": "Libo/Libo",
+  Акнига: "Akniga",
+  Звук: "Zvuk",
+  Радио: "Radio",
 };
 
 const CYRILLIC = /[а-яё]/i;

@@ -189,6 +189,30 @@ function catalogForm(page: Page) {
   };
 }
 
+async function openFilters(page: Page) {
+  const toggle = page.getByRole("button", { name: /^Фильтры/ });
+  if (!(await toggle.isVisible())) return;
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") {
+    await expect
+      .poll(async () => {
+        if ((await toggle.getAttribute("aria-expanded")) === "true") return true;
+        await toggle.click({ timeout: 1000 }).catch(() => {});
+        return (await toggle.getAttribute("aria-expanded")) === "true";
+      })
+      .toBe(true);
+  }
+  const id = await toggle.getAttribute("aria-controls");
+  if (id !== null) {
+    await page
+      .locator(`#${id}`)
+      .evaluate((node) =>
+        Promise.all(
+          node.getAnimations().map((animation) => animation.finished.catch(() => undefined)),
+        ),
+      );
+  }
+}
+
 async function optionTexts(select: Locator): Promise<string[]> {
   return (await select.locator("option").allTextContents()).map((text) => text.trim());
 }
@@ -218,6 +242,7 @@ async function expectCards(page: Page, expected: CatalogRecord[]) {
 }
 
 async function expectFilterValues(page: Page, filters: ExpectedFilters) {
+  await openFilters(page);
   const form = catalogForm(page);
   await expect(form.search).toHaveValue(filters.q ?? "");
   await expect(form.topic).toHaveValue(filters.topic ?? "");
@@ -272,6 +297,7 @@ test("catalogue list shows the published count, pages forward and back", async (
   const form = catalogForm(page);
   await expect(form.form).toBeVisible();
   await expect(form.search).toBeVisible();
+  await openFilters(page);
   await expect(form.topic).toBeVisible();
   await expect(form.kind).toBeVisible();
   await expect(form.sitting).toBeVisible();
@@ -329,6 +355,7 @@ test("filters replace the address, reset the page and open the same list in a ne
   const loads: string[] = [];
   page.on("load", () => loads.push(page.url()));
 
+  await openFilters(page);
   await form.topic.selectOption("games");
   await expectCatalogState(page, { topic: "games" });
   await form.kind.selectOption("youtube");
@@ -362,6 +389,7 @@ test("filters replace the address, reset the page and open the same list in a ne
 test("browser back restores the filtered catalogue", async ({ page }) => {
   await page.goto("/catalog");
   const form = catalogForm(page);
+  await openFilters(page);
   await form.topic.selectOption("games");
   await expectParams(page, expectedParams({ topic: "games" }));
   await form.kind.selectOption("youtube");
@@ -444,7 +472,7 @@ test("record page shows its activities, all visible links and three similar reco
 
   const action = page.getByRole("link").and(page.locator(".action"));
   await expect(action).toHaveCount(1);
-  await expect(action).toHaveAccessibleName(/^(Где слушать|Искать)/);
+  await expect(action).toHaveAccessibleName(/^(Открыть|Слушать|Искать)/);
   await expect(action).toHaveAttribute("href", record.links[0]?.url ?? "");
   await expect(action).toHaveAttribute("target", "_blank");
   await expect(action).toHaveAttribute("rel", /\bnoopener\b/);
@@ -546,6 +574,7 @@ test("search text is limited to what the address keeps", async ({ page }) => {
 
 test("an unknown topic in the address is ignored, like other bad values", async ({ page }) => {
   await page.goto("/catalog?topic=net-takoy-temy");
+  await openFilters(page);
   await expect(catalogForm(page).topic).toHaveValue("");
   await expect(page.getByRole("status")).toHaveText(`Найдено · ${expectedCatalog().total}`);
 });

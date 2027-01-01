@@ -103,6 +103,8 @@ export const en: Texts = {
   filters: {
     reset: "Reset filters",
     submit: "Find",
+    toggle: "Filters",
+    toggleCount: (count: number) => `Filters · ${count}`,
   },
   filter: {
     topic: "Topic",

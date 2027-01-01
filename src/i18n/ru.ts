@@ -104,6 +104,8 @@ export const ru = {
   filters: {
     reset: "Сбросить фильтры",
     submit: "Найти",
+    toggle: "Фильтры",
+    toggleCount: (count: number) => `Фильтры · ${count}`,
   },
   filter: {
     topic: "Тема",
