@@ -1,41 +1,66 @@
-# На слух ("By ear")
+<p align="center"><img src="docs/en-title.webp" width="380" alt="Na Sluh"></p>
 
-A web app that picks something to listen to while my hands are busy: working out, cooking, cleaning, working at the PC or falling asleep.
+<h3 align="center"><a href="https://na-sluh.vercel.app/en">▶ Open the site</a></h3>
 
-Try it: https://na-sluh.vercel.app/
+<p align="center">Audiobooks, podcasts and YouTube channels in Russian · <a href="README.ru.md">Русский</a></p>
 
-![Three phone screens: the pick of the day, the first question of the picker, and the light theme](docs/screens.png)
+<p align="center"><img src="docs/divider.svg" width="100%" alt=""></p>
 
-Choosing a podcast can take longer than the chore it is for. So I collected 102 podcasts, YouTube channels, audiobooks and audio dramas in one place, and made a page that chooses for me. The interface and everything in the list are in Russian. The topics are games and their lore, movies, AI, science, history, business and fiction.
+## Something to listen to while your hands are busy
+
+![The trailer: pick what you are doing, set the time, press play](docs/en-hero.webp)
+
+Choosing a podcast can take longer than the chore it is for. So the front page asks two things: what you are doing and how much time you have. It answers with one recording. If you don't like it, press "Another one".
+
+The interface comes in English and Russian. The recordings themselves are in Russian.
+
+<p align="center"><img src="docs/en-desk-home.webp" width="100%" alt="Front page: one pick, what you are doing and how long you have"></p>
+<p align="center">
+<img src="docs/en-desk-catalog.webp" width="48%" alt="Catalog filtered to classics">&nbsp;&nbsp;<img src="docs/en-desk-play.webp" width="48%" alt="A Chekhov play running in the player">
+</p>
+<p align="center">
+<img src="docs/en-phone-home.webp" width="31%" alt="Front page on a phone">&nbsp;&nbsp;<img src="docs/en-phone-item.webp" width="31%" alt="White Nights by Dostoevsky on a phone">&nbsp;&nbsp;<img src="docs/en-phone-play.webp" width="31%" alt="The player on a phone">
+</p>
+
+<p align="center"><img src="docs/divider.svg" width="100%" alt=""></p>
 
 ## What it does
 
-Tap "Что включить сейчас" ("What to play now"), answer four questions, and it suggests three options. There is also one pick on the front page, which you can skip until something looks right.
+- Picks by activity (workout, cooking, cleaning, computer work, before bed) and by time, from 20 minutes to 2 hours.
+- Has a catalog with search and filters by topic, format and length. The filters stay in the address, so you can send someone a link.
+- Plays LibriVox audiobooks and podcast episodes on the site. The player looks like a tape deck and has speed, a sleep timer and 15/30 second skips.
+- Links to the platform for everything else and says where that is.
+- Remembers what you saved and finished. This stays in your browser, and there is no account.
+- Installs on a phone as an app.
 
-You can mark things as want to listen, listening, finished or not for me. Those marks stay in your browser and shape the suggestions. The list itself is my taste, and I haven't tried to hide that.
+<p align="center"><img src="docs/divider.svg" width="100%" alt=""></p>
 
-There is no built-in player. Links open YouTube, Yandex Music, Yandex Books and similar sites, so you will need those apps or accounts for some of them.
+## Running it
 
-You can install it on a phone as an app. After the first visit the page opens offline, but the audio itself still needs a connection.
+You need Node.js 24 or newer.
 
-## How it's built
-
-All of the HTML, CSS and JavaScript is in one `index.html`, with no framework and no build step. The list is an array called `I` inside that file. A small service worker (`sw.js`) goes to the network first and falls back to a saved copy if the network is down or takes more than four seconds.
-
-`tools/` has the scripts I used to fetch covers and check the data. The site doesn't need them to run.
-
-## Run it locally
-
-You need any static file server. With Python installed:
-
-```sh
-git clone https://github.com/IDKSomeKindOfUser/na-sluh.git
-cd na-sluh
-python -m http.server 8000
+```bash
+npm ci
+npm run db:import
+npm run dev
 ```
 
-Then open http://localhost:8000. To check the list for mistakes after editing it, run `node tools/check.js index.html`.
+Without `DATABASE_URL` the site uses a local PGlite database in `.data/pglite`, so there is no server to set up. The other variables are described in [.env.example](.env.example).
+
+## What's inside
+
+Next.js, TypeScript and Drizzle over PostgreSQL. A scheduled job collects new podcast episodes and audiobooks every day, and doubtful ones wait in a queue until they are checked. Tests run on Vitest and Playwright.
+
+<p align="center"><img src="docs/divider.svg" width="100%" alt=""></p>
+
+## Credits
+
+The audiobooks that play on the site are public domain recordings from [LibriVox](https://librivox.org), served by the Internet Archive. The lettering is [Onest](https://fonts.google.com/specimen/Onest) ([OFL](https://openfontlicense.org)).
 
 ## License
 
-The code is under the [MIT license](LICENSE). The images in `covers/`, including the ones visible in the screenshot, belong to their owners and [are not part of it](covers/NOTICE.md).
+The code is under the [MIT license](LICENSE). The images in `covers/` belong to their owners and [are not part of it](covers/NOTICE.md).
+
+## Contact
+
+I'm Alisher, a full-stack developer. [Telegram](https://t.me/Akuma_ali) is the fastest way to reach me.
