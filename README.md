@@ -8,9 +8,9 @@
 
 ## Something to listen to while your hands are busy
 
-[![The trailer: pick what you are doing, set the time, press play](docs/en-hero.webp)](docs/trailer-en.mp4)
+[![The trailer: pick what you are doing, set the time, press play](docs/en-hero.webp)](https://cdn.jsdelivr.net/gh/IDKSomeKindOfUser/na-sluh@c3bbe31/docs/trailer-en.mp4)
 
-[Watch the full trailer with sound](docs/trailer-en.mp4) (42 seconds).
+[Watch the full trailer with sound](https://cdn.jsdelivr.net/gh/IDKSomeKindOfUser/na-sluh@c3bbe31/docs/trailer-en.mp4) (42 seconds).
 
 Choosing a podcast can take longer than the chore it is for. So the front page asks two things: what you are doing and how much time you have. It answers with one recording. If you don't like it, press "Another one".
 

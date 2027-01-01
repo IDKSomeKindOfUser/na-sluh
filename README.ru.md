@@ -8,9 +8,9 @@
 
 ## Что включить, пока заняты руки
 
-[![Ролик: выбираешь занятие и время, нажимаешь «Слушать»](docs/ru-hero.webp)](docs/trailer-ru.mp4)
+[![Ролик: выбираешь занятие и время, нажимаешь «Слушать»](docs/ru-hero.webp)](https://cdn.jsdelivr.net/gh/IDKSomeKindOfUser/na-sluh@c3bbe31/docs/trailer-ru.mp4)
 
-[Полный ролик со звуком](docs/trailer-ru.mp4) (42 секунды).
+[Полный ролик со звуком](https://cdn.jsdelivr.net/gh/IDKSomeKindOfUser/na-sluh@c3bbe31/docs/trailer-ru.mp4) (42 секунды).
 
 Выбирать подкаст иногда дольше, чем делать то, под что его включают. Поэтому на главной два вопроса: чем заняты и сколько есть времени. В ответ одна запись. Не то — кнопка «Другое».
 
