@@ -1312,8 +1312,14 @@ input::-moz-range-thumb {
     white-space: nowrap;
   }
 
+  /* The mark reaches 1px beyond its link, so 12px leaves at least 10px to its neighbours. */
   nav {
-    gap: 8px;
+    gap: 12px;
+  }
+
+  /* Globals load before motion.css, whose wide mark reaches 0.45em into the gap. */
+  header nav a[aria-current]::before {
+    inset-inline: -1px;
   }
 
   nav a {
@@ -1677,11 +1683,6 @@ input::-moz-range-thumb {
   /* Room for the language switch: the word "Catalog" stays, its icon does not. */
   .brand {
     font-size: 1.25rem;
-  }
-
-  /* The mark of the current page is wider than its link by 0.45em on each side. */
-  nav {
-    gap: 12px;
   }
 
   nav .i-catalogue {

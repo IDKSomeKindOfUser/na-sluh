@@ -140,7 +140,16 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
             narrator: youtubeLink.narrator?.trim(),
             paid: false,
           }
-        : { source: mainSource, narrator: mainNarrator, paid: main.paid };
+        : {
+            source: playMain === null ? mainSource : null,
+            narrator: mainNarrator,
+            paid: main.paid,
+          };
+  // A record that plays here does not name a platform: that is the outer link, not the sound.
+  const showPlatform =
+    platform.source !== null
+      ? !(youtubeLink !== null && !platform.narrator)
+      : Boolean(platform.narrator) || platform.paid;
 
   return (
     <PageTransition>
@@ -256,24 +265,26 @@ export async function ItemPageView({ lang, slug }: { lang: Lang; slug: string })
                     recording={recording}
                   />
                 ) : null}
-                {youtubeLink !== null && !platform.narrator ? null : (
+                {showPlatform ? (
                   <p className="platform">
-                    <span lang={platform.source.lang}>{platform.source.text}</span>
+                    {platform.source !== null ? (
+                      <span lang={platform.source.lang}>{platform.source.text}</span>
+                    ) : null}
                     {platform.narrator ? (
                       <>
-                        {" · "}
+                        {platform.source !== null ? " · " : null}
                         {t.record.narratedBy("")}
                         <span lang="ru">{platform.narrator}</span>
                       </>
                     ) : null}
                     {platform.paid ? (
                       <>
-                        {" · "}
+                        {platform.source !== null || platform.narrator ? " · " : null}
                         {t.record.paid}
                       </>
                     ) : null}
                   </p>
-                )}
+                ) : null}
                 <MarkButtons slug={entry.slug} />
               </div>
             </article>
