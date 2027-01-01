@@ -538,7 +538,8 @@ html[data-deck] .page {
   position: relative;
   z-index: 3;
   display: grid;
-  grid-template-columns: repeat(5, 74px);
+  grid-auto-flow: column;
+  grid-auto-columns: 74px;
   gap: 9px;
 }
 
@@ -697,6 +698,112 @@ html[data-deck] .page {
   background: #ddd6c5;
 }
 
+/* The volume key and its slider, above the key. */
+.deck-vol {
+  position: relative;
+  min-width: 0;
+}
+
+.vol-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 14px);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 220px;
+  padding: 12px 14px;
+  border: 2px solid var(--black);
+  border-radius: 14px;
+  background: var(--paper);
+  color: var(--black);
+  animation: vol-in 200ms ease-out;
+}
+
+@keyframes vol-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.vol-num {
+  flex: none;
+  min-width: 3ch;
+  font-size: 0.8125rem;
+  font-weight: 750;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.deck-vol input[type="range"] {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  appearance: none;
+  -webkit-appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.deck-vol input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(
+    to right,
+    var(--accent) 0 var(--fill, 0%),
+    var(--black) var(--fill, 0%) 100%
+  );
+}
+
+.deck-vol input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  -webkit-appearance: none;
+  /* globals.css hides range thumbs for the seek bar. */
+  opacity: 1;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.deck-vol input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--black);
+}
+
+.deck-vol input[type="range"]::-moz-range-progress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.deck-vol input[type="range"]::-moz-range-thumb {
+  /* globals.css hides range thumbs for the seek bar. */
+  opacity: 1;
+  box-sizing: border-box;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--black);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.deck-vol input[type="range"]:focus-visible {
+  outline: 3px solid white;
+  box-shadow: 0 0 0 8px var(--black);
+  border-radius: 8px;
+}
+
 .pick select {
   position: absolute;
   inset: 0;
@@ -734,7 +841,7 @@ html[data-deck] .page {
   }
 
   .deck-pad {
-    grid-template-columns: repeat(5, 64px);
+    grid-auto-columns: 64px;
     gap: 6px;
   }
 
@@ -759,7 +866,7 @@ html[data-deck] .page {
   }
 
   .deck-pad {
-    grid-template-columns: repeat(5, 50px);
+    grid-auto-columns: 50px;
   }
 
   .dk .label {
@@ -793,7 +900,11 @@ html[data-deck] .page {
 
   .deck-pad {
     grid-area: 2 / 1 / auto / -1;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-columns: minmax(0, 1fr);
+  }
+
+  .deck-vol {
+    display: none;
   }
 
   .dk {
@@ -870,6 +981,10 @@ html[data-deck] .page {
   .dk[data-down] > .cap {
     transform: none;
   }
+
+  .vol-panel {
+    animation: none;
+  }
 }
 
 @media (forced-colors: active) {
@@ -879,5 +994,44 @@ html[data-deck] .page {
 
   .deck-rail {
     display: none;
+  }
+
+  .vol-panel {
+    border-color: CanvasText;
+  }
+
+  .deck-vol input[type="range"] {
+    forced-color-adjust: none;
+    color: CanvasText;
+  }
+
+  .deck-vol input[type="range"]::-webkit-slider-runnable-track {
+    background: linear-gradient(
+      to right,
+      Highlight 0 var(--fill, 0%),
+      CanvasText var(--fill, 0%) 100%
+    );
+  }
+
+  .deck-vol input[type="range"]::-webkit-slider-thumb {
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+
+  .deck-vol input[type="range"]::-moz-range-track {
+    background: CanvasText;
+  }
+
+  .deck-vol input[type="range"]::-moz-range-progress {
+    background: Highlight;
+  }
+
+  .deck-vol input[type="range"]::-moz-range-thumb {
+    background: ButtonFace;
+    border-color: ButtonText;
+  }
+
+  .deck-vol input[type="range"]:focus-visible {
+    outline-color: Highlight;
   }
 }

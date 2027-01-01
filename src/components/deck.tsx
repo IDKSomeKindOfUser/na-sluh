@@ -15,6 +15,7 @@ import { DeckClock } from "./deck-clock";
 import { Tape } from "./deck-tape";
 import { LogoIcon, OutIcon } from "./icons";
 import { SelectField } from "./select-field";
+import { VolumeKey } from "./volume-key";
 
 const sleepOption = (value: string): SleepOption =>
   value === "15" || value === "30" || value === "45"
@@ -211,6 +212,7 @@ function OpenDeck({ onGone }: { onGone: () => void }) {
             <Jump by={30} name={t.player.forward} disabled={failed} onPress={jump} />
             <SpeedKey />
             <SleepKey />
+            <VolumeKey />
           </div>
           <div className="deck-side">
             <button

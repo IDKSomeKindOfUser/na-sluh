@@ -146,6 +146,9 @@ export const ru = {
     minutesShort: (minutes: number) => `${minutes} мин`,
     untilEnd: "До конца",
     timer: "Таймер",
+    sound: "Звук",
+    volume: "Громкость",
+    percent: (value: number) => `${value}%`,
   },
   sleep: {
     min15: "15 минут",

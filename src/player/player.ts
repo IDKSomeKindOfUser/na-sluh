@@ -10,6 +10,7 @@ import {
   type Track,
 } from "./state";
 import { browserStorage, readPlayer, savedPosition, savePosition, saveSpeed } from "./store";
+import { getVolume, subscribeVolume } from "./volume";
 
 /** A source that is silent for this long counts as one that does not answer. */
 const PATIENCE_MS = 20_000;
@@ -137,6 +138,10 @@ function sound(): HTMLAudioElement {
   if (audio !== null) return audio;
   const element = new Audio();
   element.preload = "auto";
+  element.volume = getVolume();
+  subscribeVolume(() => {
+    element.volume = getVolume();
+  });
   audio = element;
   const on = (type: keyof HTMLMediaElementEventMap, run: () => void) =>
     element.addEventListener(type, () => {

@@ -145,6 +145,9 @@ export const en: Texts = {
     minutesShort: (minutes: number) => `${minutes} min`,
     untilEnd: "To the end",
     timer: "Timer",
+    sound: "Sound",
+    volume: "Volume",
+    percent: (value: number) => `${value}%`,
   },
   sleep: {
     min15: "15 minutes",
