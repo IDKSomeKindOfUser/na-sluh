@@ -684,21 +684,24 @@ test("13. reduced motion puts the next cassette in the bay within 300 ms", async
   await expectBay(page, BAY_6);
 });
 
-test("14. every target in the player is at least 44 by 44 px", async ({ page }) => {
+test("14. every target in the player is at least 44 by 44 px", async ({ page, hasTouch }) => {
   await serveAudio(page);
   await openPodcast(page);
   await startEpisode(page, EPISODE_7);
   const targets = await deck(page).evaluate((root) =>
-    [...root.querySelectorAll<HTMLElement>("button, select, input[type=range]")].map((node) => {
-      const rect = node.getBoundingClientRect();
-      return {
-        label: node.getAttribute("aria-label") ?? node.getAttribute("name") ?? node.tagName,
-        width: rect.width,
-        height: rect.height,
-      };
-    }),
+    [...root.querySelectorAll<HTMLElement>("button, select, input[type=range]")]
+      // The volume key is not shown in a narrow window.
+      .filter((node) => node.checkVisibility())
+      .map((node) => {
+        const rect = node.getBoundingClientRect();
+        return {
+          label: node.getAttribute("aria-label") ?? node.getAttribute("name") ?? node.tagName,
+          width: rect.width,
+          height: rect.height,
+        };
+      }),
   );
-  expect(targets).toHaveLength(8);
+  expect(targets).toHaveLength(hasTouch ? 8 : 9);
   for (const target of targets) {
     // A 44 px target inside a moving layer can measure a tiny bit under 44.
     expect(target.width, `${target.label} width`).toBeGreaterThanOrEqual(43.99);
