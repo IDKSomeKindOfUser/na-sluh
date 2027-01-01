@@ -8,7 +8,9 @@
 
 ## Что включить, пока заняты руки
 
-![Ролик: выбираешь занятие и время, нажимаешь «Слушать»](docs/ru-hero.webp)
+[![Ролик: выбираешь занятие и время, нажимаешь «Слушать»](docs/ru-hero.webp)](docs/trailer-ru.mp4)
+
+[Полный ролик со звуком](docs/trailer-ru.mp4) (42 секунды).
 
 Выбирать подкаст иногда дольше, чем делать то, под что его включают. Поэтому на главной два вопроса: чем заняты и сколько есть времени. В ответ одна запись. Не то — кнопка «Другое».
 
@@ -53,7 +55,7 @@ Next.js, TypeScript и Drizzle поверх PostgreSQL. Задача по рас
 
 ## Благодарности
 
-Книги, которые играют на сайте, — записи [LibriVox](https://librivox.org) в общественном достоянии, файлы отдаёт Internet Archive. Шрифт [Onest](https://fonts.google.com/specimen/Onest) ([OFL](https://openfontlicense.org)).
+Книги, которые играют на сайте, — записи [LibriVox](https://librivox.org) в общественном достоянии, файлы отдаёт Internet Archive. Шрифт [Onest](https://fonts.google.com/specimen/Onest) ([OFL](https://openfontlicense.org)). Музыка в ролике: «Funkorama», Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), сокращена.
 
 ## Лицензия
 

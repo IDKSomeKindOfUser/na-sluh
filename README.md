@@ -8,7 +8,9 @@
 
 ## Something to listen to while your hands are busy
 
-![The trailer: pick what you are doing, set the time, press play](docs/en-hero.webp)
+[![The trailer: pick what you are doing, set the time, press play](docs/en-hero.webp)](docs/trailer-en.mp4)
+
+[Watch the full trailer with sound](docs/trailer-en.mp4) (42 seconds).
 
 Choosing a podcast can take longer than the chore it is for. So the front page asks two things: what you are doing and how much time you have. It answers with one recording. If you don't like it, press "Another one".
 
@@ -55,7 +57,7 @@ Next.js, TypeScript and Drizzle over PostgreSQL. A scheduled job collects new po
 
 ## Credits
 
-The audiobooks that play on the site are public domain recordings from [LibriVox](https://librivox.org), served by the Internet Archive. The lettering is [Onest](https://fonts.google.com/specimen/Onest) ([OFL](https://openfontlicense.org)).
+The audiobooks that play on the site are public domain recordings from [LibriVox](https://librivox.org), served by the Internet Archive. The lettering is [Onest](https://fonts.google.com/specimen/Onest) ([OFL](https://openfontlicense.org)). The trailer music is "Funkorama" by Kevin MacLeod ([incompetech.com](https://incompetech.com)), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), shortened.
 
 ## License
 
