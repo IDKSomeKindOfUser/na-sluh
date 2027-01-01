@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  type CSSProperties,
   type FocusEvent as ReactFocusEvent,
   type KeyboardEvent as ReactKeyboardEvent,
   useEffect,
@@ -12,11 +11,15 @@ import {
 } from "react";
 import { useTexts } from "@/i18n/client";
 import { canSetVolume, getVolume, setVolume, subscribeVolume } from "@/player/volume";
+import { EXIT_MS, VolumeMeter } from "./volume-meter";
 
 export function VolumeKey() {
   const t = useTexts();
   const [shown, setShown] = useState(false);
   const [open, setOpen] = useState(false);
+  // The meter stays on the page while the panel leaves: a closed player has one slider, not two.
+  const [mounted, setMounted] = useState(false);
+  if (open && !mounted) setMounted(true);
   const wrapRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const sliderRef = useRef<HTMLInputElement>(null);
@@ -27,6 +30,12 @@ export function VolumeKey() {
   useEffect(() => {
     setShown(canSetVolume());
   }, []);
+
+  useEffect(() => {
+    if (open) return;
+    const timer = window.setTimeout(() => setMounted(false), EXIT_MS);
+    return () => window.clearTimeout(timer);
+  }, [open]);
 
   // The slider takes focus as soon as the panel appears.
   useEffect(() => {
@@ -103,27 +112,24 @@ export function VolumeKey() {
           <span className="label">{t.player.sound}</span>
         </span>
       </button>
-      {open ? (
-        <div id={panelId} className="vol-panel">
-          <input
-            ref={sliderRef}
-            type="range"
-            min={0}
-            max={100}
-            step={5}
+      <div
+        id={panelId}
+        className={`vol-panel${open ? " open" : ""}${value === 0 ? " mute" : ""}`}
+        inert={!open}
+      >
+        {open || mounted ? (
+          <VolumeMeter
             value={value}
-            aria-label={t.player.volume}
-            aria-valuetext={t.player.percent(value)}
-            style={{ "--fill": `${value}%` } as CSSProperties}
-            onChange={(event) => setVolume(Number(event.target.value) / 100)}
+            open={open}
+            label={t.player.volume}
+            percent={t.player.percent}
+            onVolume={setVolume}
+            inputRef={sliderRef}
             onKeyDown={onKeyDown}
             onBlur={onBlur}
           />
-          <span className="vol-num" aria-hidden="true">
-            {t.player.percent(value)}
-          </span>
-        </div>
-      ) : null}
+        ) : null}
+      </div>
     </div>
   );
 }

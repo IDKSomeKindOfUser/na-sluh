@@ -698,7 +698,7 @@ html[data-deck] .page {
   background: #ddd6c5;
 }
 
-/* The volume key and its slider, above the key. */
+/* The volume key and its level meter, above the key. */
 .deck-vol {
   position: relative;
   min-width: 0;
@@ -709,99 +709,153 @@ html[data-deck] .page {
   right: 0;
   bottom: calc(100% + 14px);
   z-index: 6;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 220px;
-  padding: 12px 14px;
+  width: 244px;
+  height: 168px;
   border: 2px solid var(--black);
-  border-radius: 14px;
+  border-radius: 18px;
   background: var(--paper);
   color: var(--black);
-  animation: vol-in 200ms ease-out;
+  transform-origin: calc(100% - 32px) calc(100% + 14px);
+  transform: translateY(10px) scale(0.72);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 200ms cubic-bezier(0.4, 0, 0.7, 0.4),
+    opacity 150ms 50ms ease-in,
+    visibility 0s 200ms;
 }
 
-@keyframes vol-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
+.vol-panel.open {
+  transform: none;
+  opacity: 1;
+  visibility: visible;
+  transition:
+    transform 565ms var(--spring),
+    opacity 110ms ease-out,
+    visibility 0s;
 }
 
-.vol-num {
-  flex: none;
-  min-width: 3ch;
-  font-size: 0.8125rem;
-  font-weight: 750;
-  line-height: 1;
-  font-variant-numeric: tabular-nums;
-  text-align: right;
-}
-
-.deck-vol input[type="range"] {
-  flex: 1 1 auto;
+.vol-panel > svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
+  height: 100%;
+  border-radius: 15px;
+  overflow: hidden;
+  fill: none;
+  stroke: none;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.vol-panel .num {
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  fill: var(--paper);
+  stroke: none;
+}
+
+.vol-meter .meter-edge {
+  stroke: var(--black);
+}
+
+.vol-meter .meter-track {
+  stroke: #e5dcc5;
+}
+
+.vol-meter .fill {
+  stroke: var(--accent);
+}
+
+.vol-meter .ticks {
+  stroke: var(--black);
+}
+
+.vol-meter .meter-speakers,
+.vol-meter .meter-shaft,
+.vol-meter .live,
+.vol-meter .cross {
+  stroke: var(--black);
+}
+
+.vol-meter .meter-tip-face {
+  fill: var(--paper);
+  stroke: var(--black);
+}
+
+.vol-meter .meter-dome {
+  fill: var(--black);
+  stroke: none;
+}
+
+.vol-panel .cross,
+.vol-panel .live {
+  transition: opacity 140ms ease-out;
+}
+
+.vol-panel .cross {
+  opacity: 0;
+}
+
+.vol-panel.mute .cross {
+  opacity: 1;
+}
+
+.vol-panel.mute .live {
+  opacity: 0;
+}
+
+.vol-panel:has(input:focus-visible) {
+  outline: 3px solid #fff;
+  box-shadow: 0 0 0 7px var(--black);
+}
+
+/* The native slider lies over the drawing: its 28px thumb has the same centre as the drawn one. */
+.vol-panel input[type="range"] {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  width: 208px;
+  height: 100%;
   min-width: 0;
-  height: 44px;
   margin: 0;
   padding: 0;
+  opacity: 0;
   appearance: none;
   -webkit-appearance: none;
-  background: transparent;
-  cursor: pointer;
+  background: none;
+  cursor: grab;
 }
 
-.deck-vol input[type="range"]::-webkit-slider-runnable-track {
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(
-    to right,
-    var(--accent) 0 var(--fill, 0%),
-    var(--black) var(--fill, 0%) 100%
-  );
+.vol-panel input[type="range"]:active {
+  cursor: grabbing;
 }
 
-.deck-vol input[type="range"]::-webkit-slider-thumb {
+.vol-panel input[type="range"]::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+.vol-panel input[type="range"]::-webkit-slider-thumb {
   appearance: none;
   -webkit-appearance: none;
-  /* globals.css hides range thumbs for the seek bar. */
   opacity: 1;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  margin-top: -8px;
-  border: 2px solid var(--black);
-  border-radius: 50%;
-  background: var(--paper);
+  width: 28px;
+  height: 100%;
+  border: 0;
 }
 
-.deck-vol input[type="range"]::-moz-range-track {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--black);
+.vol-panel input[type="range"]::-moz-range-track {
+  height: 100%;
+  background: none;
 }
 
-.deck-vol input[type="range"]::-moz-range-progress {
-  height: 4px;
-  border-radius: 2px;
-  background: var(--accent);
-}
-
-.deck-vol input[type="range"]::-moz-range-thumb {
-  /* globals.css hides range thumbs for the seek bar. */
+.vol-panel input[type="range"]::-moz-range-thumb {
   opacity: 1;
-  box-sizing: border-box;
-  width: 20px;
-  height: 20px;
-  border: 2px solid var(--black);
-  border-radius: 50%;
-  background: var(--paper);
-}
-
-.deck-vol input[type="range"]:focus-visible {
-  outline: 3px solid white;
-  box-shadow: 0 0 0 8px var(--black);
-  border-radius: 8px;
+  width: 28px;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
 }
 
 .pick select {
@@ -982,8 +1036,11 @@ html[data-deck] .page {
     transform: none;
   }
 
-  .vol-panel {
-    animation: none;
+  .vol-panel,
+  .vol-panel.open,
+  .vol-panel .live,
+  .vol-panel .cross {
+    transition: none;
   }
 }
 
@@ -998,40 +1055,41 @@ html[data-deck] .page {
 
   .vol-panel {
     border-color: CanvasText;
+    background: Canvas;
   }
 
-  .deck-vol input[type="range"] {
-    forced-color-adjust: none;
-    color: CanvasText;
+  .vol-meter .meter-edge,
+  .vol-meter .ticks,
+  .vol-meter .meter-speakers,
+  .vol-meter .meter-shaft,
+  .vol-meter .live,
+  .vol-meter .cross {
+    stroke: CanvasText;
   }
 
-  .deck-vol input[type="range"]::-webkit-slider-runnable-track {
-    background: linear-gradient(
-      to right,
-      Highlight 0 var(--fill, 0%),
-      CanvasText var(--fill, 0%) 100%
-    );
+  .vol-meter .meter-track {
+    stroke: Canvas;
   }
 
-  .deck-vol input[type="range"]::-webkit-slider-thumb {
-    background: ButtonFace;
-    border-color: ButtonText;
+  .vol-meter .fill {
+    stroke: Highlight;
   }
 
-  .deck-vol input[type="range"]::-moz-range-track {
-    background: CanvasText;
+  .vol-meter .meter-tip-face {
+    fill: Canvas;
+    stroke: CanvasText;
   }
 
-  .deck-vol input[type="range"]::-moz-range-progress {
-    background: Highlight;
+  .vol-meter .meter-dome {
+    fill: CanvasText;
   }
 
-  .deck-vol input[type="range"]::-moz-range-thumb {
-    background: ButtonFace;
-    border-color: ButtonText;
+  .vol-panel .num {
+    fill: Canvas;
+    stroke: none;
   }
 
-  .deck-vol input[type="range"]:focus-visible {
+  .vol-panel:has(input:focus-visible) {
     outline-color: Highlight;
   }
 }
