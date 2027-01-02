@@ -21,6 +21,7 @@ export const TOPIC_ID_BY_NAME: Record<string, string> = {
   Языки: "languages",
   Детское: "kids",
   Детям: "kids",
+  Культура: "culture",
 };
 
 const TOPIC_NAME_BY_ID_EN: Record<string, string> = {
@@ -39,6 +40,7 @@ const TOPIC_NAME_BY_ID_EN: Record<string, string> = {
   travel: "Travel",
   languages: "Languages",
   kids: "Children",
+  culture: "Culture",
 };
 
 const SOURCE_NAME_EN: Record<string, string> = {

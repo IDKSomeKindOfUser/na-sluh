@@ -3459,5 +3459,80 @@
       "name": "Mave",
       "host": "mave.digital"
     }
+  },
+  {
+    "slug": "kulturnaya-sreda",
+    "title": "Культурная среда",
+    "author": "Александра Белова",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/36847",
+    "link": "https://kulturnayasreda.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "bazar-sovriska",
+    "title": "БАЗАР СОВРИСКА",
+    "author": "Юля Вязких и Саша Невская",
+    "topicId": "culture",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/38661",
+    "link": "https://bazarsovriska.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kultura-byta-podkast-lab",
+    "title": "КУЛЬТУРА БЫТА Подкаст.Лаб",
+    "author": "",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/74590",
+    "link": "https://kulturabyta.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "tvorcheskiy-kompas",
+    "title": "Творческий компас",
+    "author": "Алина Паньшина",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/37475",
+    "link": "https://creativecompass.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "natvorili",
+    "title": "Натворили",
+    "author": "Гульнара Дахивник",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/47896",
+    "link": "https://natvorili.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
   }
 ]

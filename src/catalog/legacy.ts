@@ -87,6 +87,7 @@ export const TOPIC_ROWS = [
   { id: "travel", name: "Путешествия", position: 12 },
   { id: "languages", name: "Языки", position: 13 },
   { id: "kids", name: "Детское", position: 14 },
+  { id: "culture", name: "Культура", position: 15 },
 ];
 
 export const SOURCE_ROWS = [

@@ -396,6 +396,47 @@ function sign(topic: string, index: number, seed: number): ReactNode {
           <Line d="M0-74V46Q0 82 32 60L37 46" width={12} />
         </>,
       );
+    case "culture":
+      return pick(
+        index,
+        <Turn angle={tilt - 17}>
+          <Path d="M22 70C-26 83-86 48-86-3C-86-47-40-77 9-74C53-72 86-47 86-16C86 5 69 14 51 9C31 4 22 17 34 31C49 48 44 64 22 70Z" />
+          <Dot x={-55} y={12} r={13} fill="var(--bg)" />
+          <Dot x={-49} y={-27} r={13} fill="var(--bg)" />
+          <Dot x={-12} y={-47} r={13} fill="var(--bg)" />
+          <Dot x={31} y={-42} r={13} fill="var(--bg)" />
+          <Path d="M-19 46C-40 37-17 5 2 14C23 24 0 54-19 46Z" fill="var(--bg)" />
+        </Turn>,
+        <>
+          <Turn angle={-tilt / 4 - 8}>
+            <Path d="M-80-66Q-38-46 4-66V-24C4 17-23 47-38 47S-80 17-80-24Z" />
+            <Path
+              d="M-72-19Q-59-19-46-34Q-43-8-72-19ZM-10-19Q-21-19-32-34Q-35-8-10-19ZM-62 16Q-39-22-16 16Q-39 3-62 16Z"
+              fill="var(--bg)"
+            />
+          </Turn>
+          <Turn angle={tilt / 4 + 8}>
+            <Path
+              d="M-7-40Q38-20 83-40V0C83 41 54 71 38 71S-7 41-7 0Z"
+              stroke="var(--bg)"
+              strokeWidth={8}
+            />
+            <Path
+              d="M4 3Q16-18 30 3Q17 11 4 3ZM46 3Q60-18 72 3Q59 11 46 3ZM13 21Q38 32 63 21Q38 65 13 21Z"
+              fill="var(--bg)"
+            />
+          </Turn>
+        </>,
+        <Turn angle={(tilt - 22) / 2}>
+          <Line d="M-22-40C-83-85-95-7-48 8M22-40C83-85 95-7 48 8" width={13} />
+          <Path d="M-37-76H37V-63H-37ZM-25-65H25V-42C25-29 56-30 56-1C56 32 27 44 19 56L32 76H-32L-19 56C-27 44-56 32-56-1C-56-30-25-29-25-42Z" />
+          <Line d="M-40-11H40M-38 23H38" width={8} color="bg" />
+          <Path
+            d="M-36 6L-26-4-16 6-26 16ZM-10 6L0-4 10 6 0 16ZM16 6L26-4 36 6 26 16Z"
+            fill="var(--bg)"
+          />
+        </Turn>,
+      );
     default:
       return <Book />;
   }
