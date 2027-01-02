@@ -23,6 +23,7 @@
     "collect:youtube": "tsx scripts/collect-youtube.ts",
     "queue": "tsx scripts/queue.ts",
     "books": "tsx scripts/books.ts",
+    "db:channels": "tsx scripts/add-channels.ts",
     "transfer:books": "tsx scripts/transfer-books.ts"
   },
   "dependencies": {

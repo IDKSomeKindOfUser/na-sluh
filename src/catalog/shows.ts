@@ -22,6 +22,9 @@ export interface PodcastShow {
   };
 }
 
+/** A listed record without a feed of its own, such as a YouTube channel. */
+export type ListedShow = Omit<PodcastShow, "feed"> & { kind?: "youtube" };
+
 export interface AddedShows {
   added: number;
   skipped: string[];
@@ -30,7 +33,7 @@ export interface AddedShows {
 type Action =
   | { kind: "already" }
   | { kind: "skip"; title: string }
-  | { kind: "add"; show: PodcastShow };
+  | { kind: "add"; show: ListedShow };
 
 /**
  * Adds shows in one transaction. Known slugs and addresses are left exactly as they are,
@@ -38,7 +41,7 @@ type Action =
  * writing anything when the file has an unknown topic, a repeated slug or address,
  * or a source whose host does not match its link.
  */
-export async function addShows(db: Database, shows: PodcastShow[]): Promise<AddedShows> {
+export async function addShows(db: Database, shows: ListedShow[]): Promise<AddedShows> {
   if (shows.length === 0) return { added: 0, skipped: [] };
 
   return db.transaction(async (tx) => {
@@ -192,7 +195,7 @@ export async function addShows(db: Database, shows: PodcastShow[]): Promise<Adde
             slug: show.slug,
             legacyId: null,
             status: "published" as const,
-            kind: "podcast" as const,
+            kind: show.kind ?? ("podcast" as const),
             title: show.title,
             author: show.author,
             note: null,
