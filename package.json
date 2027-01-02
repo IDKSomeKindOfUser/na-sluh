@@ -22,7 +22,8 @@
     "collect:librivox": "tsx scripts/collect-librivox.ts",
     "collect:youtube": "tsx scripts/collect-youtube.ts",
     "queue": "tsx scripts/queue.ts",
-    "books": "tsx scripts/books.ts"
+    "books": "tsx scripts/books.ts",
+    "transfer:books": "tsx scripts/transfer-books.ts"
   },
   "dependencies": {
     "@electric-sql/pglite": "0.6.3",
