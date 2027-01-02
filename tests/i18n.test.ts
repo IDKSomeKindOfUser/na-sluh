@@ -220,6 +220,7 @@ describe("topics and platforms", () => {
     travel: "Travel",
     languages: "Languages",
     kids: "Children",
+    culture: "Culture",
   };
 
   it("translates every topic the catalogue is filled with", () => {

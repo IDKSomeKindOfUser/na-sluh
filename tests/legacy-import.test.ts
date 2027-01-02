@@ -83,23 +83,23 @@ function linkLine(row: typeof links.$inferSelect | undefined) {
   );
 }
 
-test("первый запуск пишет 102 записи, 131 ссылку, 15 тем и 6 источников", async () => {
+test("первый запуск пишет 102 записи, 131 ссылку, 16 тем и 6 источников", async () => {
   const { db, result } = await shared();
   expect(result).toEqual({ entries: 102, links: 131 });
   expect(await db.select().from(entries)).toHaveLength(102);
   expect(await db.select().from(links)).toHaveLength(131);
-  expect(await db.select().from(topics)).toHaveLength(15);
+  expect(await db.select().from(topics)).toHaveLength(16);
   expect(await db.select().from(sources)).toHaveLength(6);
 });
 
-test("заполняет 15 тем по порядку и 6 источников", async () => {
+test("заполняет 16 тем по порядку и 6 источников", async () => {
   const { db } = await shared();
   const topicRows = await db.select().from(topics).orderBy(topics.position);
   expect(topicRows.map((row) => `${row.position}|${row.id}|${row.name}`)).toEqual(
     `0|games|Игры; 1|film|Кино; 2|ai|AI; 3|sci|Наука; 4|hist|История;
 5|biz|Бизнес; 6|fic|Художка; 7|detective|Детективы; 8|fantasy|Фантастика и фэнтези;
 9|classic|Классика; 10|psychology|Психология; 11|health|Здоровье; 12|travel|Путешествия;
-13|languages|Языки; 14|kids|Детское`.split(/;\s*/),
+13|languages|Языки; 14|kids|Детское; 15|culture|Культура`.split(/;\s*/),
   );
   const sourceRows = await db.select().from(sources).orderBy(sources.id);
   expect(sourceRows.map((row) => `${row.id}|${row.name}|${row.host}`)).toEqual(
