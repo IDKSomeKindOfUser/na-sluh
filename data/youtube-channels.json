@@ -273,7 +273,7 @@
     "slug": "iskusstvo-s-borisom-kipnisom",
     "title": "Искусство с Борисом Кипнисом",
     "author": "Искусство с Борисом Кипнисом",
-    "topicId": "hist",
+    "topicId": "culture",
     "sitting": null,
     "activities": [],
     "link": "https://www.youtube.com/@artkipnis"
@@ -286,5 +286,50 @@
     "sitting": null,
     "activities": [],
     "link": "https://www.youtube.com/@ÎleThélème"
+  },
+  {
+    "slug": "arzamas",
+    "title": "Arzamas",
+    "author": "Arzamas",
+    "topicId": "culture",
+    "sitting": null,
+    "activities": [],
+    "link": "https://www.youtube.com/@Arzamaschannel"
+  },
+  {
+    "slug": "tretyakovskaya-galereya",
+    "title": "Третьяковская галерея",
+    "author": "Третьяковская галерея",
+    "topicId": "culture",
+    "sitting": null,
+    "activities": [],
+    "link": "https://www.youtube.com/@stg"
+  },
+  {
+    "slug": "gosudarstvennyy-ermitazh",
+    "title": "Государственный Эрмитаж",
+    "author": "Государственный Эрмитаж",
+    "topicId": "culture",
+    "sitting": null,
+    "activities": [],
+    "link": "https://www.youtube.com/@thehermitagemuseum"
+  },
+  {
+    "slug": "gmii-im-a-s-pushkina",
+    "title": "ГМИИ им. А.С. Пушкина",
+    "author": "ГМИИ им. А.С. Пушкина",
+    "topicId": "culture",
+    "sitting": null,
+    "activities": [],
+    "link": "https://www.youtube.com/@TheArtsmuseum"
+  },
+  {
+    "slug": "garagemca",
+    "title": "GARAGEMCA",
+    "author": "GARAGEMCA",
+    "topicId": "culture",
+    "sitting": null,
+    "activities": [],
+    "link": "https://www.youtube.com/@garagemca"
   }
 ]

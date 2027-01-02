@@ -1200,7 +1200,7 @@
     "slug": "iskusstvovedenie-kak-detektiv",
     "title": "Искусствоведение как детектив",
     "author": "Новое литературное обозрение",
-    "topicId": "hist",
+    "topicId": "culture",
     "sitting": "hour",
     "activities": [],
     "feed": "https://cloud.mave.digital/62372",
@@ -1628,7 +1628,7 @@
     "slug": "1001-istoriya-ob-iskusstve",
     "title": "1001 история об искусстве",
     "author": "Ася Гимборг",
-    "topicId": "hist",
+    "topicId": "culture",
     "sitting": "short",
     "activities": [],
     "feed": "https://cloud.mave.digital/56238",
@@ -1992,7 +1992,7 @@
     "slug": "opera-daydzhest-lichnosti",
     "title": "ОПЕРА ДАЙДЖЕСТ: Личности",
     "author": "Радио Популярная классика fm",
-    "topicId": "hist",
+    "topicId": "culture",
     "sitting": "hour",
     "activities": [],
     "feed": "https://cloud.mave.digital/67522",
@@ -3529,6 +3529,111 @@
     "activities": [],
     "feed": "https://cloud.mave.digital/47896",
     "link": "https://natvorili.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "zachem-ya-eto-uvidel",
+    "title": "Зачем я это увидел?",
+    "author": "Arzamas",
+    "topicId": "culture",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/35711",
+    "link": "https://zachem.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "iskusstvo-smotret",
+    "title": "Искусство смотреть",
+    "author": "Валентин Сунцов",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/66988",
+    "link": "https://iskusstvo-smotret.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "metafizika-muzeya",
+    "title": "Метафизика Музея",
+    "author": "Vika Kos",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/53239",
+    "link": "https://metamuseum.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "o-chem-opera-dlya-naroda",
+    "title": "«О чём опера для народа?»",
+    "author": "Омская государственная областная научная библиотека имени А. С. Пушкина",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/70827",
+    "link": "https://aboutopera.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "sovremennoe-iskusstvo-instruktsiya-po-primeneniyu-podkast-lab",
+    "title": "СОВРЕМЕННОЕ ИСКУССТВО: ИНСТРУКЦИЯ ПО ПРИМЕНЕНИЮ Подкаст.Лаб",
+    "author": "",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/74589",
+    "link": "https://modernart.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "kulturnaya-strana",
+    "title": "Культурная страна",
+    "author": "Культурная страна",
+    "topicId": "culture",
+    "sitting": "short",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/40963",
+    "link": "https://cultural-country.mave.digital/",
+    "source": {
+      "id": "mave",
+      "name": "Mave",
+      "host": "mave.digital"
+    }
+  },
+  {
+    "slug": "steklo-beton-podkast-ob-arhitekture",
+    "title": "СТЕКЛО БЕТОН. Подкаст об Архитектуре.",
+    "author": "Александр Хавов",
+    "topicId": "culture",
+    "sitting": "hour",
+    "activities": [],
+    "feed": "https://cloud.mave.digital/44628",
+    "link": "https://steklobeton.mave.digital/",
     "source": {
       "id": "mave",
       "name": "Mave",
